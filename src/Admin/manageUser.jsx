@@ -1,22 +1,29 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 export default function ManageUser() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [usersPerPage] = useState(5);
-  const navigate = useNavigate();
+  const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || '';
+  const isBackendAvailable = Boolean(apiBaseUrl);
 
   useEffect(() => {
+    if (!isBackendAvailable) {
+      setLoading(false);
+      return;
+    }
+
     const fetchUsers = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/users');
+        const response = await fetch(`${apiBaseUrl}/api/users`);
         if (!response.ok) throw new Error('Failed to fetch users');
         const data = await response.json();
-        setUsers(data);
+        setUsers(Array.isArray(data) ? data : []);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -25,35 +32,38 @@ export default function ManageUser() {
     };
 
     fetchUsers();
-  }, []);
+  }, [apiBaseUrl, isBackendAvailable]);
 
   const handleDelete = async (userId) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      try {
-        const response = await fetch(`http://localhost:5000/api/users/${userId}`, {
-          method: 'DELETE',
-        });
+    if (!isBackendAvailable) {
+      setStatusMessage('User deletion is deferred in standalone mode (Phase 7 / R6).');
+      setConfirmDeleteId(null);
+      return;
+    }
 
-        if (!response.ok) throw new Error('Failed to delete user');
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/users/${userId}`, {
+        method: 'DELETE',
+      });
 
-        setUsers(users.filter((user) => user.id !== userId));
-      } catch (err) {
-        console.error('Error deleting user:', err);
-        alert('Failed to delete user. Please try again.');
-      }
+      if (!response.ok) throw new Error('Failed to delete user');
+
+      setUsers(users.filter((user) => user.id !== userId));
+      setConfirmDeleteId(null);
+    } catch (err) {
+      console.error('Error deleting user:', err);
+      setStatusMessage('Failed to delete user. Please try again.');
     }
   };
 
-
-
   const handleCreate = () => {
-    navigate('/create-user');
+    setStatusMessage('User creation is deferred until Phase 7 (R6) backend auth is implemented.');
   };
 
   // Filter users based on search term
-  const filteredUsers = users.filter(user => 
-    user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredUsers = users.filter(user =>
+    (user?.username ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (user?.email ?? '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   // Pagination logic
@@ -89,6 +99,12 @@ export default function ManageUser() {
           </div>
         </div>
 
+        {statusMessage && (
+          <div role="status" className="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded mb-6">
+            {statusMessage}
+          </div>
+        )}
+
         {loading ? (
           <div className="flex justify-center items-center py-20">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
@@ -123,23 +139,43 @@ export default function ManageUser() {
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center">
                               <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
-                                {user.username.charAt(0).toUpperCase()}
+                                {(user?.username?.charAt(0) ?? '?').toUpperCase()}
                               </div>
                               <div className="ml-4">
-                                <div className="text-sm font-medium text-gray-900">{user.username}</div>
+                                <div className="text-sm font-medium text-gray-900">{user?.username || 'Unknown'}</div>
                               </div>
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">{user.email}</div>
+                            <div className="text-sm text-gray-900">{user?.email || '—'}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <button
-                              onClick={() => handleDelete(user.id)}
-                              className="text-red-600 hover:text-red-900"
-                            >
-                              Delete
-                            </button>
+                            {confirmDeleteId === user.id ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(user.id)}
+                                  className="text-red-700 font-semibold hover:underline"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="text-gray-600 hover:underline"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(user.id)}
+                                className="text-red-600 hover:text-red-900"
+                              >
+                                Delete
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))

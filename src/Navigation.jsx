@@ -25,6 +25,7 @@ export default function Navigation() {
                         {/* Desktop Navigation */}
                         <nav className="hidden md:flex space-x-8">
                             <NavLink to="/home">Home</NavLink>
+                            <NavLink to="/python">Python</NavLink>
                             <NavLink to="/challenges">Challenges</NavLink>
                             <NavLink to="/leaderboard">Leaderboard</NavLink>
                             <NavLink to="/profile">Profile</NavLink>
@@ -53,6 +54,9 @@ export default function Navigation() {
                     <div className="px-2 pt-2 pb-4 space-y-1">
                         <MobileNavLink to="/home" onClick={() => setIsOpen(false)}>
                             Home
+                        </MobileNavLink>
+                        <MobileNavLink to="/python" onClick={() => setIsOpen(false)}>
+                            Python
                         </MobileNavLink>
                         <MobileNavLink to="/challenges" onClick={() => setIsOpen(false)}>
                             Challenges

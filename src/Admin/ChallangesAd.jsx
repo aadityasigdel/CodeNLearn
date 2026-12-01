@@ -11,6 +11,10 @@ export default function ChallengesAD() {
     const [loading, setLoading] = useState(true);
     const [editingId, setEditingId] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
+    const [statusMessage, setStatusMessage] = useState("");
+    const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
+    const isBackendAvailable = Boolean(apiBaseUrl);
     
     // Solution review states
     // eslint-disable-next-line no-unused-vars
@@ -21,18 +25,23 @@ export default function ChallengesAD() {
 
     // Fetch challenges and submissions
     useEffect(() => {
+        if (!isBackendAvailable) {
+            setLoading(false);
+            return;
+        }
+
         const fetchData = async () => {
             try {
                 setLoading(true);
                 
                 if (activeTab === "challenges") {
-                    const response = await fetch("http://localhost:5000/api/challenges");
+                    const response = await fetch(`${apiBaseUrl}/api/challenges`);
                     const data = await response.json();
-                    setChallenges(data);
+                    setChallenges(Array.isArray(data) ? data : []);
                 } else {
-                    const response = await fetch("/api/admin/submissions");
+                    const response = await fetch(`${apiBaseUrl}/api/admin/submissions`);
                     const data = await response.json();
-                    setSubmissions(data);
+                    setSubmissions(Array.isArray(data) ? data : []);
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
@@ -42,22 +51,26 @@ export default function ChallengesAD() {
         };
 
         fetchData();
-    }, [activeTab]);
+    }, [activeTab, apiBaseUrl, isBackendAvailable]);
 
     // Update your fetchData function in useEffect
 // eslint-disable-next-line no-unused-vars
 const fetchData = async () => {
+  if (!isBackendAvailable) {
+      setLoading(false);
+      return;
+  }
   try {
       setLoading(true);
       console.log("Fetching data for tab:", activeTab); // Debug log
       
       if (activeTab === "challenges") {
-          const response = await fetch("http://localhost:5000/api/challenges");
+          const response = await fetch(`${apiBaseUrl}/api/challenges`);
           const data = await response.json();
           console.log("Challenges data:", data); // Debug log
           setChallenges(data);
       } else {
-          const response = await fetch("/api/admin/submissions");
+          const response = await fetch(`${apiBaseUrl}/api/admin/submissions`);
           const data = await response.json();
           console.log("Submissions data:", data); // Debug log
           setSubmissions(data);
@@ -79,10 +92,15 @@ const fetchData = async () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!isBackendAvailable) {
+            setStatusMessage("Admin challenge mutations are deferred in standalone mode (Phase 7 / R6).");
+            return;
+        }
+
         try {
             const url = editingId
-                ? `http://localhost:5000/api/challenges/${editingId}`
-                : "http://localhost:5000/api/challenges";
+                ? `${apiBaseUrl}/api/challenges/${editingId}`
+                : `${apiBaseUrl}/api/challenges`;
             const method = editingId ? "PUT" : "POST";
 
             await fetch(url, {
@@ -92,7 +110,7 @@ const fetchData = async () => {
             });
 
             // Refresh challenges
-            const challengesResponse = await fetch("http://localhost:5000/api/challenges");
+            const challengesResponse = await fetch(`${apiBaseUrl}/api/challenges`);
             setChallenges(await challengesResponse.json());
             
             // Reset form
@@ -105,6 +123,7 @@ const fetchData = async () => {
 
     const handleEdit = (challengeId) => {
         const challengeToEdit = challenges.find((ch) => ch.id === challengeId);
+        if (!challengeToEdit) return;
         setChallenge({
             title: challengeToEdit.title,
             description: challengeToEdit.description,
@@ -114,15 +133,20 @@ const fetchData = async () => {
     };
 
     const handleDelete = async (challengeId) => {
-        if (window.confirm("Are you sure you want to delete this challenge?")) {
-            try {
-                await fetch(`http://localhost:5000/api/challenges/${challengeId}`, {
-                    method: "DELETE",
-                });
-                setChallenges(challenges.filter(ch => ch.id !== challengeId));
-            } catch (error) {
-                console.error("Error deleting challenge:", error);
-            }
+        if (!isBackendAvailable) {
+            setStatusMessage("Admin challenge deletion is deferred in standalone mode (Phase 7 / R6).");
+            setConfirmDeleteId(null);
+            return;
+        }
+
+        try {
+            await fetch(`${apiBaseUrl}/api/challenges/${challengeId}`, {
+                method: "DELETE",
+            });
+            setChallenges(challenges.filter(ch => ch.id !== challengeId));
+            setConfirmDeleteId(null);
+        } catch (error) {
+            console.error("Error deleting challenge:", error);
         }
     };
 
@@ -134,8 +158,12 @@ const fetchData = async () => {
 
     // eslint-disable-next-line no-unused-vars
     const handleApprove = async (submissionId, approved) => {
+        if (!isBackendAvailable) {
+            setStatusMessage("Submission review is deferred in standalone mode (Phase 7 / R6).");
+            return;
+        }
         try {
-            await fetch(`/api/admin/submissions/`, {
+            await fetch(`${apiBaseUrl}/api/admin/submissions/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
@@ -145,7 +173,7 @@ const fetchData = async () => {
             });
             
             // Refresh submissions
-            const response = await fetch("/api/admin/submissions");
+            const response = await fetch(`${apiBaseUrl}/api/admin/submissions`);
             setSubmissions(await response.json());
             setFeedbacks(prev => ({ ...prev, [submissionId]: "" }));
         } catch (error) {
@@ -178,6 +206,12 @@ const fetchData = async () => {
                             <h2 className="text-2xl font-semibold mb-6 text-gray-800">
                                 {editingId ? "Edit Challenge" : "Create New Challenge"}
                             </h2>
+
+                            {statusMessage && (
+                                <div role="status" className="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-3 rounded mb-4 text-sm">
+                                    {statusMessage}
+                                </div>
+                            )}
 
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -310,12 +344,32 @@ const fetchData = async () => {
                                                         >
                                                             Edit
                                                         </button>
-                                                        <button
-                                                            onClick={() => handleDelete(ch.id)}
-                                                            className="text-red-600 hover:text-red-900"
-                                                        >
-                                                            Delete
-                                                        </button>
+                                                        {confirmDeleteId === ch.id ? (
+                                                            <span className="inline-flex items-center gap-2">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleDelete(ch.id)}
+                                                                    className="text-red-700 font-semibold hover:underline"
+                                                                >
+                                                                    Confirm
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setConfirmDeleteId(null)}
+                                                                    className="text-gray-600 hover:underline"
+                                                                >
+                                                                    Cancel
+                                                                </button>
+                                                            </span>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setConfirmDeleteId(ch.id)}
+                                                                className="text-red-600 hover:text-red-900"
+                                                            >
+                                                                Delete
+                                                            </button>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             ))}

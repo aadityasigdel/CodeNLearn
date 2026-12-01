@@ -15,16 +15,23 @@ export default function SignUp() {
     
     const nav = useNavigate();
 
+    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
+    const isBackendAvailable = Boolean(apiBaseUrl);
+
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!isBackendAvailable) {
+            setError("Registration is deferred in standalone mode (Phase 7 / R6). Core learning lessons work without signing up.");
+            return;
+        }
         setIsLoading(true); // Show loading indicator
 
         try {
-            const response = await axios.post("http://localhost:5000/api/signup", formData);
+            const response = await axios.post(`${apiBaseUrl}/api/signup`, formData);
             console.log("User signed up:", response.data);
             nav("/login"); // Redirect to login page
         } catch (error) {
@@ -61,6 +68,17 @@ export default function SignUp() {
                         </h2>
 
                         {/* Error Message */}
+                        {!isBackendAvailable && (
+                            <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 mb-4 rounded-lg text-sm">
+                                <p className="font-semibold">Standalone Mode</p>
+                                <p>
+                                    Registration is deferred until Phase 7 (R6).{" "}
+                                    <Link to="/python" className="underline font-medium">
+                                        Start learning without an account
+                                    </Link>.
+                                </p>
+                            </div>
+                        )}
                         {error && (
                             <div className="bg-red-100 text-red-700 p-4 mb-4 rounded-lg">
                                 {error}

@@ -65,6 +65,11 @@ export default function AdminNav() {
               User Management
             </Link>
           </li>
+          <li>
+            <Link to="/admin/submissions" className="block text-lg font-medium hover:text-gray-300 transition" onClick={() => setIsOpen(false)}>
+              Review Submissions
+            </Link>
+          </li>
         </ul>
       </div>
     </nav>

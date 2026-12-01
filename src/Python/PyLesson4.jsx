@@ -10,7 +10,7 @@ export default function PyLesson4() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex">
+        <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
             {/* Sidebar */}
             <PyNav />
 

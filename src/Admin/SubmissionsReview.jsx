@@ -5,14 +5,20 @@ export default function SubmissionsReview() {
     const [feedbacks, setFeedbacks] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || '';
+    const isBackendAvailable = Boolean(apiBaseUrl);
 
     const fetchSubmissions = async () => {
+        if (!isBackendAvailable) {
+            setLoading(false);
+            return;
+        }
+
         try {
             setLoading(true);
             setError(null);
 
-            // Direct URL without using API_URL
-            const response = await fetch("http://localhost:5000/api/admin/submissions", {
+            const response = await fetch(`${apiBaseUrl}/api/admin/submissions`, {
                 method: 'GET',
             });
 
@@ -36,16 +42,21 @@ export default function SubmissionsReview() {
 
     useEffect(() => {
         fetchSubmissions();
-    }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [apiBaseUrl, isBackendAvailable]);
 
     const handleFeedbackChange = (submissionId, feedback) => {
         setFeedbacks(prev => ({ ...prev, [submissionId]: feedback }));
     };
 
     const handleApprove = async (submissionId, approved) => {
+        if (!isBackendAvailable) {
+            setError("Submission review is deferred in standalone mode (Phase 7 / R6).");
+            return;
+        }
+
         try {
-            // Direct URL without using API_URL
-            const response = await fetch(`http://localhost:5000/api/admin/submissions/${submissionId}/review`, {
+            const response = await fetch(`${apiBaseUrl}/api/admin/submissions/${submissionId}/review`, {
                 method: "POST",
                 headers: { 
                     "Content-Type": "application/json",

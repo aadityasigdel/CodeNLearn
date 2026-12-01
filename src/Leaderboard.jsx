@@ -5,15 +5,22 @@ export default function Leaderboard() {
     const [leaderboardData, setLeaderboardData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
+    const isBackendAvailable = Boolean(apiBaseUrl);
 
     useEffect(() => {
+        if (!isBackendAvailable) {
+            setLoading(false);
+            return;
+        }
+
         const fetchLeaderboard = async () => {
             try {
                 setLoading(true);
-                const response = await fetch("http://localhost:5000/api/leaderboard");
+                const response = await fetch(`${apiBaseUrl}/api/leaderboard`);
                 if (!response.ok) throw new Error("Failed to fetch leaderboard data");
                 const data = await response.json();
-                setLeaderboardData(data);
+                setLeaderboardData(Array.isArray(data) ? data : []);
                 setError(null);
             } catch (err) {
                 setError(err.message);
@@ -24,7 +31,7 @@ export default function Leaderboard() {
         };
 
         fetchLeaderboard();
-    }, []);
+    }, [apiBaseUrl, isBackendAvailable]);
 
     const getRankColor = (index) => {
         if (index === 0) return "bg-yellow-400";
@@ -56,6 +63,15 @@ export default function Leaderboard() {
                     <p className="text-gray-600">Ranking based on challenge completion and performance</p>
                 </div>
 
+                {!isBackendAvailable && (
+                    <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded mb-6">
+                        <p className="font-semibold">Shared Leaderboard Deferred (Standalone Mode)</p>
+                        <p className="text-sm mt-1">
+                            Global rankings require the Phase 7 (R6) backend service. Local Python lessons and quizzes remain fully available.
+                        </p>
+                    </div>
+                )}
+
                 {loading && (
                     <div className="flex justify-center py-16">
                         <div className="w-12 h-12 border-4 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
@@ -82,34 +98,34 @@ export default function Leaderboard() {
                             <div className="shadow-md rounded-xl">
                                 {/* Header Row */}
                                 <div className="grid grid-cols-12 gap-4 bg-gray-100 p-4 text-sm font-semibold border-b border-gray-200">
-                                    <div className="col-span-1 text-center">Rank</div>
-                                    <div className="col-span-7">Name</div>
+                                    <div className="col-span-2 text-center">Rank</div>
+                                    <div className="col-span-8">Name</div>
                                     <div className="col-span-2 text-right">Score</div>
                                 </div>
                                 
                                 {/* Data Rows */}
                                 {leaderboardData.map((user, index) => (
                                     <div
-                                        key={user.id}
+                                        key={user?.id ?? index}
                                         className={`grid grid-cols-12 gap-4 items-center p-4 border-b border-gray-100 last:border-0 ${getRankColor(index)}`}
                                     >
-                                        <div className="col-span-1 text-center font-bold text-gray-700">
+                                        <div className="col-span-2 text-center font-bold text-gray-700">
                                             <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-white shadow-sm">
                                                 {getRankIcon(index)}
                                             </span>
                                         </div>
-                                        <div className="col-span-7 flex items-center">
+                                        <div className="col-span-8 flex items-center">
                                             <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-lg font-bold text-blue-600 shadow-sm">
-                                                {user.name.charAt(0).toUpperCase()}
+                                                {(user?.name?.charAt(0) ?? "?").toUpperCase()}
                                             </div>
                                             <div className="ml-4">
-                                                <h3 className="font-semibold text-gray-800">{user.name}</h3>
-                                                <p className="text-gray-500 text-sm">{user.username}</p>
+                                                <h3 className="font-semibold text-gray-800">{user?.name || "Anonymous"}</h3>
+                                                <p className="text-gray-500 text-sm">{user?.username || ""}</p>
                                             </div>
                                         </div>
                                         <div className="col-span-2 text-right">
                                             <span className="inline-block px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-600">
-                                                {user.score} pts
+                                                {user?.score ?? 0} pts
                                             </span>
                                         </div>
                                     </div>

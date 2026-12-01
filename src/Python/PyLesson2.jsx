@@ -5,11 +5,11 @@ export default function PyLesson2() {
     const navigate = useNavigate();
 
     const goToNextLesson = () => {
-        navigate("/python/pylesson1quiz"); // Navigate to the next lesson
+        navigate("/python/pylesson2quiz"); // Navigate to Lesson 2 Quiz
     };
 
     return (
-        <div className="flex min-h-screen bg-gray-50">
+        <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
             {/* Side Navigation Bar */}
             <PyNav />
 
@@ -124,7 +124,7 @@ export default function PyLesson2() {
                     onClick={goToNextLesson}
                     className="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-600 transition duration-300"
                 >
-                    Proceed to Lesson 3
+                    Proceed to Lesson 2 Quiz
                 </button>
             </div>
         </div>

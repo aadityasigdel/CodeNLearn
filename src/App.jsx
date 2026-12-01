@@ -7,6 +7,7 @@ import Home from "./Home";
 import Landing from "./Landing";
 import Leaderboard from "./Leaderboard";
 import Login from "./Login";
+import NotFound from "./NotFound";
 import Profile from "./Profile";
 import Python from "./Python/Python";
 import SignUp from "./SignUp";
@@ -23,8 +24,9 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<SignUp />} />
-                <Route path="/admin/*" element={<Admin /> } />
-                 <Route path="/python/*" element={<Python />} />
+                <Route path="/admin/*" element={<Admin />} />
+                <Route path="/python/*" element={<Python />} />
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </BrowserRouter>
     );

@@ -77,7 +77,7 @@ export default function PythonIntroQuiz() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
       <PyNav />
       <div className="flex-1 p-8 bg-white shadow-lg rounded-lg m-6">
         <h1 className="text-4xl font-bold text-gray-800 mb-8">Introduction to Python Quiz</h1>

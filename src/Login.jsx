@@ -9,6 +9,8 @@ export default function Login() {
   });
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
+  const isBackendAvailable = Boolean(apiBaseUrl);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -17,9 +19,13 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!isBackendAvailable) {
+      setError("Authentication is deferred in standalone mode (Phase 7 / R6). Core learning lessons work without signing in.");
+      return;
+    }
 
     try {
-      const response = await fetch("http://localhost:5000/api/login", {
+      const response = await fetch(`${apiBaseUrl}/api/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -65,6 +71,17 @@ export default function Login() {
             <h2 className="text-4xl font-bold text-center text-gray-800 mb-8">
               Login
             </h2>
+            {!isBackendAvailable && (
+              <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-3 mb-4 rounded text-sm">
+                <p className="font-semibold">Standalone Mode</p>
+                <p>
+                  User accounts are deferred until Phase 7 (R6).{" "}
+                  <Link to="/python" className="underline font-medium">
+                    Continue to Python Lessons
+                  </Link>.
+                </p>
+              </div>
+            )}
             {error && (
               <p className="text-red-500 text-center mb-4">
                 {error}
@@ -131,13 +148,8 @@ export default function Login() {
                   Sign up
                 </Link>
               </p>
-              <p className="text-sm text-gray-600 mt-2">
-                <Link
-                  to="/forgot-password"
-                  className="text-blue-500 hover:underline transition-all"
-                >
-                  Forgot password?
-                </Link>
+              <p className="text-sm text-gray-500 mt-2">
+                Password recovery is deferred until Phase 7 (R6).
               </p>
             </div>
           </div>

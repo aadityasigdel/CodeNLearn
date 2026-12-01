@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import PyNav from "./pyNav";
 
 export default function PyLesson1Quiz() {
+  const navigate = useNavigate();
   const [answers, setAnswers] = useState({});
   // eslint-disable-next-line no-unused-vars
   const [showScore, setShowScore] = useState(false);
@@ -87,6 +89,7 @@ export default function PyLesson1Quiz() {
 
     setScore(calculatedScore);
     setShowScore(true);
+    setQuizCompleted(true);
 
     // Save the quiz completion status and score to localStorage
     localStorage.setItem("quizCompleted", "true");
@@ -102,9 +105,6 @@ export default function PyLesson1Quiz() {
     } else {
       setFeedbackMessage("Don't worry! Try again to improve your score. 👍");
     }
-
-    // Force page reload to show updated state and feedback message
-    window.location.reload();
   };
 
   const resetQuiz = () => {
@@ -119,7 +119,7 @@ export default function PyLesson1Quiz() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
       <PyNav />
       <div className="flex-1 p-8 bg-white shadow-lg rounded-lg m-6">
         <h1 className="text-4xl font-bold text-gray-800 mb-8">Lesson 1 Quiz</h1>
@@ -129,13 +129,21 @@ export default function PyLesson1Quiz() {
             <h2 className="text-2xl font-bold text-green-600 mb-4">
               Your score: {score} / {questions.length}
             </h2>
-            <p className="text-lg text-gray-700">{feedbackMessage}</p> {/* Display feedback message immediately */}
-            <button
-              onClick={resetQuiz}
-              className="bg-orange-500 text-white py-2 px-6 rounded-md hover:bg-orange-600 transition duration-300"
-            >
-              Retake Quiz
-            </button>
+            <p className="text-lg text-gray-700 mb-4">{feedbackMessage}</p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={resetQuiz}
+                className="bg-orange-500 text-white py-2 px-6 rounded-md hover:bg-orange-600 transition duration-300"
+              >
+                Retake Quiz
+              </button>
+              <button
+                onClick={() => navigate("/python/pylesson2")}
+                className="bg-green-600 text-white py-2 px-6 rounded-md hover:bg-green-700 transition duration-300"
+              >
+                Proceed to Lesson 2
+              </button>
+            </div>
           </div>
         ) : (
           <>

@@ -13,55 +13,86 @@ export default function Challenges() {
     const [completedChallenges, setCompletedChallenges] = useState([]);
     const [activeTab, setActiveTab] = useState("all");
     const [isLoading, setIsLoading] = useState(true);
+    const [statusMessage, setStatusMessage] = useState(null);
+    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
+    const isBackendAvailable = Boolean(apiBaseUrl);
 
     useEffect(() => {
+        if (!isBackendAvailable) {
+            setIsLoading(false);
+            return;
+        }
+
         const fetchData = async () => {
             try {
                 setIsLoading(true);
-                const [challengesRes, completedRes] = await Promise.all([
-                    fetch("http://localhost:5000/api/challenges"),
-                    fetch("http://localhost:5000/api/completed-challenges", {
-                        headers: {
-                            Authorization: `Bearer ${localStorage.getItem("token")}`,
-                        },
-                    })
-                ]);
+                const token = localStorage.getItem("token");
+                const requests = [fetch(`${apiBaseUrl}/api/challenges`)];
+                if (token) {
+                    requests.push(
+                        fetch(`${apiBaseUrl}/api/completed-challenges`, {
+                            headers: {
+                                Authorization: `Bearer ${token}`,
+                            },
+                        })
+                    );
+                }
+
+                const [challengesRes, completedRes] = await Promise.all(requests);
 
                 const challengesData = await challengesRes.json();
+                const list = Array.isArray(challengesData) ? challengesData : [];
                 const categorizedChallenges = {
-                    beginner: challengesData.filter(c => c.difficulty === "Beginner"),
-                    intermediate: challengesData.filter(c => c.difficulty === "Intermediate"),
-                    advanced: challengesData.filter(c => c.difficulty === "Advanced"),
+                    beginner: list.filter(c => c.difficulty === "Beginner"),
+                    intermediate: list.filter(c => c.difficulty === "Intermediate"),
+                    advanced: list.filter(c => c.difficulty === "Advanced"),
                 };
                 setChallenges(categorizedChallenges);
 
-                if (completedRes.ok) {
+                if (completedRes && completedRes.ok) {
                     const completedData = await completedRes.json();
-                    setCompletedChallenges(completedData.map(item => item.challenge_id));
+                    if (Array.isArray(completedData)) {
+                        setCompletedChallenges(completedData.map(item => item.challenge_id));
+                    }
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
+                setStatusMessage({ type: "error", text: "Failed to load challenges." });
             } finally {
                 setIsLoading(false);
             }
         };
 
         fetchData();
-    }, []);
+    }, [apiBaseUrl, isBackendAvailable]);
 
     const handleResponseChange = (challengeId, value) => {
         setResponses(prev => ({ ...prev, [challengeId]: value }));
     };
 
     const handleResponseSubmit = async (challengeId) => {
+        if (!isBackendAvailable) {
+            setStatusMessage({
+                type: "info",
+                text: "Challenge submission is deferred in standalone mode (Phase 7 / R6).",
+            });
+            return;
+        }
+
         if (completedChallenges.includes(challengeId)) {
-            alert("You have already submitted a solution for this challenge.");
+            setStatusMessage({
+                type: "info",
+                text: "You have already submitted a solution for this challenge.",
+            });
             return;
         }
 
         const submitted_code = responses[challengeId];
         if (!submitted_code || submitted_code.trim() === "") {
-            alert("Please write a solution before submitting.");
+            setStatusMessage({
+                type: "error",
+                text: "Please write a solution before submitting.",
+            });
             return;
         }
 
@@ -73,7 +104,7 @@ export default function Challenges() {
             }
 
             const response = await fetch(
-                `http://localhost:5000/api/challenges/${challengeId}/submit`,
+                `${apiBaseUrl}/api/challenges/${challengeId}/submit`,
                 {
                     method: "POST",
                     headers: {
@@ -86,14 +117,23 @@ export default function Challenges() {
 
             const data = await response.json();
             if (response.ok) {
-                alert(data.message || "Solution submitted successfully!");
+                setStatusMessage({
+                    type: "success",
+                    text: data.message || "Solution submitted successfully!",
+                });
                 setCompletedChallenges(prev => [...prev, challengeId]);
             } else {
-                alert(data.message || "Error submitting solution");
+                setStatusMessage({
+                    type: "error",
+                    text: data.message || "Error submitting solution",
+                });
             }
         } catch (error) {
             console.error("Error submitting solution:", error);
-            alert("Submission failed. Please try again.");
+            setStatusMessage({
+                type: "error",
+                text: "Submission failed. Please try again.",
+            });
         }
     };
 
@@ -122,6 +162,30 @@ export default function Challenges() {
                         Test your skills 
                     </p>
                 </div>
+
+                {!isBackendAvailable && (
+                    <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded mb-6">
+                        <p className="font-semibold">Standalone Mode — Coding Practice Coming in R3</p>
+                        <p className="text-sm mt-1">
+                            In-browser Coding Practice (CodeMirror + Web Workers) is planned for Release R3 (Phase 4), and server-side challenge submission is deferred until Phase 7 (R6).
+                        </p>
+                    </div>
+                )}
+
+                {statusMessage && (
+                    <div
+                        role="status"
+                        className={`border-l-4 p-4 rounded mb-6 ${
+                            statusMessage.type === "error"
+                                ? "bg-red-50 border-red-500 text-red-800"
+                                : statusMessage.type === "success"
+                                ? "bg-green-50 border-green-500 text-green-800"
+                                : "bg-blue-50 border-blue-500 text-blue-800"
+                        }`}
+                    >
+                        {statusMessage.text}
+                    </div>
+                )}
 
                 <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center ">
                     <div className="flex gap-2">

@@ -1,5 +1,6 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Navigation from "../Navigation.jsx";
+import NotFound from "../NotFound.jsx";
 import PyLesson1 from "./PyLesson1.jsx";
 import PyLesson1Quiz from "./PyLesson1Quiz.jsx";
 import PyLesson2 from "./PyLesson2.jsx";
@@ -21,6 +22,7 @@ export default function Python() {
             </div>
 
             <Routes>
+                <Route index element={<Navigate to="pythonIntro" replace />} />
                 <Route path="pythonIntro" element={<PythonIntro />} />
                 <Route path="pylesson1" element={<PyLesson1 />} />
                 <Route path="pylesson2" element={<PyLesson2 />} />
@@ -33,6 +35,7 @@ export default function Python() {
                 <Route path="pylesson3quiz" element={<PyLesson3Quiz />}/>
                 <Route path="pylesson4quiz" element={<PyLesson4Quiz />}/>
                 <Route path="pylesson5quiz" element={<PyLesson5Quiz />}/>
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </div>
     );

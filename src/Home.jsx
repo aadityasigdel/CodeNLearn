@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navigation from "./Navigation";
 import pythonimg from "./assets/pythonimg.jpeg";
 
@@ -188,10 +188,10 @@ export default function Home() {
 
                             <div className="flex flex-col items-center md:items-end">
                                 <div className="flex space-x-6 mb-4">
-                                    <a href="#" className="text-gray-400 hover:text-white cursor-pointer transition">About</a>
-                                    <a href="#" className="text-gray-400 hover:text-white cursor-pointer transition">Courses</a>
-                                    <a href="#" className="text-gray-400 hover:text-white cursor-pointer transition">Challenges</a>
-                                    <a href="#" className="text-gray-400 hover:text-white cursor-pointer transition">Contact</a>
+                                    <Link to="/" className="text-gray-400 hover:text-white cursor-pointer transition">About</Link>
+                                    <Link to="/python" className="text-gray-400 hover:text-white cursor-pointer transition">Courses</Link>
+                                    <Link to="/challenges" className="text-gray-400 hover:text-white cursor-pointer transition">Challenges</Link>
+                                    <Link to="/home" className="text-gray-400 hover:text-white cursor-pointer transition">Home</Link>
                                 </div>
                                 <p className="text-gray-400 text-sm">
                                     &copy; 2025 Code N Learn. All rights reserved.
