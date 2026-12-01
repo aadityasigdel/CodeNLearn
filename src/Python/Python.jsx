@@ -1,4 +1,3 @@
-import React from "react";
 import { Route, Routes } from "react-router-dom";
 import Navigation from "../Navigation.jsx";
 import PyLesson1 from "./PyLesson1.jsx";

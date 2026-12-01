@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import PyNav from "./pyNav"; // Import the PyNav component
 
@@ -118,7 +117,7 @@ export default function PyLesson5() {
                         Exercise
                     </h2>
                     <p className="text-gray-600 mb-4">
-                        Create a program that fetches data from a public API (e.g., JSONPlaceholder or GitHub API) and prints out some relevant information, like the user's name and email.
+                        Create a program that fetches data from a public API (e.g., JSONPlaceholder or GitHub API) and prints out some relevant information, like the user&apos;s name and email.
                     </p>
                 </section>
 

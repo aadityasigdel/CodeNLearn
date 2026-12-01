@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function Navigation() {
@@ -66,6 +66,7 @@ export default function Navigation() {
 }
 
 // Reusable NavLink component for desktop
+// eslint-disable-next-line react/prop-types
 function NavLink({ to, children }) {
     return (
         <Link
@@ -78,6 +79,7 @@ function NavLink({ to, children }) {
 }
 
 // Reusable NavLink component for mobile
+// eslint-disable-next-line react/prop-types
 function MobileNavLink({ to, children, onClick }) {
     return (
         <Link

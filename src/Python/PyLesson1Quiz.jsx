@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import PyNav from "./pyNav";
 
 export default function PyLesson1Quiz() {
-  const navigate = useNavigate();
   const [answers, setAnswers] = useState({});
+  // eslint-disable-next-line no-unused-vars
   const [showScore, setShowScore] = useState(false);
   const [score, setScore] = useState(0);
   const [quizCompleted, setQuizCompleted] = useState(false);

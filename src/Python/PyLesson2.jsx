@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import PyNav from "./pyNav"; // Import the PyNav component
 

@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import SubmissionsReview from "./SubmissionsReview";
 
 export default function AdminNav() {
   const [isOpen, setIsOpen] = useState(false);

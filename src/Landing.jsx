@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import bgImage from "./assets/Bg-Landing.avif";
 import challimage from "./assets/Challanges.svg";

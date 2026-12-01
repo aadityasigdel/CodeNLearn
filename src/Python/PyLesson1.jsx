@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import PyNav from "./pyNav"; // Import the PyNav component
 
@@ -87,7 +86,7 @@ sum = x + y  # Addition`}
                         Your First Python Program
                     </h2>
                     <p className="text-gray-600 mb-4">
-                        Now let's write a simple Python program that outputs a greeting.
+                        Now let&apos;s write a simple Python program that outputs a greeting.
                     </p>
                     <pre className="bg-gray-100 p-4 rounded-md text-sm font-mono text-gray-800 overflow-x-auto">
                         <code>
@@ -106,7 +105,7 @@ print("Hello, World!")`}
                         Exercise
                     </h2>
                     <p className="text-gray-600 mb-4">
-                        Write a Python program that takes the user's name as input and prints a personalized greeting.
+                        Write a Python program that takes the user&apos;s name as input and prints a personalized greeting.
                     </p>
                 </section>
 

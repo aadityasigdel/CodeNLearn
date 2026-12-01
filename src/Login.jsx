@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 export default function Login() {
@@ -119,7 +119,7 @@ export default function Login() {
             {/* Links */}
             <div className="text-center mt-6">
               <p className="text-sm text-gray-600">
-                Don't have an account?{" "}
+                Don&apos;t have an account?{" "}
                 <Link
                   to="/signup"
                   className="text-blue-500 hover:underline hover:text-blue-600 transition-all"

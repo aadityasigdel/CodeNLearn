@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom"; // Importing useNavigate for navigation
 import PyNav from "./pyNav"; // Import the PyNav component for the sidebar
 
@@ -45,7 +44,7 @@ export default function PyLesson4() {
                         <code className="bg-gray-100 px-1.5 py-0.5 rounded">
                             try-except
                         </code>{" "}
-                        block to handle exceptions. Here's an example:
+                        block to handle exceptions. Here&apos;s an example:
                     </p>
                     <pre className="bg-gray-100 p-4 rounded-md text-sm font-mono text-gray-800 overflow-x-auto">
                         <code>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "./Navigation";
 
@@ -81,7 +81,7 @@ export default function Profile() {
       } else {
         setError(data.message || "Failed to update profile");
       }
-    } catch (err) {
+    } catch {
       setError("Error updating profile. Please try again.");
     }
   };
@@ -133,7 +133,7 @@ export default function Profile() {
                   <input 
                     type="file" 
                     className="hidden" 
-                    onChange={(e) => {
+                    onChange={() => {
                       // Handle file upload logic here
                     }}
                   />
@@ -297,6 +297,7 @@ export default function Profile() {
   );
 }
 
+// eslint-disable-next-line react/prop-types
 function InfoCard({ icon, title, value }) {
   return (
     <div className="bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition">

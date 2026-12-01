@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom"; // Importing useNavigate for navigation
 import PyNav from "./pyNav"; // Import the PyNav component
 export default function PyLesson3() {

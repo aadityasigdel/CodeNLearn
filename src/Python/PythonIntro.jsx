@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import PyNav from "./pyNav"; // Import the PyNav component
 
@@ -120,14 +119,14 @@ export default function PythonIntro() {
                     </h2>
                     <p className="text-lg text-gray-600 mb-6 leading-relaxed">
                         Getting started with Python is easy. All you need to do is
-                        install Python on your machine and you're ready to go. There
+                        install Python on your machine and you&apos;re ready to go. There
                         are many online platforms such as Jupyter Notebooks, Google
                         Colab, and Replit where you can write and execute Python
                         code right from your browser.
                     </p>
 
                     <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                        Whether you're interested in building web applications,
+                        Whether you&apos;re interested in building web applications,
                         analyzing data, or creating AI models, Python provides a
                         great starting point for all types of projects.
                     </p>

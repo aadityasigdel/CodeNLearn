@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "./Navigation";
 import pythonimg from "./assets/pythonimg.jpeg";
@@ -58,7 +57,7 @@ export default function Home() {
                                     Python for Beginners
                                 </h3>
                                 <p className="text-gray-600 mb-6">
-                                    Learn the basics of Python programming from scratch with our comprehensive beginner's course.
+                                    Learn the basics of Python programming from scratch with our comprehensive beginner&apos;s course.
                                 </p>
                                 <button
                                     onClick={handlePythonNavigate}
@@ -103,7 +102,7 @@ export default function Home() {
                         <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-all">
                             <h3 className="text-xl font-semibold mb-2 text-orange-600">Community Support</h3>
                             <p className="text-gray-600">
-                                Join our community of learners and get help when you're stuck.
+                                Join our community of learners and get help when you&apos;re stuck.
                             </p>
                         </div>
                     </div>
