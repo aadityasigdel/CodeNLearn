@@ -38,17 +38,14 @@
 
 ## 4. Current Phase & Milestone Status
 
-- **Current Phase:** **R1 Closed — Transitioning to R2 (Phase 2 Content Schemas + Phase 3 Learning Academy)** on `feat/r1-foundation`.
+- **Current Phase:** **R2 — Learning Academy Complete** (`feat/r1-foundation`); ready for **R3 — Coding Practice (Phase 4)**.
 - **Completed:**
   - Full legacy technical audit (`docs/audits/LEGACY_AUDIT.md`) & read-only sibling recovery discovery (`B0`).
   - Repository documentation & governance system (`README.md`, `AGENTS.md`, `ROADMAP.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TESTING.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/*`, `ADR-001`–`010`).
-  - **Gate R1.1 & B1a (`8b661ad`):** `backup/legacy-ec18826` + `feat/r1-foundation`, `package-lock.json` reconciliation + `npm ci`, baseline capture, `ChallangesAd.jsx:323` formatting cleanup, `57` → `0` ESLint errors.
-  - **B1b (`129c640`):** Fixed `Userpic.svg` casing, `Navigation.jsx` logo ES import, `Login`/`SignUp` background ES imports, `Profile.jsx` avatar fallback, Tailwind spinner in `Challenges.jsx`, `Landing.jsx` `border`/`object-cover`/`alt` attributes, `index.html` title, and mobile nav ARIA/focus-visible accessibility.
-  - **B2 (`f8a88d6`):** Added `NotFound.jsx` (`*` 404 route), `/python` & `/admin` index routes, `/python` & mobile `/admin/submissions` nav links, fixed `PyLesson2` & `PyLesson5` links, removed `window.location.reload()` in `PyLesson1Quiz` + `alert`/`confirm` hacks, replaced empty `PyLesson3Quiz`–`5Quiz` stubs, made `pyNav` responsive, added null-safe rendering and standalone backend-deferred notices.
-  - **B3 (`7786555`):** Added `apiConfig.js`, versioned `storage.js` (`cnl:v1:study-space` + validated JSON export/import), `<StatusBanner>`, `<ErrorBoundary>`, `<AppLayout>` (`<Outlet />`), `vitest.config.js`, and 4 Vitest/RTL test suites (`12/12` passing).
-  - **B4 & B1c (`3400f26`):** Verified `vite preview` (`13/13` SPA routes + `12/12` assets HTTP `200`), removed `yarn.lock` and `vite.config.js.timestamp-1727963987215-6f395ff868feb.mjs`, and documented R1 closeout in [docs/r1-change-report.md](docs/r1-change-report.md).
-- **Active Next Work (R2 — Learning Academy):**
-  - Phase 2 content schemas & build-time validators (`src/data/`), `<LessonRenderer>`, `<CodeBlock>`, `<QuizRunner>`, repaired/completed Python curriculum (`6` lessons + `6` quizzes), notes/bookmarks, and **My Study Space** JSON export/import UI.
+  - **R1 (`183a64c`..`536620c`):** Checkpoint `backup/legacy-ec18826`, `feat/r1-foundation`, `package-lock.json` reconciliation, `B1a`–`B4` + `B1c`, `docs/r1-change-report.md`.
+  - **R2 (Learning Academy):** Structured `pythonFundamentals.js` (6 lessons + 6 quizzes with reconciled Quizzes 3–5 from `CourseWork\Syp\Code And Learn`), `contentValidator.js` + `prebuild` script, `CodeBlock.jsx`, `LessonRenderer.jsx`, `QuizRunner.jsx`, `StudySpaceContext.jsx`, `StudySpace.jsx` (`/study` notes, bookmarks, progression, JSON export/import UI), `Home.jsx` & `pyNav.jsx` progress integration, and `7` passing test suites (`18/18` tests).
+- **Active Next Work (R3 — Coding Practice / Phase 4):**
+  - CodeMirror 6 workspace, common execution contract, JS Web Worker runner (4A), lazy-loaded Pyodide Web Worker (4B), and TypeScript transpilation (4C).
 
 ---
 

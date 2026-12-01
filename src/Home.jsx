@@ -1,15 +1,23 @@
 import { Link, useNavigate } from "react-router-dom";
 import pythonimg from "./assets/pythonimg.jpeg";
+import { useStudySpace } from "./context/StudySpaceContext";
+import { PYTHON_FUNDAMENTALS_COURSE } from "./data/courses/pythonFundamentals";
 
 export default function Home() {
     const navigate = useNavigate();
+    const { studySpace } = useStudySpace();
+
+    const lessons = PYTHON_FUNDAMENTALS_COURSE.lessons;
+    const completedCount = lessons.filter((l) => studySpace.progress.lessons[l.id]?.completed).length;
+    const nextLesson = lessons.find((l) => !studySpace.progress.lessons[l.id]?.completed) || lessons[0];
+    const progressPct = Math.round((completedCount / lessons.length) * 100);
 
     const handleNavigate = () => {
         navigate("/challenges");
     };
 
     const handlePythonNavigate = () => {
-        navigate("/python/pythonIntro");
+        navigate(`/python/${nextLesson.slug}`);
     };
 
     return (
@@ -52,15 +60,37 @@ export default function Home() {
                                 <h3 className="text-2xl font-semibold text-gray-800 mb-4">
                                     Python for Beginners
                                 </h3>
-                                <p className="text-gray-600 mb-6">
+                                <p className="text-gray-600 mb-4">
                                     Learn the basics of Python programming from scratch with our comprehensive beginner&apos;s course.
                                 </p>
-                                <button
-                                    onClick={handlePythonNavigate}
-                                    className="w-full bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-all"
-                                >
-                                    Start Learning Python
-                                </button>
+                                <div className="mb-5">
+                                    <div className="flex justify-between text-xs text-gray-600 mb-1">
+                                        <span>Progress: {completedCount}/{lessons.length} lessons</span>
+                                        <span>{progressPct}%</span>
+                                    </div>
+                                    <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                                        <div
+                                            className="bg-green-600 h-full transition-all duration-300"
+                                            style={{ width: `${progressPct}%` }}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex flex-col sm:flex-row gap-3">
+                                    <button
+                                        onClick={handlePythonNavigate}
+                                        className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-all"
+                                    >
+                                        {completedCount > 0 && completedCount < lessons.length
+                                            ? "Continue Python"
+                                            : "Start Learning Python"}
+                                    </button>
+                                    <Link
+                                        to="/study"
+                                        className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 text-center font-medium transition"
+                                    >
+                                        Study Space
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </section>

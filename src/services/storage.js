@@ -204,6 +204,69 @@ export function clearQuizProgress(quizId, storageOverride) {
     );
 }
 
+export function setLessonCompleted(lessonId, completed = true, storageOverride) {
+    const { data } = loadStudySpace(storageOverride);
+    const nextLessons = { ...data.progress.lessons };
+    if (completed) {
+        nextLessons[lessonId] = {
+            completed: true,
+            completedAt: new Date().toISOString(),
+        };
+    } else {
+        delete nextLessons[lessonId];
+    }
+    return saveStudySpace(
+        {
+            ...data,
+            progress: {
+                ...data.progress,
+                lessons: nextLessons,
+            },
+        },
+        storageOverride
+    );
+}
+
+export function saveNote(itemId, content, storageOverride) {
+    const trimmed = typeof content === "string" ? content.trim() : "";
+    const { data } = loadStudySpace(storageOverride);
+    const nextNotes = { ...data.notes };
+    if (!trimmed) {
+        delete nextNotes[itemId];
+    } else {
+        nextNotes[itemId] = {
+            content: trimmed,
+            updatedAt: new Date().toISOString(),
+        };
+    }
+    return saveStudySpace(
+        {
+            ...data,
+            notes: nextNotes,
+        },
+        storageOverride
+    );
+}
+
+export function deleteNote(itemId, storageOverride) {
+    return saveNote(itemId, "", storageOverride);
+}
+
+export function toggleBookmark(itemId, storageOverride) {
+    const { data } = loadStudySpace(storageOverride);
+    const exists = data.bookmarks.includes(itemId);
+    const nextBookmarks = exists
+        ? data.bookmarks.filter((id) => id !== itemId)
+        : [...data.bookmarks, itemId];
+    return saveStudySpace(
+        {
+            ...data,
+            bookmarks: nextBookmarks,
+        },
+        storageOverride
+    );
+}
+
 export function exportStudySpace(storageOverride) {
     const { data } = loadStudySpace(storageOverride);
     return {

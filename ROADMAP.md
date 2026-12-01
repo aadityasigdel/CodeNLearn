@@ -12,9 +12,9 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 |---|---|---|---|
 | **Phase 0** | Recovery and Project Baseline | **R1 — Stable Foundation** (Part 1: B0 + Docs) | **Complete** (`backup/legacy-ec18826` + `feat/r1-foundation`, `npm ci`, baseline `lint`/`build` captured) |
 | **Phase 1** | Stabilization and Critical Repairs | **R1 — Stable Foundation** (Part 2: B1a, B1b, B1c, B2) | **Complete** (`B1a`, `B1b`, `B2`, `B1c` committed on `feat/r1-foundation`) |
-| **Phase 2** | Architecture and Shared Foundations | **R1 — Stable Foundation** (Part 3: B3–B4 + Content Schemas) | **R1 Closed** (`B3` & `B4` complete; Phase 2 content schemas starting with R2) |
-| **Phase 3** | Learning Academy | **R2 — Learning Academy** | **In Progress** |
-| **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Planned** |
+| **Phase 2** | Architecture and Shared Foundations | **R1 — Stable Foundation** (Part 3: B3–B4 + Content Schemas) | **Complete** (`B3`–`B4` closed in R1; content schema + validator completed with R2) |
+| **Phase 3** | Learning Academy | **R2 — Learning Academy** | **Complete** (Data-driven Python 6 lessons + 6 quizzes, shared renderers, Study Space, export/import) |
+| **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Next** |
 | **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Planned** |
 | **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Planned** |
 | **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Deferred** |

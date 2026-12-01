@@ -8,6 +8,13 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+### Added & Changed (Release R2 — Learning Academy on `feat/r1-foundation`)
+- Added structured curriculum data module (`src/data/courses/pythonFundamentals.js`, `src/data/courses/index.js`) covering all 6 Python lessons (`py-intro`, `py-01-basics`..`py-05-libraries`) and all 6 quizzes (`quiz-py-intro`, `quiz-py-01`..`quiz-py-05`), reconciling educational questions from recovered `CourseWork\Syp\Code And Learn` Quizzes 3–5 with normalized code blocks, objectives, prerequisites, and per-question explanations.
+- Added build- and test-time curriculum schema validator (`src/services/contentValidator.js`, `scripts/validateContent.mjs` wired via `prebuild` and `npm run validate:content`).
+- Added shared learning UI (`CodeBlock.jsx` with pure-React Python highlighting & copy button, `LessonRenderer.jsx`, `QuizRunner.jsx`) and replaced legacy JSX route targets in `Python.jsx` / `pyNav.jsx` with a single data-driven course shell.
+- Added `StudySpaceContext.jsx` + `src/pages/StudySpace.jsx` (`/study`), lesson notes, bookmarks, course progress tracking across `Home.jsx` and `pyNav.jsx`, and validated JSON export/import UI (`Merge` / `Replace`).
+- Added R2 unit and RTL tests (`contentValidator.test.js`, `learningAcademy.test.jsx`, `studySpace.test.jsx`, updated `PyLesson1Quiz.test.jsx`).
+
 ### Added & Fixed (Batches B1b, B1c, B2, B3, and B4 — R1 Stable Foundation on `feat/r1-foundation`)
 - **B1b (`129c640`):** Fixed `Landing.jsx` `Userpic.svg` casing, `Navigation.jsx` logo ES import, `Login.jsx` & `SignUp.jsx` background ES imports, `Profile.jsx` `Userpic.svg` avatar fallback, Tailwind spinner in `Challenges.jsx`, valid Tailwind classes & `alt` texts in `Landing.jsx`, `<title>Code N Learn</title>` in `index.html`, and mobile navigation ARIA/focus-visible attributes (`Navigation.jsx`, `AdminNav.jsx`).
 - **B2 (`f8a88d6`):** Added `NotFound.jsx` (`*` 404), `/python` & `/admin` index routes, fixed `PyLesson2` & `PyLesson5` transitions, removed `window.location.reload()` (`PyLesson1Quiz.jsx`) and `alert`/`confirm` calls, replaced empty `PyLesson3Quiz`–`5Quiz` stubs with honest coming-soon views, made `pyNav.jsx` responsive, added null-safe rendering (`Leaderboard`, `manageUser`), fixed `Leaderboard` 12-column grid, and gated backend-dependent routes with standalone notices.

@@ -28,7 +28,7 @@ Verified defects in `D:\drive\OneDrive\Documents\Projects\Academic\CodeNLearn` a
 ## Python Curriculum & Quiz Defects
 
 - **KI-012 (`src/Python/PyLesson2.jsx` — Resolved in B2):** Fixed navigation to `/python/pylesson2quiz` with matching button text.
-- **KI-013 (`src/Python/PyLesson3Quiz.jsx`–`5Quiz.jsx` — Mitigated in B2):** Replaced empty stubs with `"Quiz Coming Soon"` views and lesson navigation; full quiz content awaits Phase 3 / R2.
+- **KI-013 (`src/Python/PyLesson3Quiz.jsx`–`5Quiz.jsx` — Resolved in R2):** Reconciled Quizzes 3–5 into `src/data/courses/pythonFundamentals.js` rendered through `<QuizRunner />` (note: superseded legacy `src/Python/PythonIntro*.jsx` & `PyLesson*.jsx` files are no longer routed and remain only pending optional deletion approval).
 - **KI-014 (`src/Python/PyLesson1Quiz.jsx` — Resolved in B2/B3):** Removed `window.location.reload()`, added `"Proceed to Lesson 2"` action, and migrated persistence to `cnl:v1:study-space` (`storage.js`).
 - **KI-015 (`src/Python/pyNav.jsx` — Resolved in B2):** Made sidebar collapsible on mobile and included all 6 lessons and 6 quiz links.
 
