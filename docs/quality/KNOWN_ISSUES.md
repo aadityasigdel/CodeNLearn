@@ -11,36 +11,32 @@ Verified defects in `D:\drive\OneDrive\Documents\Projects\Academic\CodeNLearn` a
 
 ## Asset & CSS Defects
 
-- **KI-002 (`src/Landing.jsx:6`):** Imports `./assets/userpic.svg` while the tracked file is `src/assets/Userpic.svg`. Fails on case-sensitive Linux/CI builds.
-- **KI-003 (`src/Navigation.jsx:15`):** Uses un-imported string `src="src/assets/CodeNLearnLogo.jpeg"`, breaking on nested routes (`/python/*`) and production builds.
-- **KI-004 (`src/Login.jsx:46`, `src/SignUp.jsx:38`):** Uses `bg-[url('/src/assets/login-BG.jpg')]` and `bg-[url('/src/assets/signup-BG.jpg')]`, which fail in `vite build`.
-- **KI-005 (`src/Profile.jsx:125`):** Falls back to `"/default-profile.jpg"`, which does not exist in `public/`.
-- **KI-006 (`src/Challenges.jsx:144`):** Renders `<div className="spinner"></div>` with no CSS definition (`src/App.css` is 0 bytes).
-- **KI-007 (`src/Landing.jsx:62,73,87,102`):** Non-standard Tailwind classes `border-1` and `img-cover` (instead of `border` and `object-cover`); missing `alt` attributes on testimonial images (`L125,142,159`); copy typos (`serviece`, `is bought me`, `descision`, `ife`).
+- **KI-002 (`src/Landing.jsx` — Resolved in B1b):** Updated `./assets/userpic.svg` → `./assets/Userpic.svg` and `./assets/Learning.svg`.
+- **KI-003 (`src/Navigation.jsx` — Resolved in B1b):** Replaced string path with ES import `CodeNLearnLogo.jpeg`.
+- **KI-004 (`src/Login.jsx`, `src/SignUp.jsx` — Resolved in B1b):** Replaced `bg-[url('/src/assets/...')]` with ES-imported inline `backgroundImage` styles.
+- **KI-005 (`src/Profile.jsx` — Resolved in B1b):** Replaced missing `/default-profile.jpg` with ES-imported `Userpic.svg` fallback + `onError` guard.
+- **KI-006 (`src/Challenges.jsx` — Resolved in B1b):** Replaced undefined `.spinner` with Tailwind `animate-spin` indicator.
+- **KI-007 (`src/Landing.jsx` — Partially Resolved in B1b):** Fixed `border-1` → `border`, `img-cover` → `object-cover`, and added testimonial `alt` attributes; original review copy typos remain untouched.
 
 ## Routing & Navigation Defects
 
-- **KI-008 (`src/App.jsx`):** No wildcard `*` 404 route; no index routes for `/python` (`src/Python/Python.jsx`) or `/admin` (`src/Admin/admin.jsx`).
-- **KI-009 (Dead Links):**
-  - `src/Login.jsx:132` links to `/forgot-password` (no route).
-  - `src/Admin/manageUser.jsx:50` navigates to `/create-user` (no route).
-  - `src/Python/PyLesson5.jsx:9` navigates to `/python/pylesson6` (no route).
-  - `src/Home.jsx:192-195` footer links use `href="#"`.
-- **KI-010 (`src/Navigation.jsx:25-60`):** Top navbar omits any link to `/python/pythonIntro` and shows no auth/login state.
-- **KI-011 (`src/Admin/AdminNav.jsx:45-62`):** Mobile menu omits `"Review Submissions"` link present on desktop (`L26-31`).
+- **KI-008 (`src/App.jsx` — Resolved in B2):** Added `*` `<NotFound />` route and `/python` + `/admin` index routes.
+- **KI-009 (Dead Links — Resolved in B2):** Replaced `/forgot-password` (`Login.jsx`), `/create-user` (`manageUser.jsx`), `/python/pylesson6` (`PyLesson5.jsx`), and `href="#"` footer links (`Home.jsx`).
+- **KI-010 (`src/Navigation.jsx` — Resolved in B2):** Added `/python` link in desktop and mobile navigation.
+- **KI-011 (`src/Admin/AdminNav.jsx` — Resolved in B2):** Added `"Review Submissions"` link to mobile menu.
 
 ## Python Curriculum & Quiz Defects
 
-- **KI-012 (`src/Python/PyLesson2.jsx:9,128`):** Button labeled `"Proceed to Lesson 3"` navigates backward to `/python/pylesson1quiz`.
-- **KI-013 (`src/Python/PyLesson3Quiz.jsx`, `PyLesson4Quiz.jsx`, `PyLesson5Quiz.jsx`):** Empty 9-line `<div></div>` stubs.
-- **KI-014 (`src/Python/PyLesson1Quiz.jsx:93-94,108`):** Calls `window.location.reload()` on submit, wiping `feedbackMessage` React state (`L133`); uses un-namespaced `localStorage` keys `"quizCompleted"` and `"score"`; lacks a `"Next Lesson"` action after completion.
-- **KI-015 (`src/Python/pyNav.jsx`):** Fixed `w-64` sidebar is non-collapsible on mobile and excludes quiz links.
+- **KI-012 (`src/Python/PyLesson2.jsx` — Resolved in B2):** Fixed navigation to `/python/pylesson2quiz` with matching button text.
+- **KI-013 (`src/Python/PyLesson3Quiz.jsx`–`5Quiz.jsx` — Mitigated in B2):** Replaced empty stubs with `"Quiz Coming Soon"` views and lesson navigation; full quiz content awaits Phase 3 / R2.
+- **KI-014 (`src/Python/PyLesson1Quiz.jsx` — Resolved in B2/B3):** Removed `window.location.reload()`, added `"Proceed to Lesson 2"` action, and migrated persistence to `cnl:v1:study-space` (`storage.js`).
+- **KI-015 (`src/Python/pyNav.jsx` — Resolved in B2):** Made sidebar collapsible on mobile and included all 6 lessons and 6 quiz links.
 
 ## Backend-Dependent, Crash & Security Defects
 
-- **KI-016 (Missing Backend):** `Login`, `SignUp`, `Profile`, `Challenges`, `Leaderboard`, and `Admin/*` call `http://localhost:5000/api/*` (and relative `/api/admin/submissions` in `ChallangesAd.jsx`), which has no server in this repo.
-- **KI-017 (Null-Access Crashes):** `user.name.charAt(0)` (`src/Leaderboard.jsx:105`) and `user.username.charAt(0)` / `.toLowerCase()` (`src/Admin/manageUser.jsx:55,126`) throw `TypeError` on missing fields.
-- **KI-018 (`src/Leaderboard.jsx:86-90`):** Header grid columns total `10/12` (`col-span-1` + `col-span-7` + `col-span-2`).
-- **KI-019 (`src/Profile.jsx:133-139,156`):** File upload `<input type="file">` has an empty handler stub; inline `error` alert at `L156` is unreachable because `L97` returns early on `error`.
-- **KI-020 (`src/Challenges.jsx:25`):** Sends `Authorization: Bearer null` when no token is in `localStorage`; uses `window.alert()`.
-- **KI-021 (`src/App.jsx:26`):** `/admin/*` routes lack any authentication/role check.
+- **KI-016 (Missing Backend — Mitigated in B2/B3):** Isolated backend checks in `apiConfig.js`; standalone mode skips `fetch` and displays `<StatusBanner>` deferred notices.
+- **KI-017 (Null-Access Crashes — Resolved in B2):** Added null-safe fallbacks in `Leaderboard.jsx` and `manageUser.jsx`.
+- **KI-018 (`src/Leaderboard.jsx` — Resolved in B2):** Fixed grid column sum (`2 + 8 + 2 = 12`).
+- **KI-019 (`src/Profile.jsx:133-139,156`):** File upload `<input type="file">` stub and connected-mode error banner behavior remain deferred until Phase 7.
+- **KI-020 (`src/Challenges.jsx` — Resolved in B2):** Prevented sending `Authorization: Bearer null` and replaced `window.alert()` with inline `StatusBanner`.
+- **KI-021 (`src/App.jsx:26` — Mitigated in B2):** Added standalone non-authoritative preview notice on `/admin/*`; server-side RBAC remains deferred until Phase 7 (R6).

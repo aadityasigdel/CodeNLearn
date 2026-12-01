@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import loginBg from "./assets/login-BG.jpg";
+import StatusBanner from "./components/ui/StatusBanner";
+import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -9,8 +11,7 @@ export default function Login() {
   });
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
-  const isBackendAvailable = Boolean(apiBaseUrl);
+  const isBackendAvailable = isBackendConfigured();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -25,7 +26,7 @@ export default function Login() {
     }
 
     try {
-      const response = await fetch(`${apiBaseUrl}/api/login`, {
+      const response = await fetch(buildApiUrl("/api/login"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -72,15 +73,12 @@ export default function Login() {
               Login
             </h2>
             {!isBackendAvailable && (
-              <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-3 mb-4 rounded text-sm">
-                <p className="font-semibold">Standalone Mode</p>
-                <p>
-                  User accounts are deferred until Phase 7 (R6).{" "}
-                  <Link to="/python" className="underline font-medium">
-                    Continue to Python Lessons
-                  </Link>.
-                </p>
-              </div>
+              <StatusBanner variant="warning" title="Standalone Mode" className="mb-4">
+                User accounts are deferred until Phase 7 (R6).{" "}
+                <Link to="/python" className="underline font-medium">
+                  Continue to Python Lessons
+                </Link>.
+              </StatusBanner>
             )}
             {error && (
               <p className="text-red-500 text-center mb-4">

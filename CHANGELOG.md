@@ -8,6 +8,11 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+### Added & Fixed (Batches B1b, B2, and B3 — R1 Stable Foundation on `feat/r1-foundation`)
+- **B1b (`129c640`):** Fixed `Landing.jsx` `Userpic.svg` casing, `Navigation.jsx` logo ES import, `Login.jsx` & `SignUp.jsx` background ES imports, `Profile.jsx` `Userpic.svg` avatar fallback, Tailwind spinner in `Challenges.jsx`, valid Tailwind classes & `alt` texts in `Landing.jsx`, `<title>Code N Learn</title>` in `index.html`, and mobile navigation ARIA/focus-visible attributes (`Navigation.jsx`, `AdminNav.jsx`).
+- **B2 (`f8a88d6`):** Added `NotFound.jsx` (`*` 404), `/python` & `/admin` index routes, fixed `PyLesson2` & `PyLesson5` transitions, removed `window.location.reload()` (`PyLesson1Quiz.jsx`) and `alert`/`confirm` calls, replaced empty `PyLesson3Quiz`–`5Quiz` stubs with honest coming-soon views, made `pyNav.jsx` responsive, added null-safe rendering (`Leaderboard`, `manageUser`), fixed `Leaderboard` 12-column grid, and gated backend-dependent routes with standalone notices.
+- **B3:** Added `src/services/apiConfig.js`, versioned `src/services/storage.js` (`cnl:v1:study-space` + validated `<= 2 MB` JSON export/import), `StatusBanner.jsx`, `ErrorBoundary.jsx`, `AppLayout.jsx` (`<Outlet />`), Vitest + React Testing Library + `user-event` (`vitest.config.js`), and `12` passing unit/component tests.
+
 ### Fixed & Verified (Gate R1.1 & Batch B1a — Phase 1 on `feat/r1-foundation`)
 - Created recovery tag `backup/legacy-ec18826` at `ec18826` and working branch `feat/r1-foundation`.
 - Reconciled `package-lock.json` with `package.json` (`+38` missing optional platform binary entries only, `0` dependency version changes) and verified deterministic `npm ci`.

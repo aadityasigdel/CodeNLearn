@@ -1,13 +1,8 @@
 import { Link } from "react-router-dom";
-import Navigation from "./Navigation";
 
 export default function NotFound() {
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
-            <div className="sticky top-0 bg-white shadow z-50">
-                <Navigation />
-            </div>
-
+        <div className="bg-gray-50 flex flex-col">
             <main className="flex-1 flex items-center justify-center px-6 py-16">
                 <div className="max-w-lg w-full bg-white rounded-xl shadow-md p-8 text-center">
                     <p className="text-sm font-semibold uppercase tracking-wide text-blue-600 mb-2">

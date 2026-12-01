@@ -28,9 +28,9 @@
 
 ## 3. Current Repository & Recovery State (As of 2026-12-01)
 
-- **Git State (`CodeNLearn`):** Protected legacy baseline `master` untouched at `ec18826` (`last version`, 2025-03-27); checkpoint tag `backup/legacy-ec18826` verified at `ec188262da7a5cfce523cfa5f9106b5ae13b50d6`. Active working branch is `feat/r1-foundation` (changes uncommitted for B1a review).
-- **Runtime / Build State:** `package-lock.json` reconciled (+38 missing optional platform binaries via `npm install --package-lock-only`, zero version changes) and `npm ci` succeeded (`396` packages installed). Baseline `npm run lint` reported `57` errors; baseline `npm run build` compiled `124` modules cleanly (confirming `ChallangesAd.jsx:323` `)}` was misleading formatting closing `return (` + `function ChallengesAD()`, not a syntax blocker). Post-**B1a** `npm run lint` (`0` errors) and `npm run build` (`6.55s`, `dist/assets/index-Dhx5Ajr-.js` `299.43 kB` / `90.46 kB` gzip) pass.
-- **Source Inventory Verified:** `41` files in `src/`, including `29` `.jsx` files.
+- **Git State (`CodeNLearn`):** Protected legacy baseline `master` untouched at `ec18826` (`last version`, 2025-03-27); checkpoint tag `backup/legacy-ec18826` verified at `ec188262da7a5cfce523cfa5f9106b5ae13b50d6`. Active working branch is `feat/r1-foundation`.
+- **Runtime / Build State:** `package-lock.json` reconciled (+38 missing optional platform binaries, zero runtime version changes), Vitest/RTL devDependencies added for `B3`, and `npm test` (`4` files / `12` tests passed), `npm run lint` (`0` errors), and `npm run build` (`133` modules, `dist/assets/index-BdlOBvOo.js` `315.52 kB` / `94.66 kB` gzip) all pass.
+- **Source Inventory Verified:** `src/` now includes shared foundation modules (`src/services/apiConfig.js`, `src/services/storage.js`, `src/components/layout/AppLayout.jsx`, `src/components/ui/StatusBanner.jsx`, `src/components/ui/ErrorBoundary.jsx`, `src/NotFound.jsx`) and Vitest suite (`src/__tests__/*`, `src/test/setup.js`).
 - **Sibling Recovery Reference (`D:\drive\OneDrive\Desktop\CourseWork\Syp\Code And Learn`):** Read-only reference on branch `main` at `ec18826` (remote `https://github.com/aadityasigdel/SYP.git`). Contains uncommitted staged/unstaged changes across 27 files in `src/` (including completed `PyLesson3Quiz.jsx`–`5Quiz.jsx` and a syntax-fixed `ChallangesAd.jsx`). **Must remain untouched; do not copy/cherry-pick without explicit reconciliation approval.**
 - **Sibling Recovered Backend (`D:\drive\OneDrive\Desktop\CourseWork\Syp\BackEndCodeNLearn`):** Express `4.21.2` + PostgreSQL `Server.js` (519 lines). Deferred due to missing SQL schema, missing `/api/completed-challenges`, unauthenticated admin endpoints, and hardcoded credentials/placeholder JWT secret (redacted).
 
@@ -38,13 +38,17 @@
 
 ## 4. Current Phase & Milestone Status
 
-- **Current Phase:** **Phase 1 — Stabilization and Critical Repairs (Release R1)** — **Batch B1a Complete** (awaiting B1a review & B1b authorization).
+- **Current Phase:** **Phase 1–2 — R1 Stable Foundation (`B1a`, `B1b`, `B2`, `B3` Complete on `feat/r1-foundation`)**.
 - **Completed:**
   - Full legacy technical audit (`docs/audits/LEGACY_AUDIT.md`) & read-only sibling recovery discovery (`B0`).
   - Repository documentation & governance system (`README.md`, `AGENTS.md`, `ROADMAP.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TESTING.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/*`, `ADR-001`–`010`).
-  - **Gate R1.1 & B1a:** `backup/legacy-ec18826` + `feat/r1-foundation`, constrained `package-lock.json` reconciliation + `npm ci`, baseline `lint`/`build` capture, `ChallangesAd.jsx:323` formatting cleanup, and resolution of all `57` baseline ESLint errors (`npm run lint` = `0` errors, `npm run build` passing).
-- **Pending Next Batch (B1b):**
-  - Asset path fixes (`Userpic.svg` casing, `Navigation.jsx` logo import, `Login`/`SignUp` backgrounds, `Profile.jsx` fallback, `Challenges.jsx` spinner, `Landing.jsx` Tailwind/alt fixes, `index.html` title) — **awaiting explicit B1b authorization**.
+  - **Gate R1.1 & B1a (`8b661ad`):** `backup/legacy-ec18826` + `feat/r1-foundation`, `package-lock.json` reconciliation + `npm ci`, baseline capture, `ChallangesAd.jsx:323` formatting cleanup, `57` → `0` ESLint errors.
+  - **B1b (`129c640`):** Fixed `Userpic.svg` casing, `Navigation.jsx` logo ES import, `Login`/`SignUp` background ES imports, `Profile.jsx` avatar fallback, Tailwind spinner in `Challenges.jsx`, `Landing.jsx` `border`/`object-cover`/`alt` attributes, `index.html` title, and mobile nav ARIA/focus-visible accessibility.
+  - **B2 (`f8a88d6`):** Added `NotFound.jsx` (`*` 404 route), `/python` & `/admin` index routes, `/python` & mobile `/admin/submissions` nav links, fixed `PyLesson2` & `PyLesson5` links, removed `window.location.reload()` in `PyLesson1Quiz` + `alert`/`confirm` hacks, replaced empty `PyLesson3Quiz`–`5Quiz` stubs, made `pyNav` responsive, added null-safe rendering and standalone backend-deferred notices.
+  - **B3:** Added `apiConfig.js`, versioned `storage.js` (`cnl:v1:study-space` + validated JSON export/import), `<StatusBanner>`, `<ErrorBoundary>`, `<AppLayout>` (`<Outlet />`), `vitest.config.js`, and 4 Vitest/RTL test suites (`12/12` passing).
+- **Pending Next Steps:**
+  - **B1c (Deferred Deletion):** Explicit authorization required before removing `yarn.lock` (`ADR-008`) and `vite.config.js.timestamp-1727963987215-6f395ff868feb.mjs`.
+  - **B4 / R1 Closeout & Phase 2 Content Schemas:** `vite preview` route smoke check, `npm audit` review, and formal JSON/JS content schema validators.
 
 ---
 

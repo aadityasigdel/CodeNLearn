@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Navigation from "./Navigation";
+import StatusBanner from "./components/ui/StatusBanner";
+import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
 
 export default function Challenges() {
     const navigate = useNavigate();
@@ -14,8 +15,7 @@ export default function Challenges() {
     const [activeTab, setActiveTab] = useState("all");
     const [isLoading, setIsLoading] = useState(true);
     const [statusMessage, setStatusMessage] = useState(null);
-    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
-    const isBackendAvailable = Boolean(apiBaseUrl);
+    const isBackendAvailable = isBackendConfigured();
 
     useEffect(() => {
         if (!isBackendAvailable) {
@@ -27,10 +27,10 @@ export default function Challenges() {
             try {
                 setIsLoading(true);
                 const token = localStorage.getItem("token");
-                const requests = [fetch(`${apiBaseUrl}/api/challenges`)];
+                const requests = [fetch(buildApiUrl("/api/challenges"))];
                 if (token) {
                     requests.push(
-                        fetch(`${apiBaseUrl}/api/completed-challenges`, {
+                        fetch(buildApiUrl("/api/completed-challenges"), {
                             headers: {
                                 Authorization: `Bearer ${token}`,
                             },
@@ -64,7 +64,7 @@ export default function Challenges() {
         };
 
         fetchData();
-    }, [apiBaseUrl, isBackendAvailable]);
+    }, [isBackendAvailable]);
 
     const handleResponseChange = (challengeId, value) => {
         setResponses(prev => ({ ...prev, [challengeId]: value }));
@@ -104,7 +104,7 @@ export default function Challenges() {
             }
 
             const response = await fetch(
-                `${apiBaseUrl}/api/challenges/${challengeId}/submit`,
+                buildApiUrl(`/api/challenges/${challengeId}/submit`),
                 {
                     method: "POST",
                     headers: {
@@ -148,11 +148,7 @@ export default function Challenges() {
 
     
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="sticky top-0 bg-white shadow z-50">
-                <Navigation />
-            </div>
-
+        <div className="bg-gray-50">
             <div className="container mx-auto p-8 ">
                 <div className="text-center mb-8 ">
                     <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
@@ -164,27 +160,18 @@ export default function Challenges() {
                 </div>
 
                 {!isBackendAvailable && (
-                    <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded mb-6">
-                        <p className="font-semibold">Standalone Mode — Coding Practice Coming in R3</p>
-                        <p className="text-sm mt-1">
-                            In-browser Coding Practice (CodeMirror + Web Workers) is planned for Release R3 (Phase 4), and server-side challenge submission is deferred until Phase 7 (R6).
-                        </p>
-                    </div>
+                    <StatusBanner variant="warning" title="Standalone Mode — Coding Practice Coming in R3" className="mb-6">
+                        In-browser Coding Practice (CodeMirror + Web Workers) is planned for Release R3 (Phase 4), and server-side challenge submission is deferred until Phase 7 (R6).
+                    </StatusBanner>
                 )}
 
                 {statusMessage && (
-                    <div
-                        role="status"
-                        className={`border-l-4 p-4 rounded mb-6 ${
-                            statusMessage.type === "error"
-                                ? "bg-red-50 border-red-500 text-red-800"
-                                : statusMessage.type === "success"
-                                ? "bg-green-50 border-green-500 text-green-800"
-                                : "bg-blue-50 border-blue-500 text-blue-800"
-                        }`}
+                    <StatusBanner
+                        variant={statusMessage.type === "error" ? "error" : statusMessage.type === "success" ? "success" : "info"}
+                        className="mb-6"
                     >
                         {statusMessage.text}
-                    </div>
+                    </StatusBanner>
                 )}
 
                 <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center ">

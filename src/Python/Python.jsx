@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import Navigation from "../Navigation.jsx";
 import NotFound from "../NotFound.jsx";
 import PyLesson1 from "./PyLesson1.jsx";
 import PyLesson1Quiz from "./PyLesson1Quiz.jsx";
@@ -17,10 +16,6 @@ import PythonIntroQuiz from "./PythonIntroQuiz.jsx";
 export default function Python() {
     return (
         <div>
-            <div className="shadow-xl border-b border-gray-200">
-                <Navigation />
-            </div>
-
             <Routes>
                 <Route index element={<Navigate to="pythonIntro" replace />} />
                 <Route path="pythonIntro" element={<PythonIntro />} />

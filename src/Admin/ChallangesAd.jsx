@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { buildApiUrl, isBackendConfigured } from "../services/apiConfig";
 
 export default function ChallengesAD() {
     // Challenge management states
@@ -13,8 +14,7 @@ export default function ChallengesAD() {
     const [searchTerm, setSearchTerm] = useState("");
     const [statusMessage, setStatusMessage] = useState("");
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
-    const isBackendAvailable = Boolean(apiBaseUrl);
+    const isBackendAvailable = isBackendConfigured();
     
     // Solution review states
     // eslint-disable-next-line no-unused-vars
@@ -35,11 +35,11 @@ export default function ChallengesAD() {
                 setLoading(true);
                 
                 if (activeTab === "challenges") {
-                    const response = await fetch(`${apiBaseUrl}/api/challenges`);
+                    const response = await fetch(buildApiUrl("/api/challenges"));
                     const data = await response.json();
                     setChallenges(Array.isArray(data) ? data : []);
                 } else {
-                    const response = await fetch(`${apiBaseUrl}/api/admin/submissions`);
+                    const response = await fetch(buildApiUrl("/api/admin/submissions"));
                     const data = await response.json();
                     setSubmissions(Array.isArray(data) ? data : []);
                 }
@@ -51,7 +51,7 @@ export default function ChallengesAD() {
         };
 
         fetchData();
-    }, [activeTab, apiBaseUrl, isBackendAvailable]);
+    }, [activeTab, isBackendAvailable]);
 
     // Update your fetchData function in useEffect
 // eslint-disable-next-line no-unused-vars
@@ -65,12 +65,12 @@ const fetchData = async () => {
       console.log("Fetching data for tab:", activeTab); // Debug log
       
       if (activeTab === "challenges") {
-          const response = await fetch(`${apiBaseUrl}/api/challenges`);
+          const response = await fetch(buildApiUrl("/api/challenges"));
           const data = await response.json();
           console.log("Challenges data:", data); // Debug log
           setChallenges(data);
       } else {
-          const response = await fetch(`${apiBaseUrl}/api/admin/submissions`);
+          const response = await fetch(buildApiUrl("/api/admin/submissions"));
           const data = await response.json();
           console.log("Submissions data:", data); // Debug log
           setSubmissions(data);
@@ -99,8 +99,8 @@ const fetchData = async () => {
 
         try {
             const url = editingId
-                ? `${apiBaseUrl}/api/challenges/${editingId}`
-                : `${apiBaseUrl}/api/challenges`;
+                ? buildApiUrl(`/api/challenges/${editingId}`)
+                : buildApiUrl("/api/challenges");
             const method = editingId ? "PUT" : "POST";
 
             await fetch(url, {
@@ -110,7 +110,7 @@ const fetchData = async () => {
             });
 
             // Refresh challenges
-            const challengesResponse = await fetch(`${apiBaseUrl}/api/challenges`);
+            const challengesResponse = await fetch(buildApiUrl("/api/challenges"));
             setChallenges(await challengesResponse.json());
             
             // Reset form
@@ -140,7 +140,7 @@ const fetchData = async () => {
         }
 
         try {
-            await fetch(`${apiBaseUrl}/api/challenges/${challengeId}`, {
+            await fetch(buildApiUrl(`/api/challenges/${challengeId}`), {
                 method: "DELETE",
             });
             setChallenges(challenges.filter(ch => ch.id !== challengeId));
@@ -163,7 +163,7 @@ const fetchData = async () => {
             return;
         }
         try {
-            await fetch(`${apiBaseUrl}/api/admin/submissions/`, {
+            await fetch(buildApiUrl("/api/admin/submissions/"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ 
@@ -173,7 +173,7 @@ const fetchData = async () => {
             });
             
             // Refresh submissions
-            const response = await fetch(`${apiBaseUrl}/api/admin/submissions`);
+            const response = await fetch(buildApiUrl("/api/admin/submissions"));
             setSubmissions(await response.json());
             setFeedbacks(prev => ({ ...prev, [submissionId]: "" }));
         } catch (error) {

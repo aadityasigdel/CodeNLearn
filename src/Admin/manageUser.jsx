@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { buildApiUrl, isBackendConfigured } from '../services/apiConfig';
 
 export default function ManageUser() {
   const [users, setUsers] = useState([]);
@@ -9,8 +10,7 @@ export default function ManageUser() {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [usersPerPage] = useState(5);
-  const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || '';
-  const isBackendAvailable = Boolean(apiBaseUrl);
+  const isBackendAvailable = isBackendConfigured();
 
   useEffect(() => {
     if (!isBackendAvailable) {
@@ -20,7 +20,7 @@ export default function ManageUser() {
 
     const fetchUsers = async () => {
       try {
-        const response = await fetch(`${apiBaseUrl}/api/users`);
+        const response = await fetch(buildApiUrl('/api/users'));
         if (!response.ok) throw new Error('Failed to fetch users');
         const data = await response.json();
         setUsers(Array.isArray(data) ? data : []);
@@ -32,7 +32,7 @@ export default function ManageUser() {
     };
 
     fetchUsers();
-  }, [apiBaseUrl, isBackendAvailable]);
+  }, [isBackendAvailable]);
 
   const handleDelete = async (userId) => {
     if (!isBackendAvailable) {
@@ -42,7 +42,7 @@ export default function ManageUser() {
     }
 
     try {
-      const response = await fetch(`${apiBaseUrl}/api/users/${userId}`, {
+      const response = await fetch(buildApiUrl(`/api/users/${userId}`), {
         method: 'DELETE',
       });
 

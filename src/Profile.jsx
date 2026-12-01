@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Navigation from "./Navigation";
 import defaultAvatar from "./assets/Userpic.svg";
+import StatusBanner from "./components/ui/StatusBanner";
+import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -15,8 +16,7 @@ export default function Profile() {
     phone: "",
   });
   const navigate = useNavigate();
-  const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
-  const isBackendAvailable = Boolean(apiBaseUrl);
+  const isBackendAvailable = isBackendConfigured();
 
   useEffect(() => {
     if (!isBackendAvailable) {
@@ -32,7 +32,7 @@ export default function Profile() {
 
     const fetchUserData = async () => {
       try {
-        const response = await fetch(`${apiBaseUrl}/api/user/profile`, {
+        const response = await fetch(buildApiUrl("/api/user/profile"), {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -51,7 +51,7 @@ export default function Profile() {
     };
 
     fetchUserData();
-  }, [apiBaseUrl, isBackendAvailable, navigate]);
+  }, [isBackendAvailable, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -66,7 +66,7 @@ export default function Profile() {
     const token = localStorage.getItem("token");
 
     try {
-      const response = await fetch(`${apiBaseUrl}/api/user/edit`, {
+      const response = await fetch(buildApiUrl("/api/user/edit"), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -96,18 +96,12 @@ export default function Profile() {
 
   if (!isBackendAvailable) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="sticky top-0 z-50 bg-white shadow-sm">
-          <Navigation />
-        </div>
+      <div className="bg-gray-50">
         <main className="max-w-2xl mx-auto px-4 py-12">
           <div className="bg-white rounded-xl shadow-md p-8">
-            <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded mb-6">
-              <p className="font-semibold">Cloud Profile Deferred (Standalone Mode)</p>
-              <p className="text-sm mt-1">
-                Account profiles and cloud sync require the Phase 7 (R6) backend. All Python lessons and quizzes work locally without an account.
-              </p>
-            </div>
+            <StatusBanner variant="warning" title="Cloud Profile Deferred (Standalone Mode)" className="mb-6">
+              Account profiles and cloud sync require the Phase 7 (R6) backend. All Python lessons and quizzes work locally without an account.
+            </StatusBanner>
             <div className="flex flex-wrap gap-3">
               <Link to="/python" className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
                 Go to Python Lessons
@@ -148,11 +142,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="sticky top-0 z-50 bg-white shadow-sm">
-        <Navigation />
-      </div>
-
+    <div className="bg-gray-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {/* Profile Header */}
         <div className="flex flex-col items-center mb-12">

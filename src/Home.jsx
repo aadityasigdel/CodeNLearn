@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "react-router-dom";
-import Navigation from "./Navigation";
 import pythonimg from "./assets/pythonimg.jpeg";
 
 export default function Home() {
@@ -16,9 +15,6 @@ export default function Home() {
     return (
         <div className="flex min-h-screen bg-gray-50">
             <div className="flex-1">
-                <div className="bg-white/10 backdrop-blur-md sticky top-0 z-50 shadow-lg">
-                    <Navigation />
-                </div>
 
                 {/* Hero Section */}
                 <div className="bg-gradient-to-r from-blue-600 to-purple-700 text-white py-20">

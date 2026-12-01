@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { clearQuizProgress, loadStudySpace, saveQuizProgress } from "../services/storage";
 import PyNav from "./pyNav";
+
+const QUIZ_ID = "quiz-py-01";
 
 export default function PyLesson1Quiz() {
   const navigate = useNavigate();
@@ -65,13 +68,13 @@ export default function PyLesson1Quiz() {
     },
   ];
 
-  // Check if quiz is completed when the component mounts
+  // Check versioned local storage on mount to see if the quiz was completed
   useEffect(() => {
-    const completed = localStorage.getItem("quizCompleted");
-    if (completed === "true") {
+    const { data } = loadStudySpace();
+    const savedQuiz = data.progress.quizzes[QUIZ_ID];
+    if (savedQuiz) {
       setQuizCompleted(true);
-      const savedScore = parseInt(localStorage.getItem("score"), 10) || 0; // Convert to number
-      setScore(savedScore);
+      setScore(savedQuiz.lastScore ?? savedQuiz.bestScore ?? 0);
     }
   }, []);
 
@@ -91,9 +94,11 @@ export default function PyLesson1Quiz() {
     setShowScore(true);
     setQuizCompleted(true);
 
-    // Save the quiz completion status and score to localStorage
-    localStorage.setItem("quizCompleted", "true");
-    localStorage.setItem("score", calculatedScore.toString());
+    // Save quiz completion status and score to versioned local storage
+    saveQuizProgress(QUIZ_ID, {
+      score: calculatedScore,
+      total: questions.length,
+    });
 
     // Set feedback message based on score
     if (calculatedScore === questions.length) {
@@ -108,7 +113,7 @@ export default function PyLesson1Quiz() {
   };
 
   const resetQuiz = () => {
-    // Clear localStorage to allow the user to retake the quiz
+    clearQuizProgress(QUIZ_ID);
     localStorage.removeItem("quizCompleted");
     localStorage.removeItem("score");
     setQuizCompleted(false);

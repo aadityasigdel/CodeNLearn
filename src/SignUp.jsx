@@ -2,6 +2,8 @@ import axios from "axios";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import signupBg from "./assets/signup-BG.jpg";
+import StatusBanner from "./components/ui/StatusBanner";
+import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
 
 export default function SignUp() {
     const [formData, setFormData] = useState({
@@ -14,9 +16,7 @@ export default function SignUp() {
     const [isLoading, setIsLoading] = useState(false);
     
     const nav = useNavigate();
-
-    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
-    const isBackendAvailable = Boolean(apiBaseUrl);
+    const isBackendAvailable = isBackendConfigured();
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -31,7 +31,7 @@ export default function SignUp() {
         setIsLoading(true); // Show loading indicator
 
         try {
-            const response = await axios.post(`${apiBaseUrl}/api/signup`, formData);
+            const response = await axios.post(buildApiUrl("/api/signup"), formData);
             console.log("User signed up:", response.data);
             nav("/login"); // Redirect to login page
         } catch (error) {
@@ -69,15 +69,12 @@ export default function SignUp() {
 
                         {/* Error Message */}
                         {!isBackendAvailable && (
-                            <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 mb-4 rounded-lg text-sm">
-                                <p className="font-semibold">Standalone Mode</p>
-                                <p>
-                                    Registration is deferred until Phase 7 (R6).{" "}
-                                    <Link to="/python" className="underline font-medium">
-                                        Start learning without an account
-                                    </Link>.
-                                </p>
-                            </div>
+                            <StatusBanner variant="warning" title="Standalone Mode" className="mb-4">
+                                Registration is deferred until Phase 7 (R6).{" "}
+                                <Link to="/python" className="underline font-medium">
+                                    Start learning without an account
+                                </Link>.
+                            </StatusBanner>
                         )}
                         {error && (
                             <div className="bg-red-100 text-red-700 p-4 mb-4 rounded-lg">

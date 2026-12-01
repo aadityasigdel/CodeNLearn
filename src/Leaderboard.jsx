@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import Navigation from "./Navigation";
+import StatusBanner from "./components/ui/StatusBanner";
+import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
 
 export default function Leaderboard() {
     const [leaderboardData, setLeaderboardData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "";
-    const isBackendAvailable = Boolean(apiBaseUrl);
+    const isBackendAvailable = isBackendConfigured();
 
     useEffect(() => {
         if (!isBackendAvailable) {
@@ -17,7 +17,7 @@ export default function Leaderboard() {
         const fetchLeaderboard = async () => {
             try {
                 setLoading(true);
-                const response = await fetch(`${apiBaseUrl}/api/leaderboard`);
+                const response = await fetch(buildApiUrl("/api/leaderboard"));
                 if (!response.ok) throw new Error("Failed to fetch leaderboard data");
                 const data = await response.json();
                 setLeaderboardData(Array.isArray(data) ? data : []);
@@ -31,7 +31,7 @@ export default function Leaderboard() {
         };
 
         fetchLeaderboard();
-    }, [apiBaseUrl, isBackendAvailable]);
+    }, [isBackendAvailable]);
 
     const getRankColor = (index) => {
         if (index === 0) return "bg-yellow-400";
@@ -48,11 +48,7 @@ export default function Leaderboard() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="sticky top-0 bg-white border-b shadow-sm">
-                <Navigation />
-            </div>
-
+        <div className="bg-gray-50">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
                 <div className="text-center mb-10">
                     <h1 className="text-3xl font-bold text-gray-800 mb-2">
@@ -64,12 +60,9 @@ export default function Leaderboard() {
                 </div>
 
                 {!isBackendAvailable && (
-                    <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded mb-6">
-                        <p className="font-semibold">Shared Leaderboard Deferred (Standalone Mode)</p>
-                        <p className="text-sm mt-1">
-                            Global rankings require the Phase 7 (R6) backend service. Local Python lessons and quizzes remain fully available.
-                        </p>
-                    </div>
+                    <StatusBanner variant="warning" title="Shared Leaderboard Deferred (Standalone Mode)" className="mb-6">
+                        Global rankings require the Phase 7 (R6) backend service. Local Python lessons and quizzes remain fully available.
+                    </StatusBanner>
                 )}
 
                 {loading && (

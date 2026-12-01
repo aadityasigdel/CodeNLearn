@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
+import { buildApiUrl, isBackendConfigured } from '../services/apiConfig';
 
 export default function SubmissionsReview() {
     const [submissions, setSubmissions] = useState([]);
     const [feedbacks, setFeedbacks] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || '';
-    const isBackendAvailable = Boolean(apiBaseUrl);
+    const isBackendAvailable = isBackendConfigured();
 
     const fetchSubmissions = async () => {
         if (!isBackendAvailable) {
@@ -18,7 +18,7 @@ export default function SubmissionsReview() {
             setLoading(true);
             setError(null);
 
-            const response = await fetch(`${apiBaseUrl}/api/admin/submissions`, {
+            const response = await fetch(buildApiUrl('/api/admin/submissions'), {
                 method: 'GET',
             });
 
@@ -43,7 +43,7 @@ export default function SubmissionsReview() {
     useEffect(() => {
         fetchSubmissions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [apiBaseUrl, isBackendAvailable]);
+    }, [isBackendAvailable]);
 
     const handleFeedbackChange = (submissionId, feedback) => {
         setFeedbacks(prev => ({ ...prev, [submissionId]: feedback }));
@@ -56,7 +56,7 @@ export default function SubmissionsReview() {
         }
 
         try {
-            const response = await fetch(`${apiBaseUrl}/api/admin/submissions/${submissionId}/review`, {
+            const response = await fetch(buildApiUrl(`/api/admin/submissions/${submissionId}/review`), {
                 method: "POST",
                 headers: { 
                     "Content-Type": "application/json",
