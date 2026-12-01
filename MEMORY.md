@@ -38,32 +38,30 @@
 
 ## 4. Current Phase & Milestone Status
 
-- **Current Phase:** **Phase 1–2 — R1 Stable Foundation (`B1a`, `B1b`, `B2`, `B3` Complete on `feat/r1-foundation`)**.
+- **Current Phase:** **R1 Closed — Transitioning to R2 (Phase 2 Content Schemas + Phase 3 Learning Academy)** on `feat/r1-foundation`.
 - **Completed:**
   - Full legacy technical audit (`docs/audits/LEGACY_AUDIT.md`) & read-only sibling recovery discovery (`B0`).
   - Repository documentation & governance system (`README.md`, `AGENTS.md`, `ROADMAP.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TESTING.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/*`, `ADR-001`–`010`).
   - **Gate R1.1 & B1a (`8b661ad`):** `backup/legacy-ec18826` + `feat/r1-foundation`, `package-lock.json` reconciliation + `npm ci`, baseline capture, `ChallangesAd.jsx:323` formatting cleanup, `57` → `0` ESLint errors.
   - **B1b (`129c640`):** Fixed `Userpic.svg` casing, `Navigation.jsx` logo ES import, `Login`/`SignUp` background ES imports, `Profile.jsx` avatar fallback, Tailwind spinner in `Challenges.jsx`, `Landing.jsx` `border`/`object-cover`/`alt` attributes, `index.html` title, and mobile nav ARIA/focus-visible accessibility.
   - **B2 (`f8a88d6`):** Added `NotFound.jsx` (`*` 404 route), `/python` & `/admin` index routes, `/python` & mobile `/admin/submissions` nav links, fixed `PyLesson2` & `PyLesson5` links, removed `window.location.reload()` in `PyLesson1Quiz` + `alert`/`confirm` hacks, replaced empty `PyLesson3Quiz`–`5Quiz` stubs, made `pyNav` responsive, added null-safe rendering and standalone backend-deferred notices.
-  - **B3:** Added `apiConfig.js`, versioned `storage.js` (`cnl:v1:study-space` + validated JSON export/import), `<StatusBanner>`, `<ErrorBoundary>`, `<AppLayout>` (`<Outlet />`), `vitest.config.js`, and 4 Vitest/RTL test suites (`12/12` passing).
-- **Pending Next Steps:**
-  - **B1c (Deferred Deletion):** Explicit authorization required before removing `yarn.lock` (`ADR-008`) and `vite.config.js.timestamp-1727963987215-6f395ff868feb.mjs`.
-  - **B4 / R1 Closeout & Phase 2 Content Schemas:** `vite preview` route smoke check, `npm audit` review, and formal JSON/JS content schema validators.
+  - **B3 (`7786555`):** Added `apiConfig.js`, versioned `storage.js` (`cnl:v1:study-space` + validated JSON export/import), `<StatusBanner>`, `<ErrorBoundary>`, `<AppLayout>` (`<Outlet />`), `vitest.config.js`, and 4 Vitest/RTL test suites (`12/12` passing).
+  - **B4 & B1c (`3400f26`):** Verified `vite preview` (`13/13` SPA routes + `12/12` assets HTTP `200`), removed `yarn.lock` and `vite.config.js.timestamp-1727963987215-6f395ff868feb.mjs`, and documented R1 closeout in [docs/r1-change-report.md](docs/r1-change-report.md).
+- **Active Next Work (R2 — Learning Academy):**
+  - Phase 2 content schemas & build-time validators (`src/data/`), `<LessonRenderer>`, `<CodeBlock>`, `<QuizRunner>`, repaired/completed Python curriculum (`6` lessons + `6` quizzes), notes/bookmarks, and **My Study Space** JSON export/import UI.
 
 ---
 
 ## 5. Key Risks & Deferred Items
 
-- **Risks:** Broken production asset/route paths (`B1b`/`B2` pending); dual lockfiles (`yarn.lock` removal pending `B1c`); `26` npm audit vulnerabilities reported on install (`2` low, `6` moderate, `16` high, `2` critical — review before production release); browser storage eviction/schema corruption risk for local-first progress; Pyodide cold-start size (`~10+ MB`) in Phase 4. (See [docs/quality/RISK_REGISTER.md](docs/quality/RISK_REGISTER.md).)
+- **Risks:** `npm audit --omit=dev` reports `6` runtime vulnerabilities (`1` moderate, `4` high, `1` critical — `axios`/`react-router`/`turbo-stream`), and `29` total including devDependencies; Chrome DevTools MCP could not attach during B4 preview (`DevToolsActivePort` missing); browser storage eviction risk (`localStorage`); Pyodide cold-start size (`~10+ MB`) in Phase 4. (See [docs/quality/RISK_REGISTER.md](docs/quality/RISK_REGISTER.md) and [docs/r1-change-report.md](docs/r1-change-report.md).)
 - **Deferred to Phase 7:** User authentication/accounts, cloud sync, PostgreSQL persistence, admin CRUD & submission review, shared leaderboards, authoritative server-side code grading.
 
 ---
 
 ## 6. Outstanding Decisions Requiring Owner Approval
 
-1. **B1b Authorization:** Approve starting Batch `B1b` (asset, CSS, and `index.html` fixes) after reviewing `B1a`.
-2. **B1c Cleanup Authorization:** Approve `git rm yarn.lock` (`ADR-008`) and removal of tracked `vite.config.js.timestamp-1727963987215-6f395ff868feb.mjs` in Batch `B1c`.
-3. **Later-Phase ADRs (`ADR-005`, `ADR-006`, `ADR-009`, `ADR-010`):** Remain `Proposed` until their respective phases (`Phase 2–7`).
-4. **CourseWork Quiz Reconciliation:** Decide (for Phase 3 / R2) whether to review and import the 3 uncommitted Python quizzes from `CourseWork\Syp\Code And Learn` or author fresh content.
-5. **Open-Source / Project `LICENSE`:** Choose an explicit license (no `LICENSE` file created without owner selection).
-6. **Git Remote:** Approve configuring a private/public Git remote backup for `CodeNLearn`.
+1. **Later-Phase ADRs (`ADR-005`, `ADR-006`, `ADR-009`, `ADR-010`):** Remain `Proposed` until their respective phases (`Phase 2–7`).
+2. **CourseWork Quiz Reconciliation (R2):** Decide whether to review/import the 3 uncommitted Python quizzes from `CourseWork\Syp\Code And Learn` or author fresh content.
+3. **Dependency Audit Remediation:** Authorize `npm audit fix` / removal of unused `axios` (`SignUp.jsx`), `codemirror`, and `framer-motion` when appropriate.
+4. **Open-Source / Project `LICENSE` & Git Remote:** Choose an explicit license and remote backup configuration when ready.
