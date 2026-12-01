@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import logo from "./assets/CodeNLearnLogo.jpeg";
 
 export default function Navigation() {
     const [isOpen, setIsOpen] = useState(false);
@@ -12,7 +13,7 @@ export default function Navigation() {
                         {/* Logo/Brand */}
                         <div className="flex items-center">
                             <img
-                                src="src/assets/CodeNLearnLogo.jpeg"    
+                                src={logo}
                                 alt="Code n Learn Logo"
                                 className="h-14 w-14 rounded-full mr-3"
                             />
@@ -31,7 +32,11 @@ export default function Navigation() {
 
                         {/* Mobile Menu Button */}
                         <button
-                            className="md:hidden px-3 py-2 rounded-md text-white focus:outline-none"
+                            type="button"
+                            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+                            aria-expanded={isOpen}
+                            aria-controls="mobile-navigation-menu"
+                            className="md:hidden px-3 py-2 rounded-md text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                             onClick={() => setIsOpen(!isOpen)}
                         >
                             <div className="w-6 flex flex-col gap-1">
@@ -44,7 +49,7 @@ export default function Navigation() {
                 </div>
 
                 {/* Mobile Navigation */}
-                <div className={`md:hidden bg-gray-800 transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? 'max-h-screen' : 'max-h-0'}`}>
+                <div id="mobile-navigation-menu" className={`md:hidden bg-gray-800 transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? 'max-h-screen' : 'max-h-0'}`}>
                     <div className="px-2 pt-2 pb-4 space-y-1">
                         <MobileNavLink to="/home" onClick={() => setIsOpen(false)}>
                             Home

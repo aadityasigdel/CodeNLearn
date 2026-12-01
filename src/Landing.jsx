@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import bgImage from "./assets/Bg-Landing.avif";
 import challimage from "./assets/Challanges.svg";
 import compimg from "./assets/CompImg.svg";
-import Reviuser from "./assets/userpic.svg";
-import learnimg from "/src/assets/Learning.svg";
+import Reviuser from "./assets/Userpic.svg";
+import learnimg from "./assets/Learning.svg";
 
 
 export default function Landing() {
@@ -58,7 +58,7 @@ export default function Landing() {
             </section>
 
             {/* Features Section */}
-            <section className="py-20 bg-transparent relative z-10 border-1 border-gray-700 backdrop-blur-xl">
+            <section className="py-20 bg-transparent relative z-10 border border-gray-700 backdrop-blur-xl">
                 <div className="flex flex-col px-6 sm:px-8 text-center bg-transparent">
                     <h3 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">
                         Features
@@ -69,7 +69,7 @@ export default function Landing() {
                             <img
                                 src={challimage}
                                 alt="Code challenge feature"
-                                className="w-full h-60 img-cover rounded-md mb-4"
+                                className="w-full h-60 object-cover rounded-md mb-4"
                             />
                             <h4 className="text-xl font-semibold">
                                 Challenges
@@ -83,7 +83,7 @@ export default function Landing() {
                             <img
                                 src={learnimg}
                                 alt="Different levels of learning"
-                                className="w-full h-60 img-cover rounded-md mb-4"
+                                className="w-full h-60 object-cover rounded-md mb-4"
                             />
                             <h4 className="text-xl font-semibold">
                                 Different Levels of Learning
@@ -98,7 +98,7 @@ export default function Landing() {
                             <img
                                 src={compimg}
                                 alt="Competitive learning spirit"
-                                className="w-full h-60 img-cover rounded-md mb-4"
+                                className="w-full h-60 object-cover rounded-md mb-4"
                             />
                             <h4 className="text-xl font-semibold">
                                 Competitive Spirit
@@ -122,8 +122,8 @@ export default function Landing() {
                             <div className=" flex flex-col bg-gray-800 p-6 rounded-lg shadow-lg">
                                 <div className="flex  items-center space-x-4">
                                     <img
-                                    
                                         src={Reviuser}
+                                        alt="Jonny Rai avatar"
                                         className="w-24 h-24 rounded-full border-2 border-gray-600"
                                     />
                                     <h4 className="  text-lg font-semibold text-white">
@@ -139,8 +139,8 @@ export default function Landing() {
                             <div className=" flex flex-col bg-gray-800 p-6 rounded-lg shadow-lg">
                                 <div className="flex  items-center space-x-4">
                                     <img
-                                    
                                         src={Reviuser}
+                                        alt="Alejandro Hernandez avatar"
                                         className="w-24 h-24 rounded-full border-2 border-gray-600"
                                     />
                                     <h4 className="  text-lg font-semibold text-white">
@@ -156,8 +156,8 @@ export default function Landing() {
                             <div className=" flex flex-col bg-gray-800 p-6 rounded-lg shadow-lg">
                                 <div className="flex  items-center space-x-4">
                                     <img
-                                    
                                         src={Reviuser}
+                                        alt="Ramesh kumar pandey avatar"
                                         className="w-24 h-24 rounded-full border-2 border-gray-600"
                                     />
                                     <h4 className="  text-lg font-semibold text-white">

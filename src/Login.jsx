@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import loginBg from "./assets/login-BG.jpg";
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -43,7 +44,10 @@ export default function Login() {
   };
 
   return (
-    <div className="flex bg-[url('/src/assets/login-BG.jpg')] bg-cover w-full items-center justify-center min-h-screen p-4">
+    <div
+      className="flex bg-cover bg-center w-full items-center justify-center min-h-screen p-4"
+      style={{ backgroundImage: `url(${loginBg})` }}
+    >
       <div className="flex flex-col md:flex-row h-auto md:h-[500px] w-full max-w-4xl shadow-xl shadow-pink-100 rounded-xl overflow-hidden">
         {/* Left Section: Banner */}
         <div className="hidden md:flex flex-col bg-gradient-to-br from-blue-500 to-purple-300 items-center bg-opacity-70 justify-center p-8 md:w-1/2">

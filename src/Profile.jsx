@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "./Navigation";
+import defaultAvatar from "./assets/Userpic.svg";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -122,8 +123,12 @@ export default function Profile() {
         <div className="flex flex-col items-center mb-12">
           <div className="relative group w-32 h-32">
             <img
-              src={user.profile_picture || "/default-profile.jpg"}
+              src={user.profile_picture || defaultAvatar}
               alt="Profile"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = defaultAvatar;
+              }}
               className="w-full h-full rounded-full border-4 border-white shadow-lg object-cover"
             />
             {editMode && (

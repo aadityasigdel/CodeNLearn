@@ -35,13 +35,21 @@ export default function AdminNav() {
       {/* Mobile Navbar */}
       <div className="md:hidden flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Admin</h1>
-        <button onClick={toggleMenu} className="text-white focus:outline-none">
+        <button
+          type="button"
+          onClick={toggleMenu}
+          aria-label={isOpen ? "Close admin menu" : "Open admin menu"}
+          aria-expanded={isOpen}
+          aria-controls="admin-mobile-menu"
+          className="text-white rounded px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
           {isOpen ? "Close" : "Menu"} {/* Text-based toggle */}
         </button>
       </div>
 
       {/* Mobile Menu */}
       <div
+        id="admin-mobile-menu"
         className={`absolute top-0 left-0 w-full bg-gray-900 text-white p-6 space-y-6 transform transition-transform duration-300 ${
           isOpen ? "translate-y-0" : "-translate-y-full"
         } md:hidden`}

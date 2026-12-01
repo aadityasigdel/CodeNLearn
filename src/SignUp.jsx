@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import signupBg from "./assets/signup-BG.jpg";
 
 export default function SignUp() {
     const [formData, setFormData] = useState({
@@ -35,7 +36,10 @@ export default function SignUp() {
     };
 
     return (
-        <div className="flex bg-[url('/src/assets/signup-BG.jpg')] bg-cover w-full items-center justify-center min-h-screen p-4">
+        <div
+            className="flex bg-cover bg-center w-full items-center justify-center min-h-screen p-4"
+            style={{ backgroundImage: `url(${signupBg})` }}
+        >
             <div className="flex flex-col md:flex-row h-auto w-full max-w-4xl shadow-md shadow-blue-200 rounded-2xl overflow-hidden">
                 {/* Left Section: Banner */}
                 <div className="hidden md:flex flex-col bg-gradient-to-br from-purple-600 to-pink-600 items-center justify-center p-8 md:w-1/2">
