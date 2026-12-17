@@ -8,6 +8,12 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+### Fixed (GitHub Pages Deployment)
+- Replaced the Jekyll/source-root deployment with a Vite build that tests and lints the frontend, builds using the GitHub Pages project path, publishes only `dist/`, and creates `404.html` for React Router deep links.
+- Split artifact upload and deployment into separate jobs and removed the invalid cross-job artifact ID reference. The second workflow now validates PRs/manual runs without competing to deploy.
+- Updated `BrowserRouter` to honor Vite's `BASE_URL`. The reported run finalized its artifact but the immediately following deploy step found no artifact metadata; the revised workflow must still be rerun on GitHub to verify hosted deployment.
+- Verification: the route regression test failed before and passed after the basename fix; frontend tests passed (`23` files / `133` tests), lint had 0 errors and 1 existing warning, and the Pages-style build included the expected base path, SPA fallback, 12 PDFs, and sandbox assets. Both workflow files parse and pass structural checks.
+
 ### Added (Interview Academy PDF Study Materials)
 - Added a dedicated Study materials tab grouping all 12 existing JavaScript/Node.js backend-interview PDFs by Day 1 batch. Source PDFs are organized under `docs/resources/interview/`; public copies are served from `public/interview-resources/`.
 - Verification: frontend tests passed (`22` files / `122` tests), targeted ESLint passed, the production build passed, and all 12 source/public/production PDF SHA-256 hashes match. The UI detector reported no findings.

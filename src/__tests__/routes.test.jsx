@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppRoutes } from "../App";
+import App, { AppRoutes } from "../App";
 import ErrorBoundary from "../components/ui/ErrorBoundary";
 import { saveCodingAttempt, setLessonCompleted } from "../services/storage";
 
@@ -19,6 +19,18 @@ function renderAt(path) {
 describe("Standalone routing and layout smoke tests", () => {
     afterEach(() => {
         vi.restoreAllMocks();
+        vi.unstubAllEnvs();
+    });
+
+    it("resolves a deep link under the GitHub Pages project path", async () => {
+        vi.stubEnv("BASE_URL", "/CodeNLearn/");
+        window.history.pushState({}, "", "/CodeNLearn/python");
+
+        render(<App />);
+
+        expect(
+            await screen.findByRole("heading", { name: /Introduction to Python/i })
+        ).toBeInTheDocument();
     });
 
     it("renders Landing, Home, Python index, and 404 without backend calls", async () => {

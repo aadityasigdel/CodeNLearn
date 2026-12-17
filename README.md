@@ -2,7 +2,7 @@
 
 **Code N Learn** (`code-and-learn`) is a browser-based coding education and technical interview preparation platform built with React 18, Vite, Tailwind CSS, and React Router.
 
-> **Current Project Status:** R2–R5 learning features are implemented. Phase 7 auth, resource APIs, and optional Study Space cloud sync are implemented. All six PostgreSQL migrations are applied to disposable `codenlearn_test`; route integration tests and release gates remain pending. See [MEMORY.md](MEMORY.md) and [ROADMAP.md](ROADMAP.md) for verified details.
+> **Current Project Status:** R2–R5 learning features are implemented. Phase 7 auth, resource APIs, and optional Study Space cloud sync are implemented and tested against disposable `codenlearn_test`. The static GitHub Pages workflow builds and publishes the Vite `dist/` output; the current workflow repair still needs a successful GitHub Actions run. The backend is not deployed.
 
 ---
 
@@ -14,7 +14,7 @@ Code N Learn is being modernized into a **frontend-first, local-first** educatio
 2. **Coding Practice (Implemented — Phase 4):** In-browser code editor with visible tests, output/error reporting, timeouts, and cancellation for JavaScript, Python, and TypeScript. Browser tests are inspectable and are not secure grading.
 3. **Interview Academy (Implemented — Phase 5):** Nine technical tracks with theory, Q&As, model answers, assessments, and active recall.
 4. **My Study Space (Implemented — Phases 2–3 / 6):** Browser-local progress, notes, bookmarks, coding summaries, spaced review, mock interviews, and versioned JSON export/import.
-5. **Public Platform & Multi-User Features (Partial — Phase 7):** Optional backend accounts, admin management, human-reviewed submissions, shared leaderboards, and explicit opt-in cloud sync. PostgreSQL verification remains pending; authoritative server-side grading is deferred.
+5. **Public Platform & Multi-User Features (Partial — Phase 7):** Optional backend accounts, admin management, human-reviewed submissions, shared leaderboards, and explicit opt-in cloud sync. PostgreSQL tests pass against a disposable database; authoritative server-side grading and backend hosting are deferred.
 
 ---
 
@@ -65,6 +65,14 @@ Vitest + React Testing Library are installed. Run the frontend suite with `npx v
 
 ---
 
+## GitHub Pages Deployment
+
+`.github/workflows/static.yml` is the production deployment workflow. On pushes to `main`, it installs the root npm dependencies, runs frontend tests and lint, builds the Vite app under the repository path, adds an SPA `404.html` fallback, uploads only `dist/`, and deploys that artifact in a separate job. `BrowserRouter` uses Vite's `BASE_URL` so project-site deep links resolve correctly.
+
+`.github/workflows/jekyll-gh-pages.yml` validates pull requests and manual runs only; it does not deploy. This prevents a second Pages workflow from racing the production deployment. GitHub Pages hosts the static frontend only; it does not host the optional API.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -86,8 +94,8 @@ CodeNLearn/
 ## Current Limitations
 
 1. **Integrated release gates:** Content/editorial review and end-to-end release checks remain pending across the modernization phases.
-2. **Backend verification:** All six migrations are applied to disposable `codenlearn_test`; auth, resource, and sync route integration tests remain unverified until `server/.env.test` and `TEST_DATABASE_URL` are configured.
-3. **Security / operations:** Dependency audit findings remain unremediated; production hosting, database retention/encryption controls, and provider privacy settings are not verified.
+2. **Deployment verification:** The Pages build and artifact layout have been verified locally; a successful GitHub Actions deployment is still required to confirm the hosted site.
+3. **Security / operations:** Dependency audit findings remain unremediated; backend hosting, database retention/encryption controls, and provider privacy settings are not verified.
 4. **Deferred product scope:** Automated server-side code grading and account recovery require separate design and approval.
 
 See [docs/quality/KNOWN_ISSUES.md](docs/quality/KNOWN_ISSUES.md) and [docs/quality/TECHNICAL_DEBT.md](docs/quality/TECHNICAL_DEBT.md) for the complete register.
