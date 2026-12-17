@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import Card from "./components/ui/Card";
+import Container from "./components/ui/Container";
 import StatusBanner from "./components/ui/StatusBanner";
-import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
+import { apiRequest } from "./services/apiClient";
+import { isBackendConfigured } from "./services/apiConfig";
 
 export default function Leaderboard() {
     const [leaderboardData, setLeaderboardData] = useState([]);
@@ -17,9 +20,7 @@ export default function Leaderboard() {
         const fetchLeaderboard = async () => {
             try {
                 setLoading(true);
-                const response = await fetch(buildApiUrl("/api/leaderboard"));
-                if (!response.ok) throw new Error("Failed to fetch leaderboard data");
-                const data = await response.json();
+                const data = await apiRequest("/api/leaderboard");
                 setLeaderboardData(Array.isArray(data) ? data : []);
                 setError(null);
             } catch (err) {
@@ -33,107 +34,81 @@ export default function Leaderboard() {
         fetchLeaderboard();
     }, [isBackendAvailable]);
 
-    const getRankColor = (index) => {
-        if (index === 0) return "bg-yellow-400";
-        if (index === 1) return "bg-gray-300";
-        if (index === 2) return "bg-amber-700";
-        return index % 2 === 0 ? "bg-white" : "bg-gray-50";
-    };
-
-    const getRankIcon = (index) => {
-        if (index === 0) return "🥇";
-        if (index === 1) return "🥈";
-        if (index === 2) return "🥉";
-        return index + 1;
-    };
-
     return (
-        <div className="bg-gray-50">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-                <div className="text-center mb-10">
-                    <h1 className="text-3xl font-bold text-gray-800 mb-2">
-                        <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">
-                            Top Coders
-                        </span>
-                    </h1>
-                    <p className="text-gray-600">Ranking based on challenge completion and performance</p>
+        <Container as="main" className="max-w-4xl py-8">
+            <h1 className="text-title mb-1">Top Coders</h1>
+            <p className="mb-8 text-muted">Ranked by approved human-reviewed challenge submissions.</p>
+
+            {!isBackendAvailable && (
+                <StatusBanner variant="warning" title="Shared Leaderboard Deferred (Standalone Mode)" className="mb-6">
+                    Global rankings require the Phase 7 (R6) backend service. Local Python lessons and quizzes remain fully available.
+                </StatusBanner>
+            )}
+
+            {loading && (
+                <div className="flex justify-center py-16">
+                    <div
+                        className="h-12 w-12 animate-spin rounded-full border-4 border-accent border-t-transparent motion-reduce:animate-none"
+                        role="status"
+                        aria-label="Loading leaderboard"
+                    ></div>
                 </div>
+            )}
 
-                {!isBackendAvailable && (
-                    <StatusBanner variant="warning" title="Shared Leaderboard Deferred (Standalone Mode)" className="mb-6">
-                        Global rankings require the Phase 7 (R6) backend service. Local Python lessons and quizzes remain fully available.
-                    </StatusBanner>
-                )}
+            {error && (
+                <StatusBanner variant="error" title="Error loading leaderboard" className="mb-6">
+                    {error}
+                </StatusBanner>
+            )}
 
-                {loading && (
-                    <div className="flex justify-center py-16">
-                        <div className="w-12 h-12 border-4 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
-                    </div>
-                )}
-
-                {error && (
-                    <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded mb-6">
-                        <div className="flex">
-                            <svg className="h-5 w-5 text-red-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                            </svg>
-                            <div>
-                                <p className="font-semibold">Error loading leaderboard</p>
-                                <p>{error}</p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {!loading && !error && (
-                    <div className="space-y-3">
-                        {leaderboardData.length > 0 ? (
-                            <div className="shadow-md rounded-xl">
-                                {/* Header Row */}
-                                <div className="grid grid-cols-12 gap-4 bg-gray-100 p-4 text-sm font-semibold border-b border-gray-200">
-                                    <div className="col-span-2 text-center">Rank</div>
-                                    <div className="col-span-8">Name</div>
-                                    <div className="col-span-2 text-right">Score</div>
-                                </div>
-                                
-                                {/* Data Rows */}
-                                {leaderboardData.map((user, index) => (
-                                    <div
-                                        key={user?.id ?? index}
-                                        className={`grid grid-cols-12 gap-4 items-center p-4 border-b border-gray-100 last:border-0 ${getRankColor(index)}`}
-                                    >
-                                        <div className="col-span-2 text-center font-bold text-gray-700">
-                                            <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-white shadow-sm">
-                                                {getRankIcon(index)}
-                                            </span>
-                                        </div>
-                                        <div className="col-span-8 flex items-center">
-                                            <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-lg font-bold text-blue-600 shadow-sm">
-                                                {(user?.name?.charAt(0) ?? "?").toUpperCase()}
-                                            </div>
-                                            <div className="ml-4">
-                                                <h3 className="font-semibold text-gray-800">{user?.name || "Anonymous"}</h3>
-                                                <p className="text-gray-500 text-sm">{user?.username || ""}</p>
-                                            </div>
-                                        </div>
-                                        <div className="col-span-2 text-right">
-                                            <span className="inline-block px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-600">
+            {!loading && !error && (
+                <>
+                    {leaderboardData.length > 0 ? (
+                        <Card className="overflow-x-auto p-0">
+                            <table className="w-full text-left">
+                                <caption className="sr-only">Leaderboard ranked by score</caption>
+                                <thead className="border-b border-line bg-sunken text-sm">
+                                    <tr>
+                                        <th scope="col" className="w-20 px-4 py-3 text-center font-semibold">
+                                            Rank
+                                        </th>
+                                        <th scope="col" className="px-4 py-3 font-semibold">
+                                            Name
+                                        </th>
+                                        <th scope="col" className="px-4 py-3 text-right font-semibold">
+                                            Score
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {leaderboardData.map((user, index) => (
+                                        <tr key={user?.id ?? index} className="border-b border-line last:border-0">
+                                            <td
+                                                className={`px-4 py-3 text-center font-mono text-lg font-bold ${
+                                                    index < 3 ? "text-accent" : "text-muted"
+                                                }`}
+                                            >
+                                                {index + 1}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <p className="font-semibold">{user?.username || "Anonymous"}</p>
+                                            </td>
+                                            <td className="px-4 py-3 text-right font-mono font-semibold">
                                                 {user?.score ?? 0} pts
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-center py-12 border-2 border-dashed border-gray-200 rounded-xl bg-white">
-                               
-                                <h3 className="text-lg font-medium text-gray-500 mb-2">No rankings yet</h3>
-                                <p className="text-gray-400">Complete challenges to appear on the leaderboard</p>
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
-        </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </Card>
+                    ) : (
+                        <div className="rounded-card border-2 border-dashed border-line py-12 text-center">
+                            <h2 className="mb-2 text-lg font-medium">No rankings yet</h2>
+                            <p className="text-muted">Complete challenges to appear on the leaderboard</p>
+                        </div>
+                    )}
+                </>
+            )}
+        </Container>
     );
 }

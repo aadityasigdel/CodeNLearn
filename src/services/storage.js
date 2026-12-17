@@ -6,8 +6,10 @@
 export const STORAGE_KEY = "cnl:v1:study-space";
 export const CORRUPT_BACKUP_KEY = "cnl:v1:corrupt-backup";
 export const APP_ID = "code-n-learn";
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024; // 2 MB per SEC-004
+const MAX_MOCK_INTERVIEW_HISTORY = 10;
+const REVIEW_RATINGS = new Set(["again", "hard", "good", "easy"]);
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -45,6 +47,8 @@ export function createDefaultStudySpace() {
         notes: {},
         bookmarks: [],
         codingAttempts: {},
+        reviewSchedule: {},
+        mockInterviewHistory: [],
         preferences: {
             theme: "light",
             editorFontSize: 14,
@@ -69,6 +73,70 @@ function validateAndNormalizeData(raw) {
 
     const progress = isPlainObject(clean.progress) ? clean.progress : {};
     const preferences = isPlainObject(clean.preferences) ? clean.preferences : {};
+    const reviewSchedule = {};
+    if (isPlainObject(clean.reviewSchedule)) {
+        for (const [id, review] of Object.entries(clean.reviewSchedule)) {
+            if (
+                isPlainObject(review) &&
+                REVIEW_RATINGS.has(review.rating) &&
+                Number.isFinite(review.dueAt) &&
+                Number.isInteger(review.intervalDays) &&
+                review.intervalDays > 0 &&
+                Number.isInteger(review.repetitions) &&
+                review.repetitions >= 0 &&
+                Number.isFinite(review.easeFactor) &&
+                typeof review.updatedAt === "string"
+            ) {
+                reviewSchedule[id] = {
+                    rating: review.rating,
+                    dueAt: review.dueAt,
+                    intervalDays: review.intervalDays,
+                    repetitions: review.repetitions,
+                    easeFactor: review.easeFactor,
+                    updatedAt: review.updatedAt,
+                };
+            }
+        }
+    }
+    const mockInterviewHistory = Array.isArray(clean.mockInterviewHistory)
+        ? clean.mockInterviewHistory
+              .filter(
+                  (entry) =>
+                      isPlainObject(entry) &&
+                      typeof entry.id === "string" &&
+                      typeof entry.completedAt === "string" &&
+                      Number.isInteger(entry.questionCount) &&
+                      entry.questionCount >= 0 &&
+                      Number.isInteger(entry.durationSeconds) &&
+                      entry.durationSeconds >= 0 &&
+                      Number.isInteger(entry.overallRating) &&
+                      entry.overallRating >= 0 &&
+                      entry.overallRating <= 4 &&
+                      Array.isArray(entry.trackIds) &&
+                      Array.isArray(entry.questionIds) &&
+                      Array.isArray(entry.ratings),
+              )
+              .slice(0, MAX_MOCK_INTERVIEW_HISTORY)
+              .map((entry) => ({
+                  id: entry.id,
+                  completedAt: entry.completedAt,
+                  questionCount: entry.questionCount,
+                  durationSeconds: entry.durationSeconds,
+                  overallRating: entry.overallRating,
+                  trackIds: [...new Set(entry.trackIds.filter((id) => typeof id === "string"))],
+                  questionIds: entry.questionIds.filter((id) => typeof id === "string"),
+                  ratings: entry.ratings
+                      .filter(
+                          (rating) =>
+                              isPlainObject(rating) &&
+                              typeof rating.questionId === "string" &&
+                              Number.isInteger(rating.rating) &&
+                              rating.rating >= 1 &&
+                              rating.rating <= 4,
+                      )
+                      .map(({ questionId, rating }) => ({ questionId, rating })),
+              }))
+        : [];
 
     return {
         schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -83,6 +151,8 @@ function validateAndNormalizeData(raw) {
             ? [...new Set(clean.bookmarks.filter((item) => typeof item === "string"))]
             : [],
         codingAttempts: isPlainObject(clean.codingAttempts) ? clean.codingAttempts : {},
+        reviewSchedule,
+        mockInterviewHistory,
         preferences: {
             theme: preferences.theme === "dark" ? "dark" : "light",
             editorFontSize:
@@ -228,14 +298,14 @@ export function setLessonCompleted(lessonId, completed = true, storageOverride) 
 }
 
 export function saveNote(itemId, content, storageOverride) {
-    const trimmed = typeof content === "string" ? content.trim() : "";
+    const noteContent = typeof content === "string" ? content : "";
     const { data } = loadStudySpace(storageOverride);
     const nextNotes = { ...data.notes };
-    if (!trimmed) {
+    if (!noteContent.trim()) {
         delete nextNotes[itemId];
     } else {
         nextNotes[itemId] = {
-            content: trimmed,
+            content: noteContent,
             updatedAt: new Date().toISOString(),
         };
     }
@@ -267,6 +337,80 @@ export function toggleBookmark(itemId, storageOverride) {
     );
 }
 
+const MAX_CODING_ATTEMPTS_KEPT = 10;
+
+/**
+ * Records one coding-practice attempt summary (status and test counts only, never source code)
+ * under codingAttempts[challengeId], keeping the most recent attempts.
+ */
+export function saveCodingAttempt(challengeId, { status, passed, total }, storageOverride) {
+    const { data } = loadStudySpace(storageOverride);
+    const previous = isPlainObject(data.codingAttempts[challengeId]) ? data.codingAttempts[challengeId] : {};
+    const history = Array.isArray(previous.history) ? previous.history : [];
+    const at = new Date().toISOString();
+    const safePassed = Number.isFinite(passed) ? passed : 0;
+    const safeTotal = Number.isFinite(total) ? total : 0;
+    const entry = { at, status: String(status), passed: safePassed, total: safeTotal };
+    const next = {
+        attempts: (typeof previous.attempts === "number" ? previous.attempts : 0) + 1,
+        bestPassed: Math.max(typeof previous.bestPassed === "number" ? previous.bestPassed : 0, safePassed),
+        total: safeTotal,
+        lastStatus: String(status),
+        lastAttemptAt: at,
+        history: [entry, ...history].slice(0, MAX_CODING_ATTEMPTS_KEPT),
+    };
+    return saveStudySpace(
+        {
+            ...data,
+            codingAttempts: { ...data.codingAttempts, [challengeId]: next },
+        },
+        storageOverride
+    );
+}
+
+export function saveInterviewReviewRating(questionId, review, storageOverride) {
+    const { data } = loadStudySpace(storageOverride);
+    return saveStudySpace(
+        {
+            ...data,
+            reviewSchedule: { ...data.reviewSchedule, [questionId]: review },
+        },
+        storageOverride,
+    );
+}
+
+export function saveInterviewTrackProgress(trackId, progress, storageOverride) {
+    const { data } = loadStudySpace(storageOverride);
+    const existing = isPlainObject(data.progress.interview[trackId])
+        ? data.progress.interview[trackId]
+        : {};
+    return saveStudySpace(
+        {
+            ...data,
+            progress: {
+                ...data.progress,
+                interview: {
+                    ...data.progress.interview,
+                    [trackId]: { ...existing, ...progress },
+                },
+            },
+        },
+        storageOverride,
+    );
+}
+
+export function saveMockInterview(summary, storageOverride) {
+    const { data } = loadStudySpace(storageOverride);
+    const history = data.mockInterviewHistory.filter((entry) => entry.id !== summary.id);
+    return saveStudySpace(
+        {
+            ...data,
+            mockInterviewHistory: [summary, ...history].slice(0, MAX_MOCK_INTERVIEW_HISTORY),
+        },
+        storageOverride,
+    );
+}
+
 export function exportStudySpace(storageOverride) {
     const { data } = loadStudySpace(storageOverride);
     return {
@@ -285,6 +429,13 @@ function mergeStudySpaces(current, incoming) {
             mergedQuizzes[id] = entry;
         }
     }
+    const mergedReviewSchedule = { ...current.reviewSchedule };
+    for (const [id, review] of Object.entries(incoming.reviewSchedule)) {
+        const existing = mergedReviewSchedule[id];
+        if (!existing || Date.parse(review.updatedAt) >= Date.parse(existing.updatedAt)) {
+            mergedReviewSchedule[id] = review;
+        }
+    }
 
     return validateAndNormalizeData({
         schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -297,6 +448,13 @@ function mergeStudySpaces(current, incoming) {
         notes: { ...current.notes, ...incoming.notes },
         bookmarks: [...new Set([...current.bookmarks, ...incoming.bookmarks])],
         codingAttempts: { ...current.codingAttempts, ...incoming.codingAttempts },
+        reviewSchedule: mergedReviewSchedule,
+        mockInterviewHistory: [
+            ...incoming.mockInterviewHistory,
+            ...current.mockInterviewHistory.filter(
+                (entry) => !incoming.mockInterviewHistory.some((incomingEntry) => incomingEntry.id === entry.id),
+            ),
+        ].slice(0, MAX_MOCK_INTERVIEW_HISTORY),
         preferences: { ...current.preferences, ...incoming.preferences },
     });
 }

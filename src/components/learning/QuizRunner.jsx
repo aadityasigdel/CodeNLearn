@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStudySpace } from "../../context/StudySpaceContext";
 import { getLessonById } from "../../data/courses/index";
+import Button from "../ui/Button";
+import Card from "../ui/Card";
+import StatusBanner from "../ui/StatusBanner";
 import CodeBlock from "./CodeBlock";
 
 // eslint-disable-next-line react/prop-types
@@ -73,18 +76,18 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
     };
 
     return (
-        <section className="flex-1 p-6 sm:p-8 bg-white shadow-lg rounded-lg m-4 sm:m-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4 mb-6">
+        <Card as="section" className="m-4 flex-1 sm:m-6 sm:p-8">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-blue-600 mb-1">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent">
                         Knowledge Check • Passing score: {passingScore}/{totalQuestions}
                     </p>
-                    <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+                    <h1 className="text-title text-ink">{title}</h1>
                 </div>
                 {linkedLesson && (
                     <Link
                         to={`${basePath}/${linkedLesson.slug}`}
-                        className="text-sm font-medium text-blue-600 hover:underline"
+                        className="rounded-control text-sm font-medium text-accent underline underline-offset-2 hover:text-accent-strong"
                     >
                         Review Lesson
                     </Link>
@@ -95,18 +98,16 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
                 <div className="space-y-6">
                     <div
                         role="status"
-                        className={`p-5 rounded-lg border-l-4 ${
-                            score >= passingScore
-                                ? "bg-green-50 border-green-500 text-green-900"
-                                : "bg-amber-50 border-amber-500 text-amber-900"
+                        className={`rounded-control border-l-4 p-5 text-ink ${
+                            score >= passingScore ? "border-ok bg-ok/10" : "border-warn bg-warn/10"
                         }`}
                     >
-                        <h2 className="text-2xl font-bold mb-1">
+                        <h2 className="mb-1 text-2xl font-bold">
                             Your score: {score} / {totalQuestions}
                         </h2>
                         <p className="text-sm">{getFeedbackMessage()}</p>
                         {savedQuiz && typeof savedQuiz.bestScore === "number" && (
-                            <p className="text-xs mt-2 font-medium">
+                            <p className="mt-2 text-xs font-medium">
                                 Best recorded score: {savedQuiz.bestScore} / {totalQuestions}
                             </p>
                         )}
@@ -115,7 +116,7 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
                     {/* Per-question review when answers were submitted in this session */}
                     {Object.keys(answers).length > 0 && (
                         <div className="space-y-4">
-                            <h3 className="text-lg font-semibold text-gray-800">Answer Review</h3>
+                            <h3 className="text-lg font-semibold text-ink">Answer Review</h3>
                             {/* eslint-disable-next-line react/prop-types */}
                             {questions.map((q, index) => {
                                 const selected = answers[q.id];
@@ -123,28 +124,26 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
                                 return (
                                     <div
                                         key={q.id}
-                                        className={`p-4 rounded-lg border ${
-                                            isCorrect
-                                                ? "border-green-200 bg-green-50/50"
-                                                : "border-red-200 bg-red-50/50"
+                                        className={`rounded-card border p-4 ${
+                                            isCorrect ? "border-ok bg-ok/10" : "border-danger bg-danger/10"
                                         }`}
                                     >
-                                        <p className="font-semibold text-gray-900">
+                                        <p className="font-semibold text-ink">
                                             {index + 1}. {q.prompt}
                                         </p>
                                         {q.code && <CodeBlock code={q.code} language="python" />}
-                                        <p className="text-sm mt-2">
+                                        <p className="mt-2 text-sm text-ink">
                                             <span className="font-medium">Your answer: </span>
                                             {selected !== undefined ? q.options[selected] : "Not answered"}{" "}
                                             {isCorrect ? "(Correct)" : "(Incorrect)"}
                                         </p>
                                         {!isCorrect && (
-                                            <p className="text-sm text-green-800 mt-1">
+                                            <p className="mt-1 text-sm text-ok">
                                                 <span className="font-medium">Correct answer: </span>
                                                 {q.options[q.correctIndex]}
                                             </p>
                                         )}
-                                        <p className="text-sm text-gray-700 mt-2">{q.explanation}</p>
+                                        <p className="mt-2 text-sm text-muted">{q.explanation}</p>
                                     </div>
                                 );
                             })}
@@ -152,54 +151,44 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
                     )}
 
                     <div className="flex flex-wrap gap-3 pt-2">
-                        <button
-                            type="button"
-                            onClick={handleRetake}
-                            className="bg-orange-500 text-white py-2 px-6 rounded-md font-medium hover:bg-orange-600 transition"
-                        >
+                        <Button type="button" variant="secondary" onClick={handleRetake}>
                             Retake Quiz
-                        </button>
+                        </Button>
                         {nextLessonSlug ? (
-                            <Link
-                                to={`${basePath}/${nextLessonSlug}`}
-                                className="bg-green-600 text-white py-2 px-6 rounded-md font-medium hover:bg-green-700 transition"
-                            >
+                            <Button as={Link} to={`${basePath}/${nextLessonSlug}`}>
                                 {nextLessonLabel || "Next Lesson"}
-                            </Link>
+                            </Button>
                         ) : (
-                            <Link
-                                to="/study"
-                                className="bg-blue-600 text-white py-2 px-6 rounded-md font-medium hover:bg-blue-700 transition"
-                            >
+                            <Button as={Link} to="/study">
                                 View Progress in Study Space
-                            </Link>
+                            </Button>
                         )}
                     </div>
                 </div>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    {validationError && (
-                        <div role="alert" className="bg-red-50 border-l-4 border-red-500 text-red-800 p-3 rounded text-sm">
-                            {validationError}
-                        </div>
-                    )}
+                    {validationError && <StatusBanner variant="error">{validationError}</StatusBanner>}
 
                     {/* eslint-disable-next-line react/prop-types */}
                     {questions.map((q, index) => (
-                        <fieldset key={q.id} className="border border-gray-200 rounded-lg p-4">
-                            <legend className="text-lg font-semibold text-gray-800 px-1">
+                        <fieldset key={q.id} className="rounded-card border border-line p-4">
+                            <legend className="px-1 text-lg font-semibold text-ink">
                                 {index + 1}. {q.prompt}
                             </legend>
                             {q.code && <CodeBlock code={q.code} language="python" />}
-                            <div className="mt-3 space-y-2">
+                            <div className="mt-3 space-y-1">
                                 {q.options.map((option, optIdx) => (
-                                    <label key={optIdx} className="flex items-center gap-2 cursor-pointer text-gray-700">
+                                    <label
+                                        key={optIdx}
+                                        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-2 text-ink hover:bg-sunken"
+                                    >
                                         <input
                                             type="radio"
                                             name={q.id}
                                             value={optIdx}
                                             checked={answers[q.id] === optIdx}
                                             onChange={() => handleOptionChange(q.id, optIdx)}
+                                            className="h-4 w-4 shrink-0 accent-accent"
                                         />
                                         <span>{option}</span>
                                     </label>
@@ -208,14 +197,9 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
                         </fieldset>
                     ))}
 
-                    <button
-                        type="submit"
-                        className="bg-blue-600 text-white py-2.5 px-6 rounded-md font-medium hover:bg-blue-700 transition"
-                    >
-                        Submit Quiz
-                    </button>
+                    <Button type="submit">Submit Quiz</Button>
                 </form>
             )}
-        </section>
+        </Card>
     );
 }

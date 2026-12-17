@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import defaultAvatar from "./assets/Userpic.svg";
+import Button from "./components/ui/Button";
+import Card from "./components/ui/Card";
+import Container from "./components/ui/Container";
 import StatusBanner from "./components/ui/StatusBanner";
-import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
+import TextArea from "./components/ui/TextArea";
+import TextField from "./components/ui/TextField";
+import { useAuth } from "./context/AuthContext";
+import { apiRequest } from "./services/apiClient";
+import { isBackendConfigured } from "./services/apiConfig";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -16,42 +23,36 @@ export default function Profile() {
     phone: "",
   });
   const navigate = useNavigate();
+  const { user: sessionUser, loading: authLoading, logout } = useAuth();
   const isBackendAvailable = isBackendConfigured();
 
   useEffect(() => {
-    if (!isBackendAvailable) {
-      setLoading(false);
-      return;
-    }
-
-    const token = localStorage.getItem("token");
-    if (!token) {
+    if (!isBackendAvailable || authLoading) return;
+    if (!sessionUser) {
       navigate("/login");
       return;
     }
 
+    let active = true;
     const fetchUserData = async () => {
       try {
-        const response = await fetch(buildApiUrl("/api/user/profile"), {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch user data");
-        }
-        const data = await response.json();
-        setUser(data);
+        const data = await apiRequest("/api/users/me");
+        if (active) setUser(data.user);
       } catch (err) {
-        setError(err.message);
+        if (active) {
+          setError(err.message);
+          if (err.status === 401) navigate("/login");
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchUserData();
-  }, [isBackendAvailable, navigate]);
+    return () => {
+      active = false;
+    };
+  }, [authLoading, isBackendAvailable, navigate, sessionUser]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -63,283 +64,178 @@ export default function Profile() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    const token = localStorage.getItem("token");
-
     try {
-      const response = await fetch(buildApiUrl("/api/user/edit"), {
+      setError(null);
+      const { user: updatedUser } = await apiRequest("/api/users/me", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+        body: {
+          ...formData,
+          profile_picture: formData.profile_picture || null,
         },
-        body: JSON.stringify(formData),
       });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setUser({
-          ...user,
-          company: formData.company,
-          bio: formData.bio,
-          profile_picture: formData.profile_picture,
-          phone: formData.phone,
-        });
-        setEditMode(false);
-      } else {
-        setError(data.message || "Failed to update profile");
-      }
-    } catch {
-      setError("Error updating profile. Please try again.");
+      setUser(updatedUser);
+      setEditMode(false);
+    } catch (requestError) {
+      setError(requestError.message || "Could not update your profile.");
     }
   };
 
   if (!isBackendAvailable) {
     return (
-      <div className="bg-gray-50">
-        <main className="max-w-2xl mx-auto px-4 py-12">
-          <div className="bg-white rounded-xl shadow-md p-8">
-            <StatusBanner variant="warning" title="Cloud Profile Deferred (Standalone Mode)" className="mb-6">
-              Account profiles and cloud sync require the Phase 7 (R6) backend. All Python lessons and quizzes work locally without an account.
-            </StatusBanner>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/python" className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
-                Go to Python Lessons
-              </Link>
-              <Link to="/home" className="px-5 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-100 transition">
-                Return Home
-              </Link>
-            </div>
+      <Container as="main" className="max-w-2xl py-12">
+        <Card className="p-8">
+          <StatusBanner variant="warning" title="Account Profile Unavailable (Standalone Mode)" className="mb-6">
+          Account profiles require the Phase 7 backend. Study progress remains local; cloud sync has not been designed.
+          </StatusBanner>
+          <div className="flex flex-wrap gap-3">
+            <Button as={Link} to="/python">
+              Go to Python Lessons
+            </Button>
+            <Button as={Link} to="/home" variant="secondary">
+              Return Home
+            </Button>
           </div>
-        </main>
-      </div>
+        </Card>
+      </Container>
     );
   }
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div
+          className="h-12 w-12 animate-spin rounded-full border-4 border-accent border-t-transparent motion-reduce:animate-none"
+          role="status"
+          aria-label="Loading profile"
+        ></div>
       </div>
     );
   }
 
-  if (error) {
+  if (error && !user) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg max-w-md">
-          <p className="font-medium">Error loading profile:</p>
+      <Container as="main" className="max-w-md py-12">
+        <StatusBanner variant="error" title="Error loading profile">
           <p>{error}</p>
-          <button 
-            onClick={() => navigate("/login")}
-            className="mt-2 text-blue-600 hover:text-blue-800"
-          >
+          <Button variant="secondary" className="mt-3" onClick={() => navigate("/login")}>
             Return to login
-          </button>
-        </div>
-      </div>
+          </Button>
+        </StatusBanner>
+      </Container>
     );
   }
 
   return (
-    <div className="bg-gray-50">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        {/* Profile Header */}
-        <div className="flex flex-col items-center mb-12">
-          <div className="relative group w-32 h-32">
-            <img
-              src={user.profile_picture || defaultAvatar}
-              alt="Profile"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = defaultAvatar;
-              }}
-              className="w-full h-full rounded-full border-4 border-white shadow-lg object-cover"
+    <Container as="main" className="py-8">
+      <header className="mb-10 flex flex-col items-center text-center">
+        <img
+          src={user.profile_picture || defaultAvatar}
+          alt={`${user.username}'s profile`}
+          width="128"
+          height="128"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = defaultAvatar;
+          }}
+          className="h-32 w-32 rounded-full border border-line object-cover"
+        />
+        <h1 className="text-title mt-5">{user.username}</h1>
+        <p className="mt-1 text-muted">{user.company || "No company specified"}</p>
+        <p className="mt-1 text-sm text-muted">
+          Member since {user.created_at ? new Date(user.created_at).toLocaleDateString() : "unknown"}
+        </p>
+      </header>
+
+      <Card className="mx-auto max-w-3xl p-0">
+        {error && (
+          <StatusBanner variant="error" className="m-4">
+            {error}
+          </StatusBanner>
+        )}
+
+        {editMode ? (
+          <form onSubmit={handleSave} className="space-y-5 p-6">
+            <h2 className="border-b border-line pb-2 text-2xl font-bold">Edit Profile</h2>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <TextField id="company" label="Company" type="text" value={formData.company} onChange={handleChange} placeholder="Your company" />
+              <TextField id="phone" label="Phone" type="tel" value={formData.phone} onChange={handleChange} placeholder="Your phone number" />
+            </div>
+
+            <TextArea
+              id="bio"
+              label="Bio"
+              value={formData.bio}
+              onChange={handleChange}
+              rows={4}
+              placeholder="Tell us about yourself..."
             />
-            {editMode && (
-              <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                <label className="text-white text-sm font-medium">
-                  Change Photo
-                  <input 
-                    type="file" 
-                    className="hidden" 
-                    onChange={() => {
-                      // Handle file upload logic here
-                    }}
-                  />
-                </label>
-              </div>
-            )}
-          </div>
-          <h1 className="text-3xl font-bold text-gray-800 mt-6">{user.name}</h1>
-          <div className="flex items-center mt-2">
-            <span className="w-5 h-5 text-gray-500 mr-1">📍</span>
-            <p className="text-gray-600">{user.company || "No company specified"}</p>
-          </div>
-          <p className="text-gray-400 text-sm mt-2">
-            Member since {user.joineddate ? new Date(user.joineddate).toLocaleDateString() : "unknown"}
-          </p>
-        </div>
 
-        {/* Profile Content */}
-        <div className="bg-white rounded-xl shadow-md overflow-hidden max-w-3xl mx-auto">
-          {error && (
-            <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4">
-              <p>{error}</p>
+            <TextField id="profile_picture" label="Profile Picture URL" type="text" value={formData.profile_picture} onChange={handleChange} placeholder="Paste image URL" />
+
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="secondary" onClick={() => setEditMode(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Save Changes</Button>
             </div>
-          )}
-
-          {editMode ? (
-            <form onSubmit={handleSave} className="p-6 space-y-6">
-              <h2 className="text-2xl font-bold text-gray-800 border-b pb-2">Edit Profile</h2>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-gray-700 font-medium mb-2">Company</label>
-                  <input
-                    type="text"
-                    name="company"
-                    value={formData.company}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Your company"
-                  />
-                </div>
-                <div>
-                  <label className="block text-gray-700 font-medium mb-2">Phone</label>
-                  <input
-                    type="text"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Your phone number"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-gray-700 font-medium mb-2">Bio</label>
-                <textarea
-                  name="bio"
-                  value={formData.bio}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  rows="4"
-                  placeholder="Tell us about yourself..."
-                ></textarea>
-              </div>
-
-              <div>
-                <label className="block text-gray-700 font-medium mb-2">Profile Picture URL</label>
-                <input
-                  type="text"
-                  name="profile_picture"
-                  value={formData.profile_picture}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Paste image URL"
-                />
-              </div>
-
-              <div className="flex justify-end space-x-4 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setEditMode(false)}
-                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-md"
-                >
-                  Save Changes
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-800">Profile Information</h2>
-                <button
-                  onClick={() => {
-                    setEditMode(true);
-                    setFormData({
-                      company: user.company || "",
-                      bio: user.bio || "",
-                      profile_picture: user.profile_picture || "",
-                      phone: user.phone || "",
-                    });
-                  }}
-                  className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                >
-                  Edit Profile
-                </button>
-              </div>
-
-              <div className="mb-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-3">About</h3>
-                <p className="text-gray-600 whitespace-pre-line">
-                  {user.bio || "No bio added yet."}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <InfoCard 
-                  icon={<span className="w-6 h-6 text-blue-500">📧</span>}
-                  title="Email" 
-                  value={user.email} 
-                />
-                <InfoCard 
-                  icon={<span className="w-6 h-6 text-green-500">📱</span>}
-                  title="Phone" 
-                  value={user.phone || "Not provided"} 
-                />
-                <InfoCard 
-                  icon={<span className="w-6 h-6 text-purple-500">🏢</span>}
-                  title="Company" 
-                  value={user.company || "Not provided"} 
-                />
-                <InfoCard 
-                  icon={<span className="w-6 h-6 text-yellow-500">⭐</span>}
-                  title="Score" 
-                  value={user.score || "0"} 
-                />
-              </div>
-
-              <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6 border-t border-gray-200">
-                <button
-                  onClick={() => {
-                    localStorage.removeItem("token");
-                    navigate("/login");
-                  }}
-                  className="flex items-center justify-center px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
-                >
-                  Logout
-                </button>
-              </div>
+          </form>
+        ) : (
+          <div className="p-6">
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <h2 className="text-2xl font-bold">Profile Information</h2>
+              <Button
+                onClick={() => {
+                  setEditMode(true);
+                  setFormData({
+                    company: user.company || "",
+                    bio: user.bio || "",
+                    profile_picture: user.profile_picture || "",
+                    phone: user.phone || "",
+                  });
+                }}
+              >
+                Edit Profile
+              </Button>
             </div>
-          )}
-        </div>
-      </div>
-    </div>
+
+            <section className="mb-8" aria-labelledby="about-heading">
+              <h3 id="about-heading" className="mb-2 text-xl font-semibold">
+                About
+              </h3>
+              <p className="whitespace-pre-line text-muted">{user.bio || "No bio added yet."}</p>
+            </section>
+
+            <dl className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <InfoItem title="Email" value={user.email} />
+              <InfoItem title="Phone" value={user.phone || "Not provided"} />
+              <InfoItem title="Company" value={user.company || "Not provided"} />
+              <InfoItem title="Score" value={user.score ?? 0} />
+            </dl>
+
+            <div className="flex justify-center border-t border-line pt-6">
+              <Button
+                variant="danger"
+                onClick={() => {
+                  logout().then(() => navigate("/login"));
+                }}
+              >
+                Logout
+              </Button>
+            </div>
+          </div>
+        )}
+      </Card>
+    </Container>
   );
 }
 
 // eslint-disable-next-line react/prop-types
-function InfoCard({ icon, title, value }) {
+function InfoItem({ title, value }) {
   return (
-    <div className="bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition">
-      <div className="flex items-center space-x-4">
-        <div className="p-2 rounded-full bg-white shadow-sm">
-          {icon}
-        </div>
-        <div>
-          <h3 className="font-medium text-gray-500">{title}</h3>
-          <p className="text-gray-800 font-medium">{value}</p>
-        </div>
-      </div>
+    <div className="rounded-control bg-sunken p-4">
+      <dt className="text-sm text-muted">{title}</dt>
+      <dd className="font-medium">{value}</dd>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 const VARIANT_CLASSES = {
-    info: "bg-blue-50 border-blue-500 text-blue-900",
-    warning: "bg-amber-50 border-amber-500 text-amber-900",
-    error: "bg-red-50 border-red-500 text-red-800",
-    success: "bg-green-50 border-green-500 text-green-800",
+    info: "bg-sunken border-ink text-ink",
+    warning: "bg-warn/10 border-warn text-ink",
+    error: "bg-danger/10 border-danger text-ink",
+    success: "bg-ok/10 border-ok text-ink",
 };
 
 // eslint-disable-next-line react/prop-types
@@ -11,9 +11,9 @@ export default function StatusBanner({ variant = "info", title, children, classN
     const role = variant === "error" ? "alert" : "status";
 
     return (
-        <div role={role} className={`border-l-4 p-4 rounded ${styles} ${className}`}>
+        <div role={role} className={`rounded-control border-l-4 p-4 ${styles} ${className}`}>
             {title && <p className="font-semibold">{title}</p>}
-            <div className="text-sm mt-0.5">{children}</div>
+            <div className="mt-0.5 text-sm">{children}</div>
         </div>
     );
 }

@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import loginBg from "./assets/login-BG.jpg";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import AuthLayout from "./components/layout/AuthLayout";
+import Button from "./components/ui/Button";
 import StatusBanner from "./components/ui/StatusBanner";
-import { buildApiUrl, isBackendConfigured } from "./services/apiConfig";
+import TextField from "./components/ui/TextField";
+import { useAuth } from "./context/AuthContext";
+import { isBackendConfigured } from "./services/apiConfig";
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -10,7 +13,10 @@ export default function Login() {
     password: "",
   });
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
   const isBackendAvailable = isBackendConfigured();
 
   const handleChange = (e) => {
@@ -21,138 +27,79 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isBackendAvailable) {
-      setError("Authentication is deferred in standalone mode (Phase 7 / R6). Core learning lessons work without signing in.");
+      setError("Sign-in is unavailable because the backend is not connected. You can still use the learning content without an account.");
       return;
     }
 
+    setIsLoading(true);
     try {
-      const response = await fetch(buildApiUrl("/api/login"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        localStorage.setItem("token", data.token);  // Save JWT token to localStorage
-
-        // Redirect to home page
-        navigate("/home");
-      } else {
-        setError(data.message || "Invalid email or password");
-      }
-    } catch (error) {
-      console.error("Login error:", error);
-      setError("Server error, please try again later.");
+      await login(formData);
+      navigate("/home");
+    } catch (requestError) {
+      setError(requestError.message || "Could not sign in. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div
-      className="flex bg-cover bg-center w-full items-center justify-center min-h-screen p-4"
-      style={{ backgroundImage: `url(${loginBg})` }}
-    >
-      <div className="flex flex-col md:flex-row h-auto md:h-[500px] w-full max-w-4xl shadow-xl shadow-pink-100 rounded-xl overflow-hidden">
-        {/* Left Section: Banner */}
-        <div className="hidden md:flex flex-col bg-gradient-to-br from-blue-500 to-purple-300 items-center bg-opacity-70 justify-center p-8 md:w-1/2">
-          <div className="text-center text-white space-y-6">
-            <h1 className="text-5xl font-bold">Welcome Back!</h1>
-            <p className="text-lg">
-              Log in to access your personalized dashboard, projects, and more.
-            </p>
-          </div>
-        </div>
+    <AuthLayout title="Login" aside="Sign in to manage your profile and submit work for review. Your study progress stays local.">
+      {!isBackendAvailable && (
+        <StatusBanner variant="warning" title="Standalone Mode" className="mb-4">
+          User accounts are unavailable because the backend is not connected.{" "}
+          <Link to="/python" className="font-medium underline">
+            Continue to Python Lessons
+          </Link>
+          .
+        </StatusBanner>
+      )}
+      {location.state?.message && (
+        <StatusBanner variant="success" className="mb-4">
+          {location.state.message}
+        </StatusBanner>
+      )}
+      {error && (
+        <StatusBanner variant="error" className="mb-4">
+          {error}
+        </StatusBanner>
+      )}
+      <form className="space-y-5" onSubmit={handleSubmit}>
+        <TextField
+          id="email"
+          name="email"
+          label="Email Address"
+          type="email"
+          autoComplete="email"
+          value={formData.email}
+          onChange={handleChange}
+          placeholder="Enter your email"
+          required
+        />
+        <TextField
+          id="password"
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={formData.password}
+          onChange={handleChange}
+          placeholder="Enter your password"
+          required
+        />
+        <Button type="submit" className="w-full" disabled={isLoading || !isBackendAvailable}>
+          {isLoading ? "Signing in…" : "Login"}
+        </Button>
+      </form>
 
-        {/* Right Section: Form */}
-        <div className="flex items-center justify-center w-full md:w-1/2 bg-white/90 backdrop-blur-md">
-          <div className="w-full max-w-md p-8">
-            <h2 className="text-4xl font-bold text-center text-gray-800 mb-8">
-              Login
-            </h2>
-            {!isBackendAvailable && (
-              <StatusBanner variant="warning" title="Standalone Mode" className="mb-4">
-                User accounts are deferred until Phase 7 (R6).{" "}
-                <Link to="/python" className="underline font-medium">
-                  Continue to Python Lessons
-                </Link>.
-              </StatusBanner>
-            )}
-            {error && (
-              <p className="text-red-500 text-center mb-4">
-                {error}
-              </p>
-            )}
-            <form className="space-y-6" onSubmit={handleSubmit}>
-              {/* Email Field */}
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  placeholder="Enter your email"
-                  required
-                />
-              </div>
-
-              {/* Password Field */}
-              <div>
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Password
-                </label>
-                <input
-                  type="password"
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  placeholder="Enter your password"
-                  required
-                />
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                className="w-full bg-blue-500 text-white py-3 px-4 rounded-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105"
-              >
-                Login
-              </button>
-            </form>
-
-            {/* Links */}
-            <div className="text-center mt-6">
-              <p className="text-sm text-gray-600">
-                Don&apos;t have an account?{" "}
-                <Link
-                  to="/signup"
-                  className="text-blue-500 hover:underline hover:text-blue-600 transition-all"
-                >
-                  Sign up
-                </Link>
-              </p>
-              <p className="text-sm text-gray-500 mt-2">
-                Password recovery is deferred until Phase 7 (R6).
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="mt-6 space-y-2 text-center text-sm text-muted">
+        <p>
+          Don&apos;t have an account?{" "}
+          <Link to="/signup" className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong">
+            Sign up
+          </Link>
+        </p>
+        <p>Password recovery isn&apos;t available yet.</p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

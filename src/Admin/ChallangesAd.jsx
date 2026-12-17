@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
-import { buildApiUrl, isBackendConfigured } from "../services/apiConfig";
+import { apiRequest } from "../services/apiClient";
+import { isBackendConfigured } from "../services/apiConfig";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import Select from "../components/ui/Select";
+import StatusBanner from "../components/ui/StatusBanner";
+import TextArea from "../components/ui/TextArea";
+import TextField from "../components/ui/TextField";
 
 export default function ChallengesAD() {
-    // Challenge management states
     const [challenge, setChallenge] = useState({
         title: "",
         description: "",
@@ -12,18 +18,11 @@ export default function ChallengesAD() {
     const [loading, setLoading] = useState(true);
     const [editingId, setEditingId] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
-    const [statusMessage, setStatusMessage] = useState("");
+    const [statusMessage, setStatusMessage] = useState(null);
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const isBackendAvailable = isBackendConfigured();
-    
-    // Solution review states
-    // eslint-disable-next-line no-unused-vars
-    const [submissions, setSubmissions] = useState([]);
-    const [feedbacks, setFeedbacks] = useState({});
-    // eslint-disable-next-line no-unused-vars
-    const [activeTab, setActiveTab] = useState("challenges");
 
-    // Fetch challenges and submissions
+    // Fetch challenges
     useEffect(() => {
         if (!isBackendAvailable) {
             setLoading(false);
@@ -33,56 +32,18 @@ export default function ChallengesAD() {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                
-                if (activeTab === "challenges") {
-                    const response = await fetch(buildApiUrl("/api/challenges"));
-                    const data = await response.json();
-                    setChallenges(Array.isArray(data) ? data : []);
-                } else {
-                    const response = await fetch(buildApiUrl("/api/admin/submissions"));
-                    const data = await response.json();
-                    setSubmissions(Array.isArray(data) ? data : []);
-                }
+
+                const data = await apiRequest("/api/challenges");
+                setChallenges(Array.isArray(data) ? data : []);
             } catch (error) {
-                console.error("Error fetching data:", error);
+                setStatusMessage({ variant: "error", text: error.message || "Could not load challenges." });
             } finally {
                 setLoading(false);
             }
         };
 
         fetchData();
-    }, [activeTab, isBackendAvailable]);
-
-    // Update your fetchData function in useEffect
-// eslint-disable-next-line no-unused-vars
-const fetchData = async () => {
-  if (!isBackendAvailable) {
-      setLoading(false);
-      return;
-  }
-  try {
-      setLoading(true);
-      console.log("Fetching data for tab:", activeTab); // Debug log
-      
-      if (activeTab === "challenges") {
-          const response = await fetch(buildApiUrl("/api/challenges"));
-          const data = await response.json();
-          console.log("Challenges data:", data); // Debug log
-          setChallenges(data);
-      } else {
-          const response = await fetch(buildApiUrl("/api/admin/submissions"));
-          const data = await response.json();
-          console.log("Submissions data:", data); // Debug log
-          setSubmissions(data);
-      }
-  } catch (error) {
-      console.error("Error fetching data:", error);
-  } finally {
-      setLoading(false);
-  }
-};
-
-
+    }, [isBackendAvailable]);
 
     // Challenge management functions
     const handleInputChange = (e) => {
@@ -93,31 +54,26 @@ const fetchData = async () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!isBackendAvailable) {
-            setStatusMessage("Admin challenge mutations are deferred in standalone mode (Phase 7 / R6).");
+            setStatusMessage({ variant: "info", text: "Admin challenge mutations are deferred in standalone mode (Phase 7 / R6)." });
             return;
         }
 
         try {
-            const url = editingId
-                ? buildApiUrl(`/api/challenges/${editingId}`)
-                : buildApiUrl("/api/challenges");
-            const method = editingId ? "PUT" : "POST";
-
-            await fetch(url, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(challenge),
+            const path = editingId ? `/api/challenges/${editingId}` : "/api/challenges";
+            await apiRequest(path, {
+                method: editingId ? "PUT" : "POST",
+                body: challenge,
             });
 
             // Refresh challenges
-            const challengesResponse = await fetch(buildApiUrl("/api/challenges"));
-            setChallenges(await challengesResponse.json());
-            
+            setChallenges(await apiRequest("/api/challenges"));
+
             // Reset form
             setChallenge({ title: "", description: "", difficulty: "Beginner" });
             setEditingId(null);
+            setStatusMessage({ variant: "success", text: "Challenge saved." });
         } catch (error) {
-            console.error("Error submitting challenge:", error);
+            setStatusMessage({ variant: "error", text: error.message || "Could not save this challenge." });
         }
     };
 
@@ -134,50 +90,18 @@ const fetchData = async () => {
 
     const handleDelete = async (challengeId) => {
         if (!isBackendAvailable) {
-            setStatusMessage("Admin challenge deletion is deferred in standalone mode (Phase 7 / R6).");
+            setStatusMessage({ variant: "info", text: "Admin challenge deletion is deferred in standalone mode (Phase 7 / R6)." });
             setConfirmDeleteId(null);
             return;
         }
 
         try {
-            await fetch(buildApiUrl(`/api/challenges/${challengeId}`), {
-                method: "DELETE",
-            });
-            setChallenges(challenges.filter(ch => ch.id !== challengeId));
+            await apiRequest(`/api/challenges/${challengeId}`, { method: "DELETE" });
+            setChallenges((current) => current.filter((ch) => ch.id !== challengeId));
             setConfirmDeleteId(null);
+            setStatusMessage({ variant: "success", text: "Challenge deleted." });
         } catch (error) {
-            console.error("Error deleting challenge:", error);
-        }
-    };
-
-    // Solution review functions
-    // eslint-disable-next-line no-unused-vars
-    const handleFeedbackChange = (submissionId, feedback) => {
-        setFeedbacks(prev => ({ ...prev, [submissionId]: feedback }));
-    };
-
-    // eslint-disable-next-line no-unused-vars
-    const handleApprove = async (submissionId, approved) => {
-        if (!isBackendAvailable) {
-            setStatusMessage("Submission review is deferred in standalone mode (Phase 7 / R6).");
-            return;
-        }
-        try {
-            await fetch(buildApiUrl("/api/admin/submissions/"), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    approved, 
-                    feedback: feedbacks[submissionId] || (approved ? "Good job!" : "Needs improvement")
-                }),
-            });
-            
-            // Refresh submissions
-            const response = await fetch(buildApiUrl("/api/admin/submissions"));
-            setSubmissions(await response.json());
-            setFeedbacks(prev => ({ ...prev, [submissionId]: "" }));
-        } catch (error) {
-            console.error("Error submitting review:", error);
+            setStatusMessage({ variant: "error", text: error.message || "Could not delete this challenge." });
         }
     };
 
@@ -188,196 +112,184 @@ const fetchData = async () => {
             ch.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const getDifficultyColor = (difficulty) => {
+    const getDifficultyBadge = (difficulty) => {
         switch (difficulty) {
-            case "Beginner": return "bg-green-100 text-green-800";
-            case "Intermediate": return "bg-yellow-100 text-yellow-800";
-            case "Advanced": return "bg-red-100 text-red-800";
-            default: return "bg-gray-100 text-gray-800";
+            case "Beginner": return "bg-ok/10 text-ok";
+            case "Intermediate": return "bg-warn/10 text-ink";
+            case "Advanced": return "bg-danger/10 text-danger";
+            default: return "bg-sunken text-muted";
         }
     };
 
     return (
-    
+        <>
+            <h1 className="sr-only">Manage Challenges</h1>
+            {/* Challenge Form */}
+            <Card className="mb-10">
+                <h2 className="font-display mb-6 text-2xl font-semibold text-ink">
+                    {editingId ? "Edit Challenge" : "Create New Challenge"}
+                </h2>
 
-                    <>
-                        {/* Challenge Form */}
-                        <div className="bg-white rounded-xl shadow-md p-6 mb-10">
-                            <h2 className="text-2xl font-semibold mb-6 text-gray-800">
-                                {editingId ? "Edit Challenge" : "Create New Challenge"}
-                            </h2>
+                {statusMessage && (
+                    <StatusBanner variant={statusMessage.variant} className="mb-4">
+                        {statusMessage.text}
+                    </StatusBanner>
+                )}
 
-                            {statusMessage && (
-                                <div role="status" className="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-3 rounded mb-4 text-sm">
-                                    {statusMessage}
-                                </div>
-                            )}
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <TextField
+                            id="title"
+                            label="Challenge Title *"
+                            type="text"
+                            value={challenge.title}
+                            onChange={handleInputChange}
+                            required
+                        />
 
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-                                            Challenge Title *
-                                        </label>
-                                        <input
-                                            type="text"
-                                            id="title"
-                                            name="title"
-                                            value={challenge.title}
-                                            onChange={handleInputChange}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                                            required
-                                        />
-                                    </div>
+                        <Select
+                            id="difficulty"
+                            label="Difficulty Level *"
+                            value={challenge.difficulty}
+                            onChange={handleInputChange}
+                            required
+                        >
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </Select>
+                    </div>
 
-                                    <div>
-                                        <label htmlFor="difficulty" className="block text-sm font-medium text-gray-700 mb-1">
-                                            Difficulty Level *
-                                        </label>
-                                        <select
-                                            id="difficulty"
-                                            name="difficulty"
-                                            value={challenge.difficulty}
-                                            onChange={handleInputChange}
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                                            required
-                                        >
-                                            <option value="Beginner">Beginner</option>
-                                            <option value="Intermediate">Intermediate</option>
-                                            <option value="Advanced">Advanced</option>
-                                        </select>
-                                    </div>
-                                </div>
+                    <TextArea
+                        id="description"
+                        label="Challenge Description *"
+                        value={challenge.description}
+                        onChange={handleInputChange}
+                        rows={5}
+                        required
+                    />
 
-                                <div>
-                                    <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Challenge Description *
-                                    </label>
-                                    <textarea
-                                        id="description"
-                                        name="description"
-                                        value={challenge.description}
-                                        onChange={handleInputChange}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                                        rows="5"
-                                        required
-                                    />
-                                </div>
+                    <div className="flex justify-end space-x-4">
+                        {editingId && (
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={() => {
+                                    setChallenge({ title: "", description: "", difficulty: "Beginner" });
+                                    setEditingId(null);
+                                }}
+                            >
+                                Cancel
+                            </Button>
+                        )}
+                        <Button type="submit">
+                            {editingId ? "Update Challenge" : "Create Challenge"}
+                        </Button>
+                    </div>
+                </form>
+            </Card>
 
-                                <div className="flex justify-end space-x-4">
-                                    {editingId && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setChallenge({ title: "", description: "", difficulty: "Beginner" });
-                                                setEditingId(null);
-                                            }}
-                                            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
-                                        >
-                                            Cancel
-                                        </button>
-                                    )}
-                                    <button
-                                        type="submit"
-                                        className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                                    >
-                                        {editingId ? "Update Challenge" : "Create Challenge"}
-                                    </button>
-                                </div>
-                            </form>
+            {/* Challenges List */}
+            <Card className="p-0">
+                <div className="flex flex-col gap-4 p-6 pb-0 md:flex-row md:items-center md:justify-between">
+                    <h2 className="font-display text-2xl font-semibold text-ink">
+                        Current Challenges
+                    </h2>
+                    <TextField
+                        id="challenge-search"
+                        label="Search challenges"
+                        hideLabel
+                        type="text"
+                        placeholder="Search challenges..."
+                        className="w-full md:w-64"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+
+                <div className="p-6">
+                    {loading ? (
+                        <div className="flex justify-center py-10" role="status" aria-live="polite">
+                            <span className="h-10 w-10 animate-spin rounded-full border-t-2 border-b-2 border-accent motion-reduce:animate-none" />
+                            <span className="sr-only">Loading challenges…</span>
                         </div>
-
-                        {/* Challenges List */}
-                        <div className="bg-white rounded-xl shadow-md p-6">
-                            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-                                <h2 className="text-2xl font-semibold text-gray-800">
-                                    Current Challenges
-                                </h2>
-                                <input
-                                    type="text"
-                                    placeholder="Search challenges..."
-                                    className="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-md"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
-                            </div>
-
-                            {loading ? (
-                                <div className="flex justify-center py-10">
-                                    <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
-                                </div>
-                            ) : filteredChallenges.length === 0 ? (
-                                <div className="text-center py-10">
-                                    <p className="text-gray-500">
-                                        {searchTerm ? "No matching challenges found" : "No challenges available"}
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-gray-50">
-                                            <tr>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Difficulty</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="bg-white divide-y divide-gray-200">
-                                            {filteredChallenges.map((ch) => (
-                                                <tr key={ch.id} className="hover:bg-gray-50">
-                                                    <td className="px-6 py-4 whitespace-normal max-w-xs">
-                                                        <div className="font-medium text-gray-900">{ch.title}</div>
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-normal max-w-md">
-                                                        <div className="text-gray-600 line-clamp-2">{ch.description}</div>
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap">
-                                                        <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getDifficultyColor(ch.difficulty)}`}>
-                                                            {ch.difficulty}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                        <button
-                                                            onClick={() => handleEdit(ch.id)}
-                                                            className="text-blue-600 hover:text-blue-900 mr-4"
+                    ) : filteredChallenges.length === 0 ? (
+                        <div className="py-10 text-center">
+                            <p className="text-muted">
+                                {searchTerm ? "No matching challenges found" : "No challenges available"}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-line">
+                                <caption className="sr-only">Challenges, with edit and delete actions for each</caption>
+                                <thead className="bg-sunken">
+                                    <tr>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Title</th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Description</th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Difficulty</th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-line bg-paper">
+                                    {filteredChallenges.map((ch) => (
+                                        <tr key={ch.id} className="hover:bg-sunken">
+                                            <td className="max-w-xs whitespace-normal px-6 py-4">
+                                                <div className="font-medium text-ink">{ch.title}</div>
+                                            </td>
+                                            <td className="max-w-md whitespace-normal px-6 py-4">
+                                                <div className="line-clamp-2 text-muted">{ch.description}</div>
+                                            </td>
+                                            <td className="whitespace-nowrap px-6 py-4">
+                                                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold leading-5 ${getDifficultyBadge(ch.difficulty)}`}>
+                                                    {ch.difficulty}
+                                                </span>
+                                            </td>
+                                            <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    className="mr-2 text-accent hover:bg-accent/10"
+                                                    onClick={() => handleEdit(ch.id)}
+                                                >
+                                                    Edit
+                                                </Button>
+                                                {confirmDeleteId === ch.id ? (
+                                                    <span className="inline-flex items-center gap-2">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="danger"
+                                                            onClick={() => handleDelete(ch.id)}
                                                         >
-                                                            Edit
-                                                        </button>
-                                                        {confirmDeleteId === ch.id ? (
-                                                            <span className="inline-flex items-center gap-2">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => handleDelete(ch.id)}
-                                                                    className="text-red-700 font-semibold hover:underline"
-                                                                >
-                                                                    Confirm
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => setConfirmDeleteId(null)}
-                                                                    className="text-gray-600 hover:underline"
-                                                                >
-                                                                    Cancel
-                                                                </button>
-                                                            </span>
-                                                        ) : (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setConfirmDeleteId(ch.id)}
-                                                                className="text-red-600 hover:text-red-900"
-                                                            >
-                                                                Delete
-                                                            </button>
-                                                        )}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
+                                                            Confirm
+                                                        </Button>
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            onClick={() => setConfirmDeleteId(null)}
+                                                        >
+                                                            Cancel
+                                                        </Button>
+                                                    </span>
+                                                ) : (
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="text-danger hover:bg-danger/10"
+                                                        onClick={() => setConfirmDeleteId(ch.id)}
+                                                    >
+                                                        Delete
+                                                    </Button>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
-                    </>
+                    )}
+                </div>
+            </Card>
+        </>
     );
 }

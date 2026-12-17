@@ -1,0 +1,127 @@
+// Single source of truth for the Phase 7 (R6) database. See docs/architecture/DATABASE_SCHEMA.md.
+// All constraint/index names are explicit so the committed migration SQL and this file cannot drift on naming.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  learner
+  admin
+
+  @@map("user_role")
+}
+
+enum ChallengeDifficulty {
+  Beginner
+  Intermediate
+  Advanced
+
+  @@map("challenge_difficulty")
+}
+
+enum SubmissionStatus {
+  pending
+  approved
+  rejected
+
+  @@map("submission_status")
+}
+
+model User {
+  id             String    @id(map: "users_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username       String    @unique(map: "users_username_key")
+  email          String    @unique(map: "users_email_key")
+  passwordHash   String    @map("password_hash")
+  role           UserRole  @default(learner)
+  company        String?
+  bio            String?
+  profilePicture String?   @map("profile_picture")
+  phone          String?
+  score          Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  refreshTokens       RefreshToken[]
+  challengesCreated   Challenge[]    @relation("ChallengeCreator")
+  submissions         Submission[]   @relation("SubmissionAuthor")
+  reviewedSubmissions Submission[]   @relation("SubmissionReviewer")
+  studySpaceSnapshot  StudySpaceSnapshot?
+
+  @@index([deletedAt], map: "users_deleted_at_idx")
+  @@map("users")
+}
+
+model RefreshToken {
+  id           String    @id(map: "refresh_tokens_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  tokenHash    String    @map("token_hash")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade, map: "refresh_tokens_user_id_fkey")
+  replacedBy RefreshToken?  @relation("RefreshTokenChain", fields: [replacedById], references: [id], onDelete: SetNull, map: "refresh_tokens_replaced_by_id_fkey")
+  replaces   RefreshToken[] @relation("RefreshTokenChain")
+
+  @@index([userId], map: "refresh_tokens_user_id_idx")
+  @@index([tokenHash], map: "refresh_tokens_token_hash_idx")
+  @@index([expiresAt], map: "refresh_tokens_expires_at_idx")
+  @@map("refresh_tokens")
+}
+
+model Challenge {
+  id          String              @id(map: "challenges_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  description String
+  difficulty  ChallengeDifficulty
+  createdBy   String?             @map("created_by") @db.Uuid
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  creator     User?        @relation("ChallengeCreator", fields: [createdBy], references: [id], onDelete: SetNull, map: "challenges_created_by_fkey")
+  submissions Submission[]
+
+  @@index([difficulty], map: "challenges_difficulty_idx")
+  @@map("challenges")
+}
+
+model Submission {
+  id            String           @id(map: "submissions_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  challengeId   String           @map("challenge_id") @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  submittedCode String           @map("submitted_code")
+  status        SubmissionStatus @default(pending)
+  feedback      String?
+  reviewedBy    String?          @map("reviewed_by") @db.Uuid
+  reviewedAt    DateTime?        @map("reviewed_at") @db.Timestamptz(3)
+  submittedAt   DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(3)
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade, map: "submissions_challenge_id_fkey")
+  user      User      @relation("SubmissionAuthor", fields: [userId], references: [id], onDelete: Cascade, map: "submissions_user_id_fkey")
+  reviewer  User?     @relation("SubmissionReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull, map: "submissions_reviewed_by_fkey")
+
+  @@unique([challengeId, userId], map: "submissions_challenge_id_user_id_key")
+  @@index([userId], map: "submissions_user_id_idx")
+  @@index([status], map: "submissions_status_idx")
+  @@map("submissions")
+}
+
+model StudySpaceSnapshot {
+  userId       String   @id(map: "study_space_snapshots_pkey") @map("user_id") @db.Uuid
+  schemaVersion Int     @map("schema_version")
+  data         Json
+  revision     Int      @default(1)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "study_space_snapshots_user_id_fkey")
+
+  @@map("study_space_snapshots")
+}

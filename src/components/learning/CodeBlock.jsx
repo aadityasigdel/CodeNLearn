@@ -48,7 +48,7 @@ function highlightPythonLine(line) {
 
         if (ch === "#") {
             tokens.push(
-                <span key={i} className="text-emerald-400 italic">
+                <span key={i} className="text-code-comment italic">
                     {line.slice(i)}
                 </span>
             );
@@ -64,7 +64,7 @@ function highlightPythonLine(line) {
             }
             const strVal = line.slice(i, Math.min(end + 1, line.length));
             tokens.push(
-                <span key={i} className="text-amber-300">
+                <span key={i} className="text-code-string">
                     {strVal}
                 </span>
             );
@@ -80,13 +80,13 @@ function highlightPythonLine(line) {
             const word = line.slice(i, end);
             if (PYTHON_KEYWORDS.has(word)) {
                 tokens.push(
-                    <span key={i} className="text-sky-300 font-semibold">
+                    <span key={i} className="text-code-keyword font-semibold">
                         {word}
                     </span>
                 );
             } else if (PYTHON_BUILTINS.has(word)) {
                 tokens.push(
-                    <span key={i} className="text-purple-300">
+                    <span key={i} className="text-code-builtin">
                         {word}
                     </span>
                 );
@@ -103,7 +103,7 @@ function highlightPythonLine(line) {
                 end += 1;
             }
             tokens.push(
-                <span key={i} className="text-orange-300">
+                <span key={i} className="text-code-number">
                     {line.slice(i, end)}
                 </span>
             );
@@ -147,19 +147,19 @@ export default function CodeBlock({ code, language = "python", caption = "" }) {
     const lines = String(code || "").split("\n");
 
     return (
-        <div className="my-4 rounded-lg overflow-hidden border border-gray-800 bg-gray-900 text-gray-100 shadow-sm">
-            <div className="flex items-center justify-between px-4 py-2 bg-gray-800 border-b border-gray-700 text-xs">
+        <div className="my-4 overflow-hidden rounded-card border border-code-fg/20 bg-code-bg text-code-fg shadow-raised">
+            <div className="flex items-center justify-between border-b border-code-fg/15 bg-code-fg/10 px-4 py-2 text-xs">
                 <div className="flex items-center gap-2">
-                    <span className="uppercase tracking-wider font-semibold text-blue-300">
+                    <span className="font-semibold uppercase tracking-wider text-code-keyword">
                         {language}
                     </span>
-                    {caption && <span className="text-gray-300">— {caption}</span>}
+                    {caption && <span className="text-code-fg/80">— {caption}</span>}
                 </div>
                 <button
                     type="button"
                     onClick={handleCopy}
                     aria-label="Copy code snippet"
-                    className="px-2.5 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-100 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                    className="min-h-9 rounded-control bg-code-fg/15 px-3 py-1 font-medium text-code-fg transition-colors hover:bg-code-fg/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-code-keyword [@media(pointer:coarse)]:min-h-11"
                 >
                     {copyState === "copied"
                         ? "Copied!"
@@ -167,8 +167,16 @@ export default function CodeBlock({ code, language = "python", caption = "" }) {
                         ? "Copy unavailable"
                         : "Copy"}
                 </button>
+                <span role="status" className="sr-only">
+                    {copyState === "copied" ? "Clipboard updated" : copyState === "unavailable" ? "Clipboard is not available" : ""}
+                </span>
             </div>
-            <pre className="p-4 text-sm font-mono overflow-x-auto leading-relaxed">
+            <pre
+                role="region"
+                aria-label={`${language} code`}
+                tabIndex={0}
+                className="overflow-x-auto p-4 font-mono text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-code-keyword"
+            >
                 <code>
                     {lines.map((line, idx) => (
                         <div key={idx}>

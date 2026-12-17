@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../App";
 import ErrorBoundary from "../components/ui/ErrorBoundary";
+import { saveCodingAttempt, setLessonCompleted } from "../services/storage";
 
 function renderAt(path) {
     return render(
@@ -50,6 +51,37 @@ describe("Standalone routing and layout smoke tests", () => {
         }
 
         expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it("shows the selected next action and its reason on Home", () => {
+        const fetchSpy = vi.spyOn(globalThis, "fetch");
+        setLessonCompleted("py-intro");
+        saveCodingAttempt("js-sum-array", { status: "failed", passed: 2, total: 3 });
+
+        renderAt("/home");
+
+        expect(screen.getByRole("heading", { name: /Next study action/i })).toBeInTheDocument();
+        const actionLink = screen.getByRole("link", { name: /Sum an Array/i });
+        expect(actionLink).toHaveAttribute("href", "/practice?challenge=js-sum-array");
+        expect(screen.getByText(/latest attempt passed 2 of 3 visible tests/i)).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: /Continue Python Fundamentals/i })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /Continue Python/i })).toHaveAttribute(
+            "href",
+            "/python/pylesson1"
+        );
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it("falls back to the next lesson when no mapped action applies", () => {
+        renderAt("/home");
+
+        const actionLink = screen.getByRole("link", { name: /Introduction to Python/i });
+        expect(actionLink).toHaveAttribute("href", "/python/pythonIntro");
+        expect(screen.getByText(/Start with the first lesson in Python Fundamentals/i)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /Start Learning Python/i })).toHaveAttribute(
+            "href",
+            "/python/pythonIntro"
+        );
     });
 
     it("toggles mobile navigation aria-expanded state via userEvent", async () => {

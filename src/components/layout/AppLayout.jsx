@@ -3,11 +3,15 @@ import Navigation from "../../Navigation";
 
 export default function AppLayout() {
     return (
-        <div className="min-h-screen flex flex-col bg-gray-50">
-            <div className="sticky top-0 z-50 bg-white shadow-sm">
+        <div className="flex min-h-screen flex-col bg-paper">
+            <a href="#main-content" className="skip-link">
+                Skip to content
+            </a>
+            <div className="sticky top-0 z-50">
                 <Navigation />
             </div>
-            <div className="flex-1">
+            {/* Pages own their <main> landmark; this is only the skip-link target. */}
+            <div id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
                 <Outlet />
             </div>
         </div>

@@ -1,5 +1,7 @@
 import { Component } from "react";
 import { Link } from "react-router-dom";
+import Button from "./Button";
+import Card from "./Card";
 
 export default class ErrorBoundary extends Component {
     constructor(props) {
@@ -21,31 +23,17 @@ export default class ErrorBoundary extends Component {
     render() {
         if (this.state.hasError) {
             return (
-                <main className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-                    <div className="max-w-md w-full bg-white rounded-xl shadow-md p-8 text-center">
-                        <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                            Something went wrong
-                        </h1>
-                        <p className="text-sm text-gray-600 mb-6">
-                            {this.state.errorMessage}
-                        </p>
+                <main className="flex min-h-screen items-center justify-center bg-paper p-6">
+                    <Card className="w-full max-w-md p-8 text-center">
+                        <h1 className="text-title mb-2">Something went wrong</h1>
+                        <p className="mb-6 text-sm text-muted">{this.state.errorMessage}</p>
                         <div className="flex justify-center gap-3">
-                            <button
-                                type="button"
-                                onClick={this.handleReset}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                            >
-                                Try Again
-                            </button>
-                            <Link
-                                to="/home"
-                                onClick={this.handleReset}
-                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition"
-                            >
+                            <Button onClick={this.handleReset}>Try Again</Button>
+                            <Button as={Link} to="/home" variant="secondary" onClick={this.handleReset}>
                                 Go Home
-                            </Link>
+                            </Button>
                         </div>
-                    </div>
+                    </Card>
                 </main>
             );
         }

@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Local environment files and secrets; keep sanitized templates versioned.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -22,3 +28,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Dead code staged for removal (Phase 4 revamp)
+_deprecated/
+
+# Local agent snapshots and scratch state.
+/.superpowers/

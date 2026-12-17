@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
-import { buildApiUrl, isBackendConfigured } from '../services/apiConfig';
+import { apiRequest } from '../services/apiClient';
+import { isBackendConfigured } from '../services/apiConfig';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Container from '../components/ui/Container';
+import StatusBanner from '../components/ui/StatusBanner';
+import TextField from '../components/ui/TextField';
 
 export default function ManageUser() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [statusMessage, setStatusMessage] = useState('');
+  const [statusMessage, setStatusMessage] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [usersPerPage] = useState(5);
+  const usersPerPage = 20;
+  const [totalUsers, setTotalUsers] = useState(0);
   const isBackendAvailable = isBackendConfigured();
 
   useEffect(() => {
@@ -20,168 +27,149 @@ export default function ManageUser() {
 
     const fetchUsers = async () => {
       try {
-        const response = await fetch(buildApiUrl('/api/users'));
-        if (!response.ok) throw new Error('Failed to fetch users');
-        const data = await response.json();
-        setUsers(Array.isArray(data) ? data : []);
+        setLoading(true);
+        setError(null);
+        const data = await apiRequest(
+          `/api/users?search=${encodeURIComponent(searchTerm)}&page=${currentPage}&pageSize=${usersPerPage}`,
+        );
+        setUsers(data.users);
+        setTotalUsers(data.total);
       } catch (err) {
-        setError(err.message);
+        setError(err.message || 'Failed to fetch users');
       } finally {
         setLoading(false);
       }
     };
 
     fetchUsers();
-  }, [isBackendAvailable]);
+  }, [isBackendAvailable, searchTerm, currentPage]);
 
   const handleDelete = async (userId) => {
     if (!isBackendAvailable) {
-      setStatusMessage('User deletion is deferred in standalone mode (Phase 7 / R6).');
+      setStatusMessage({ variant: 'info', text: 'User deletion is deferred in standalone mode (Phase 7 / R6).' });
       setConfirmDeleteId(null);
       return;
     }
 
     try {
-      const response = await fetch(buildApiUrl(`/api/users/${userId}`), {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) throw new Error('Failed to delete user');
-
-      setUsers(users.filter((user) => user.id !== userId));
+      await apiRequest(`/api/users/${userId}`, { method: 'DELETE' });
+      setUsers((current) => current.filter((user) => user.id !== userId));
+      setTotalUsers((total) => Math.max(0, total - 1));
       setConfirmDeleteId(null);
+      setStatusMessage({ variant: 'success', text: 'User account disabled.' });
     } catch (err) {
-      console.error('Error deleting user:', err);
-      setStatusMessage('Failed to delete user. Please try again.');
+      setStatusMessage({ variant: 'error', text: err.message || 'Failed to delete user. Please try again.' });
     }
   };
 
-  const handleCreate = () => {
-    setStatusMessage('User creation is deferred until Phase 7 (R6) backend auth is implemented.');
-  };
-
-  // Filter users based on search term
-  const filteredUsers = users.filter(user =>
-    (user?.username ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (user?.email ?? '').toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  // Pagination logic
-  const indexOfLastUser = currentPage * usersPerPage;
-  const indexOfFirstUser = indexOfLastUser - usersPerPage;
-  const currentUsers = filteredUsers.slice(indexOfFirstUser, indexOfLastUser);
-  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
-
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const totalPages = Math.ceil(totalUsers / usersPerPage);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-800">User Management</h1>
-          <div className="flex flex-col sm:flex-row gap-4 mt-4 md:mt-0 w-full md:w-auto">
-            <input
+    <Container className="max-w-6xl">
+        <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <h1 className="font-display text-2xl font-bold md:text-3xl">User Management</h1>
+          <div className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
+            <TextField
+              id="user-search"
+              label="Search users"
+              hideLabel
               type="text"
               placeholder="Search users..."
-              className="px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
             />
-            <button
-              onClick={handleCreate}
-              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
-            >
-              Create New User
-            </button>
+            <span className="self-center text-sm text-muted">Users create accounts through Sign Up.</span>
           </div>
         </div>
 
         {statusMessage && (
-          <div role="status" className="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded mb-6">
-            {statusMessage}
-          </div>
+          <StatusBanner variant={statusMessage.variant} className="mb-6">
+            {statusMessage.text}
+          </StatusBanner>
         )}
 
         {loading ? (
-          <div className="flex justify-center items-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+          <div className="flex items-center justify-center py-20" role="status" aria-live="polite">
+            <span className="h-10 w-10 animate-spin rounded-full border-t-2 border-b-2 border-accent motion-reduce:animate-none" />
+            <span className="sr-only">Loading users…</span>
           </div>
         ) : error ? (
-          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">
-            <p className="font-medium">Error loading users:</p>
-            <p>{error}</p>
-          </div>
+          <StatusBanner variant="error" title="Error loading users:">
+            {error}
+          </StatusBanner>
         ) : (
           <>
-            <div className="bg-white shadow-md rounded-lg overflow-hidden">
+            <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-line">
+                  <caption className="sr-only">Registered users, with actions to manage each account</caption>
+                  <thead className="bg-sunken">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">
                         Username
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">
                         Email
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {currentUsers.length > 0 ? (
-                      currentUsers.map((user) => (
-                        <tr key={user.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap">
+                  <tbody className="divide-y divide-line bg-paper">
+                    {users.length > 0 ? (
+                      users.map((user) => (
+                        <tr key={user.id} className="hover:bg-sunken">
+                          <td className="whitespace-nowrap px-6 py-4">
                             <div className="flex items-center">
-                              <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 font-bold text-accent">
                                 {(user?.username?.charAt(0) ?? '?').toUpperCase()}
                               </div>
                               <div className="ml-4">
-                                <div className="text-sm font-medium text-gray-900">{user?.username || 'Unknown'}</div>
+                                <div className="text-sm font-medium text-ink">{user?.username || 'Unknown'}</div>
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">{user?.email || '—'}</div>
+                          <td className="whitespace-nowrap px-6 py-4">
+                            <div className="text-sm text-ink">{user?.email || '—'}</div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
                             {confirmDeleteId === user.id ? (
                               <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
+                                <Button
+                                  size="sm"
+                                  variant="danger"
                                   onClick={() => handleDelete(user.id)}
-                                  className="text-red-700 font-semibold hover:underline"
                                 >
                                   Confirm
-                                </button>
-                                <button
-                                  type="button"
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="text-gray-600 hover:underline"
                                 >
                                   Cancel
-                                </button>
+                                </Button>
                               </div>
                             ) : (
-                              <button
-                                type="button"
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="text-danger hover:bg-danger/10"
                                 onClick={() => setConfirmDeleteId(user.id)}
-                                className="text-red-600 hover:text-red-900"
                               >
                                 Delete
-                              </button>
+                              </Button>
                             )}
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="3" className="px-6 py-4 text-center text-gray-500">
+                        <td colSpan="3" className="px-6 py-4 text-center text-muted">
                           No users found
                         </td>
                       </tr>
@@ -189,31 +177,33 @@ export default function ManageUser() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Card>
 
             {/* Pagination */}
-            {filteredUsers.length > usersPerPage && (
-              <div className="flex justify-center mt-6">
-                <nav className="inline-flex rounded-md shadow">
+            {totalUsers > usersPerPage && (
+              <nav aria-label="User list pages" className="mt-6 flex justify-center">
+                <ul className="inline-flex gap-1 rounded-control shadow-raised">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((number) => (
-                    <button
-                      key={number}
-                      onClick={() => paginate(number)}
-                      className={`px-4 py-2 border border-gray-300 ${
-                        currentPage === number 
-                          ? 'bg-blue-50 border-blue-500 text-blue-600' 
-                          : 'bg-white text-gray-700 hover:bg-gray-50'
-                      }`}
-                    >
-                      {number}
-                    </button>
+                    <li key={number}>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage(number)}
+                        aria-current={currentPage === number ? 'page' : undefined}
+                        className={`min-h-11 min-w-11 rounded-control border border-line px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          currentPage === number
+                            ? 'border-accent bg-accent/10 text-accent'
+                            : 'bg-paper text-ink hover:bg-sunken'
+                        }`}
+                      >
+                        {number}
+                      </button>
+                    </li>
                   ))}
-                </nav>
-              </div>
+                </ul>
+              </nav>
             )}
           </>
         )}
-      </div>
-    </div>
+    </Container>
   );
 }
