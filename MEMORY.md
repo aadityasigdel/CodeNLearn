@@ -1,0 +1,71 @@
+# MEMORY.md — Project Living Memory
+
+> **Purpose:** Concise continuity snapshot for human engineers and AI agents. Do **not** duplicate full specs here—link to the authoritative files instead.  
+> **Maintenance Rule:** Update this file at the completion of every approved batch or milestone (e.g., Gate R1.1, B1a–B4, Phase 2–7 milestones). Record only verified facts and explicit decision statuses.
+
+---
+
+## 1. Project Identity
+
+- **Product:** Code N Learn (`code-and-learn` in `package.json`)
+- **Purpose:** Browser-based, local-first coding education, in-browser coding practice, and technical interview preparation platform (personal study + public access).
+- **Primary Repository:** `D:\drive\OneDrive\Documents\Projects\Academic\CodeNLearn`
+- **Technology Baseline:** React `^18.3.1`, JavaScript/JSX, Vite `^5.4.1`, Tailwind CSS `^3.4.13`, `react-router-dom` `^7.4.0`, ESLint `^9.9.0`.
+
+---
+
+## 2. Core Constraints & Architectural Decisions
+
+> **Decision Distinction:** `ADR-001`–`ADR-004`, `ADR-007`, and `ADR-008` are **Accepted** for the R1 foundation (`2026-12-01`). `ADR-005`, `ADR-006`, `ADR-009`, and `ADR-010` remain **`Proposed`** until their respective phases.
+
+- **Keep React 18 + JavaScript/JSX (`TC-01` / [ADR-001](docs/architecture/ADR/ADR-001-retain-react18-javascript-jsx.md) *Accepted*):** Do **not** migrate the application to TypeScript. TypeScript is planned only as a Coding Practice execution language in Phase 4.
+- **Frontend-First / Backend-Deferred (`PR-01`, `PR-02`, `PR-11` / [ADR-002](docs/architecture/ADR/ADR-002-backend-deferral.md), [ADR-003](docs/architecture/ADR/ADR-003-local-first-architecture.md) *Accepted*):** Core features must work without registration or a backend across frontend-first releases **R1–R5** (Phases 0–6).
+- **Content Separated from UI (`PR-04` / [ADR-004](docs/architecture/ADR/ADR-004-content-separated-from-ui.md) *Accepted*):** Lessons, quizzes, challenges, and 9 interview tracks must use versioned structured data decoupled from UI components.
+- **Testing & Package Manager (`ADR-007`, `ADR-008` *Accepted*):** Standardize on Vitest + RTL (`B3`) and `npm` (`package-lock.json`); remove `yarn.lock` once `B1c` is authorized.
+- **Coding Execution Order (`PR-07` / [ADR-006](docs/architecture/ADR/ADR-006-coding-execution-architecture.md) *Proposed*):** JavaScript first → Python second → TypeScript later, proposed via a shared worker-based execution contract. Browser tests are visible/inspectable; authoritative grading belongs to Phase 7 (R6).
+
+---
+
+## 3. Current Repository & Recovery State
+
+- **Git State (`CodeNLearn`):** Protected legacy baseline `master` untouched at `ec18826`; active working branch is `feat/r1-foundation`. The worktree contains the ongoing R2–R7 implementation; preserve all changes and do not rewrite history.
+- **Current Verification:** Root frontend tests pass (`23` files / `132` tests); backend tests pass (`8` files / `93` tests) against disposable `codenlearn_test`; full ESLint reports 0 errors and 1 existing unused-disable warning. `npm run build` passes content validation (1 course, 6 lessons, 6 quizzes; 3 languages, 9 challenges; 9 interview tracks; 1 learning topic) and production compilation. The main bundle is `846.65 kB` minified, above Vite's 500 kB warning threshold; Browserslist data is outdated. Prisma schema validation/generation and syntax checks for 38 server JavaScript files also pass; all six migrations are applied to the disposable test database.
+- **Source Inventory Verified:** In addition to the shared foundation modules, `src/` includes structured course/interview/practice data, `Interview.jsx`, `Practice.jsx`, `StudySpace.jsx`, interview insight/review services, browser-worker runners, and frontend tests under `src/__tests__/`.
+- **Sibling Recovery Reference (`D:\drive\OneDrive\Desktop\CourseWork\Syp\Code And Learn`):** Read-only reference on branch `main` at `ec18826` (remote `https://github.com/aadityasigdel/SYP.git`). Contains uncommitted staged/unstaged changes across 27 files in `src/` (including completed `PyLesson3Quiz.jsx`–`5Quiz.jsx` and a syntax-fixed `ChallangesAd.jsx`). **Must remain untouched; do not copy/cherry-pick without explicit reconciliation approval.**
+- **Sibling Recovered Backend (`D:\drive\OneDrive\Desktop\CourseWork\Syp\BackEndCodeNLearn`):** Express `4.21.2` + PostgreSQL `Server.js` (519 lines). Deferred due to missing SQL schema, missing `/api/completed-challenges`, unauthenticated admin endpoints, and hardcoded credentials/placeholder JWT secret (redacted).
+
+---
+
+## 4. Current Phase & Milestone Status
+
+- **Current Phase:** R2–R5 implementations are present; their integrated/editorial release gates remain pending. Phase 7 auth/resource APIs and connected frontend integration are implemented. Opt-in, versioned Study Space cloud sync is implemented across schema/migration, API, and UI; migrations and route integration tests have been verified against the disposable test database, while release gates remain pending. Automated server grading is deferred.
+- **Completed:**
+  - Full legacy technical audit (`docs/audits/LEGACY_AUDIT.md`) & read-only sibling recovery discovery (`B0`).
+  - Repository documentation & governance system (`README.md`, `AGENTS.md`, `ROADMAP.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TESTING.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/*`, `ADR-001`–`010`).
+  - **R1 (`183a64c`..`536620c`):** Checkpoint `backup/legacy-ec18826`, `feat/r1-foundation`, `package-lock.json` reconciliation, `B1a`–`B4` + `B1c`, `docs/r1-change-report.md`.
+  - **R2 (Learning Academy):** Structured `pythonFundamentals.js` (6 lessons + 6 quizzes with reconciled Quizzes 3–5 from `CourseWork\Syp\Code And Learn`), `contentValidator.js` + `prebuild` script, `CodeBlock.jsx`, `LessonRenderer.jsx`, `QuizRunner.jsx`, `StudySpaceContext.jsx`, `StudySpace.jsx` (`/study` notes, bookmarks, progression, JSON export/import UI), `Home.jsx` & `pyNav.jsx` progress integration, and `7` passing test suites (`18/18` tests).
+  - **Learning Journey Task 1:** Added the static `functions` topic map and build-time cross-registry validation for lesson, quiz, challenge, interview-concept, and interview-question references. Focused topic tests and the root frontend test suite pass.
+  - **Learning Journey Task 3:** Added reusable related-learning links across lesson, challenge, and interview concept/question views, plus URL-selected due recall cards that continue through the normal due queue. No Study Space fields or backend behavior were added. Verification: root frontend tests pass (`23` files / `132` tests), scoped ESLint passes, and production build passes; see [learning-journey plan](docs/superpowers/plans/2026-12-03-learning-journey.md).
+  - **Learning Journey Task 4:** Home now presents the service-selected next action with its reason and direct link while preserving course continuation. Study Space shows separate learned, practiced, and recalled evidence per mapped topic, including latest and best challenge outcomes, with related links and no combined mastery score. No persistence or backend behavior was added. Verification: frontend tests pass (`23` files / `132` tests), targeted ESLint passes, and production build passes; see [learning-journey plan](docs/superpowers/plans/2026-12-03-learning-journey.md).
+  - **Interview study materials:** Added a Study materials tab with all 12 JavaScript/Node.js backend-interview PDFs grouped by Day 1 batch. Source originals are archived under `docs/resources/interview/`; static copies under `public/interview-resources/` are included in production builds. All three source/public/production copies match by SHA-256.
+  - **R4/R5 implementation:** Added nine schema-validated interview tracks, `/interview` catalog/detail and assessments, local interview progress, cross-content search, recall queue/SRS, readiness/recommendations, and timed multi-track mocks with configurable question count/duration and answer review. Study Space schema v2 adds review schedule and mock history while migrating supported v1 data.
+  - **R6 partial implementation:** Added server auth/profile/user/challenge/submission-review/leaderboard APIs and connected frontend screens; added opt-in versioned Study Space snapshots, strict 2 MiB schema validation, revision preconditions, explicit conflict resolution, offline pending state, and account/opt-out deletion. All six Prisma migrations and backend tests are verified against disposable `codenlearn_test`; operational release gates remain. Study Space schema v2 adds review schedule and mock history while migrating supported v1 data.
+- **Current R3 Work (uncommitted):** JS/Python/TS execution uses workers inside an opaque-origin iframe sandbox; scoped CSP blocks app/API connections. Challenge content includes reference solutions, build-time validation, and bounded output.
+- **Remaining Roadmap Work:** Configure `server/.env.test` with `TEST_DATABASE_URL` and run the PostgreSQL integration suite against disposable `codenlearn_test`; complete Phase 7 security and release gates; verify deployment/provider retention and encryption controls before any production use.
+
+---
+
+## 5. Key Risks & Deferred Items
+
+- **Risks:** `npm audit --omit=dev` reports 6 frontend vulnerabilities (1 moderate, 4 high, 1 critical); the server audit reports 5 high findings. No dependency remediation was performed. Browser storage eviction and Pyodide cold-start risks remain. See [docs/quality/RISK_REGISTER.md](docs/quality/RISK_REGISTER.md).
+- **Deferred / Open:** Automated server-side grading and account recovery are deferred; deployment is not authorized. The current signup password policy (10–128 characters, at least one letter and number) still needs owner confirmation.
+
+---
+
+## 6. Outstanding Decisions Requiring Owner Approval
+
+1. **Later-Phase ADRs (`ADR-005`, `ADR-006`, `ADR-009`, `ADR-010`):** Remain `Proposed` until their respective phases (`Phase 2–7`).
+2. **CourseWork Quiz Reconciliation (R2):** Decide whether to review/import the 3 uncommitted Python quizzes from `CourseWork\Syp\Code And Learn` or author fresh content.
+3. **Dependency Audit Remediation:** Review the current frontend/server audit findings and authorize a separate remediation plan; fixes may require breaking-major upgrades. Do not run `npm audit fix` without approval.
+4. **Open-Source / Project `LICENSE` & Git Remote:** Choose an explicit license and remote backup configuration when ready.
+5. **Cloud synchronization:** Implementation is authorized and present; migrations and backend tests were verified only against the explicitly disposable `codenlearn_test` database. Verify privacy/retention controls before deployment.

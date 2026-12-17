@@ -1,6 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import Navigation from "./Navigation";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Button from "./components/ui/Button";
+import Card from "./components/ui/Card";
+import Container from "./components/ui/Container";
+import StatusBanner from "./components/ui/StatusBanner";
+import TextArea from "./components/ui/TextArea";
+import { useAuth } from "./context/AuthContext";
+import { apiRequest } from "./services/apiClient";
+import { isBackendConfigured } from "./services/apiConfig";
 
 export default function Challenges() {
     const navigate = useNavigate();
@@ -11,89 +18,96 @@ export default function Challenges() {
     });
     const [responses, setResponses] = useState({});
     const [completedChallenges, setCompletedChallenges] = useState([]);
+    const [pendingChallenges, setPendingChallenges] = useState([]);
     const [activeTab, setActiveTab] = useState("all");
     const [isLoading, setIsLoading] = useState(true);
+    const [statusMessage, setStatusMessage] = useState(null);
+    const { user } = useAuth();
+    const isBackendAvailable = isBackendConfigured();
 
     useEffect(() => {
+        if (!isBackendAvailable) {
+            setIsLoading(false);
+            return;
+        }
+
         const fetchData = async () => {
             try {
                 setIsLoading(true);
-                const [challengesRes, completedRes] = await Promise.all([
-                    fetch("http://localhost:5000/api/challenges"),
-                    fetch("http://localhost:5000/api/completed-challenges", {
-                        headers: {
-                            Authorization: `Bearer ${localStorage.getItem("token")}`,
-                        },
-                    })
-                ]);
-
-                const challengesData = await challengesRes.json();
+                const requests = [apiRequest("/api/challenges")];
+                if (user) requests.push(apiRequest("/api/challenges/me/completed"));
+                const [challengesData, completedData] = await Promise.all(requests);
+                const list = Array.isArray(challengesData) ? challengesData : [];
                 const categorizedChallenges = {
-                    beginner: challengesData.filter(c => c.difficulty === "Beginner"),
-                    intermediate: challengesData.filter(c => c.difficulty === "Intermediate"),
-                    advanced: challengesData.filter(c => c.difficulty === "Advanced"),
+                    beginner: list.filter(c => c.difficulty === "Beginner"),
+                    intermediate: list.filter(c => c.difficulty === "Intermediate"),
+                    advanced: list.filter(c => c.difficulty === "Advanced"),
                 };
                 setChallenges(categorizedChallenges);
 
-                if (completedRes.ok) {
-                    const completedData = await completedRes.json();
-                    setCompletedChallenges(completedData.map(item => item.challenge_id));
-                }
+                setCompletedChallenges(
+                    Array.isArray(completedData) ? completedData.map((item) => item.challenge_id) : [],
+                );
             } catch (error) {
-                console.error("Error fetching data:", error);
+                setStatusMessage({ type: "error", text: error.message || "Failed to load challenges." });
             } finally {
                 setIsLoading(false);
             }
         };
 
         fetchData();
-    }, []);
+    }, [isBackendAvailable, user]);
 
     const handleResponseChange = (challengeId, value) => {
         setResponses(prev => ({ ...prev, [challengeId]: value }));
     };
 
     const handleResponseSubmit = async (challengeId) => {
-        if (completedChallenges.includes(challengeId)) {
-            alert("You have already submitted a solution for this challenge.");
+        if (!isBackendAvailable) {
+            setStatusMessage({
+                type: "info",
+                text: "Challenge submission is deferred in standalone mode (Phase 7 / R6).",
+            });
+            return;
+        }
+
+        if (!user) {
+            navigate("/login");
+            return;
+        }
+
+        if (completedChallenges.includes(challengeId) || pendingChallenges.includes(challengeId)) {
+            setStatusMessage({
+                type: "info",
+                text: "A solution for this challenge is already submitted or approved.",
+            });
             return;
         }
 
         const submitted_code = responses[challengeId];
         if (!submitted_code || submitted_code.trim() === "") {
-            alert("Please write a solution before submitting.");
+            setStatusMessage({
+                type: "error",
+                text: "Please write a solution before submitting.",
+            });
             return;
         }
 
         try {
-            const token = localStorage.getItem("token");
-            if (!token) {
-                navigate("/login");
-                return;
-            }
-
-            const response = await fetch(
-                `http://localhost:5000/api/challenges/${challengeId}/submit`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({ submitted_code }),
-                }
-            );
-
-            const data = await response.json();
-            if (response.ok) {
-                alert(data.message || "Solution submitted successfully!");
-                setCompletedChallenges(prev => [...prev, challengeId]);
-            } else {
-                alert(data.message || "Error submitting solution");
-            }
+            await apiRequest(`/api/challenges/${challengeId}/submissions`, {
+                method: "POST",
+                body: { submitted_code },
+            });
+            setPendingChallenges((previous) => [...new Set([...previous, challengeId])]);
+            setStatusMessage({
+                type: "success",
+                text: "Solution submitted for human review. Browser-side tests are not server grading.",
+            });
         } catch (error) {
-            console.error("Error submitting solution:", error);
-            alert("Submission failed. Please try again.");
+            setStatusMessage({
+                type: "error",
+                text: error.message || "Submission failed. Please try again.",
+            });
         }
     };
 
@@ -106,106 +120,102 @@ export default function Challenges() {
         }
     };
 
-    
+    const visibleChallenges = getFilteredChallenges();
+
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="sticky top-0 bg-white shadow z-50">
-                <Navigation />
+        <Container as="main" className="py-8">
+            <h1 className="text-title mb-1">Coding Challenges</h1>
+            <p className="mb-6 text-muted">Test your skills</p>
+
+            {!isBackendAvailable && (
+                <StatusBanner variant="warning" title="Standalone Mode" className="mb-6">
+                    These shared challenge submissions require the Phase 7 backend. You can still practice locally with visible browser tests.{" "}
+                    <Link to="/practice" className="font-medium underline">Open Coding Practice</Link>.
+                </StatusBanner>
+            )}
+
+            {statusMessage && (
+                <StatusBanner
+                    variant={statusMessage.type === "error" ? "error" : statusMessage.type === "success" ? "success" : "info"}
+                    className="mb-6"
+                >
+                    {statusMessage.text}
+                </StatusBanner>
+            )}
+
+            <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Difficulty">
+                {["all", "beginner", "intermediate", "advanced"].map((tab) => (
+                    <Button
+                        key={tab}
+                        aria-pressed={activeTab === tab}
+                        variant={activeTab === tab ? "primary" : "secondary"}
+                        onClick={() => setActiveTab(tab)}
+                    >
+                        {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                    </Button>
+                ))}
             </div>
 
-            <div className="container mx-auto p-8 ">
-                <div className="text-center mb-8 ">
-                    <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
-                        Coding Challenges
-                    </h1>
-                    <p className="text-gray-900">
-                        Test your skills 
-                    </p>
+            {isLoading ? (
+                <div className="flex justify-center py-20">
+                    <div
+                        className="h-12 w-12 animate-spin rounded-full border-4 border-accent border-t-transparent motion-reduce:animate-none"
+                        role="status"
+                        aria-label="Loading challenges"
+                    ></div>
                 </div>
-
-                <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center ">
-                    <div className="flex gap-2">
-                        {["all", "beginner", "intermediate", "advanced"].map((tab) => (
-                            <button
-                                key={tab}
-                                onClick={() => setActiveTab(tab)}
-                                className={`p-2 rounded-lg ${activeTab === tab
-                                    ? "bg-blue-600 text-white"
-                                    : "bg-white text-gray-700"}`}
-                            >
-                                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {isLoading ? (
-                    <div className="flex justify-center py-20 ">
-                        <div className="spinner"></div>
-                    </div>
-                ) : getFilteredChallenges().length === 0 ? (
-                    <div className="text-center py-16 bg-white rounded-lg shadow">
-                        <p className="text-gray-900">No challenges found.</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {getFilteredChallenges().map((challenge) => {
-                            const isSubmitted = completedChallenges.includes(challenge.id);
-                            return (
-                                <div
-                                    key={challenge.id}
-                                    className={"bg-white rounded-lg border-2 border-gray-300 p-4 shadow-md shadow-gray-400"}
-                                >
-                                    <div className="flex justify-between mb-2">
-                                        <h3 className="text-lg font-bold">
-                                            {challenge.title}
-                                        </h3>
-                                        {isSubmitted && (
-                                            <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">
-                                                Completed
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    <p className="text-gray-900 mb-3">
-                                        {challenge.description}
-                                    </p>
-
-                                    <div className="flex justify-between mb-3 ">
-                                        <span className="text-gray-500 text-sm">
-                                            {new Date(challenge.created_at).toLocaleDateString()}
+            ) : visibleChallenges.length === 0 ? (
+                <Card className="py-16 text-center">
+                    <p>No challenges found.</p>
+                </Card>
+            ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {visibleChallenges.map((challenge) => {
+                        const isCompleted = completedChallenges.includes(challenge.id);
+                        const isPending = pendingChallenges.includes(challenge.id);
+                        const isSubmitted = isCompleted || isPending;
+                        const fieldId = `solution-${challenge.id}`;
+                        return (
+                            <Card key={challenge.id} as="article" className="p-4">
+                                <div className="mb-2 flex items-start justify-between gap-2">
+                                    <h2 className="text-lg font-bold">{challenge.title}</h2>
+                                    {isSubmitted && (
+                                        <span className="rounded-control bg-ok/10 px-2 py-1 text-xs font-medium text-ok">
+                                            {isPending ? "Pending review" : "Approved"}
                                         </span>
-                                    </div>
-
-                                    <div className="mt-4">
-                                        <label className="block mb-2 text-gray-900">
-                                            Your Solution
-                                        </label>
-                                        <textarea
-                                            className="w-full p-2 border rounded-lg mb-3"
-                                            rows={4}
-                                            placeholder={isSubmitted ? "Solution submitted" : "Write your code..."}
-                                            value={responses[challenge.id] || ""}
-                                            onChange={(e) => handleResponseChange(challenge.id, e.target.value)}
-                                            disabled={isSubmitted}
-                                        />
-
-                                        <button
-                                            className={`w-full p-2 rounded-lg ${isSubmitted
-                                                ? "bg-gray-200 text-gray-900"
-                                                : "bg-blue-600 text-white"}`}
-                                            onClick={() => handleResponseSubmit(challenge.id)}
-                                            disabled={isSubmitted}
-                                        >
-                                            {isSubmitted ? "Completed" : "Submit Solution"}
-                                        </button>
-                                    </div>
+                                    )}
                                 </div>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
-        </div>
+
+                                <p className="mb-3">{challenge.description}</p>
+                                <p className="mb-3 text-sm text-muted">
+                                    {new Date(challenge.created_at).toLocaleDateString()}
+                                </p>
+
+                                <TextArea
+                                    id={fieldId}
+                                    label="Your Solution"
+                                    className="mb-3"
+                                    controlClassName="p-2 font-mono text-sm"
+                                    rows={4}
+                                    placeholder={isSubmitted ? "Solution submitted" : "Write your code..."}
+                                    value={responses[challenge.id] || ""}
+                                    onChange={(e) => handleResponseChange(challenge.id, e.target.value)}
+                                    disabled={isSubmitted}
+                                />
+
+                                <Button
+                                    className="w-full"
+                                    variant={isSubmitted ? "secondary" : "primary"}
+                                    onClick={() => handleResponseSubmit(challenge.id)}
+                                    disabled={isSubmitted}
+                                >
+                                    {isCompleted ? "Approved" : isPending ? "Pending review" : "Submit Solution"}
+                                </Button>
+                            </Card>
+                        );
+                    })}
+                </div>
+            )}
+        </Container>
     );
 }

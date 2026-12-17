@@ -1,33 +1,35 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../services/apiClient';
+import { isBackendConfigured } from '../services/apiConfig';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import StatusBanner from '../components/ui/StatusBanner';
+import TextArea from '../components/ui/TextArea';
 
 export default function SubmissionsReview() {
     const [submissions, setSubmissions] = useState([]);
     const [feedbacks, setFeedbacks] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const isBackendAvailable = isBackendConfigured();
 
     const fetchSubmissions = async () => {
+        if (!isBackendAvailable) {
+            setLoading(false);
+            return;
+        }
+
         try {
             setLoading(true);
             setError(null);
 
-            // Direct URL without using API_URL
-            const response = await fetch("http://localhost:5000/api/admin/submissions", {
-                method: 'GET',
-            });
-
-            if (!response.ok) {
-                throw new Error(`Error ${response.status}: ${response.statusText}`);
-            }
-
-            const data = await response.json();
+            const data = await apiRequest('/api/submissions');
             if (!Array.isArray(data)) {
                 throw new Error('Expected array but got: ' + typeof data);
             }
 
             setSubmissions(data);
         } catch (error) {
-            console.error("Fetch error:", error);
             setError(`Failed to load submissions: ${error.message}`);
         } finally {
             setLoading(false);
@@ -36,120 +38,116 @@ export default function SubmissionsReview() {
 
     useEffect(() => {
         fetchSubmissions();
-    }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isBackendAvailable]);
 
     const handleFeedbackChange = (submissionId, feedback) => {
         setFeedbacks(prev => ({ ...prev, [submissionId]: feedback }));
     };
 
     const handleApprove = async (submissionId, approved) => {
-        try {
-            // Direct URL without using API_URL
-            const response = await fetch(`http://localhost:5000/api/admin/submissions/${submissionId}/review`, {
-                method: "POST",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({ 
-                    approved, 
-                    feedback: feedbacks[submissionId] || (approved ? "Good job!" : "Needs improvement")
-                }),
-                credentials: 'include'
-            });
+        if (!isBackendAvailable) {
+            setError("Submission review is deferred in standalone mode (Phase 7 / R6).");
+            return;
+        }
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-            }
+        try {
+            await apiRequest(`/api/submissions/${submissionId}/review`, {
+                method: "POST",
+                body: {
+                    approved,
+                    feedback: feedbacks[submissionId] || (approved ? "Good job!" : "Needs improvement")
+                }
+            });
 
             await fetchSubmissions(); // Refresh submissions after approval
         } catch (error) {
-            console.error("Approval error:", error);
             setError(`Failed to submit review: ${error.message}`);
         }
     };
 
     return (
-        <div className="bg-white rounded-xl shadow-md p-6">
-            <h2 className="text-2xl font-semibold mb-6 text-gray-800">
+        <Card>
+            <h1 className="font-display mb-6 text-2xl font-semibold text-ink">
                 Pending Submissions ({submissions.length})
-            </h2>
+            </h1>
 
             {error && (
-                <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4">
-                    <p className="font-bold">Error</p>
+                <StatusBanner variant="error" title="Error" className="mb-4">
                     <p>{error}</p>
-                    <button 
-                        onClick={fetchSubmissions}
-                        className="mt-2 text-sm text-red-600 hover:text-red-800"
-                    >
+                    <Button variant="ghost" size="sm" className="mt-2 px-0 text-danger hover:bg-transparent hover:underline" onClick={fetchSubmissions}>
                         Retry
-                    </button>
-                </div>
+                    </Button>
+                </StatusBanner>
             )}
 
             {loading ? (
-                <div className="flex justify-center py-10">
-                    <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
+                <div className="flex justify-center py-10" role="status" aria-live="polite">
+                    <span className="h-10 w-10 animate-spin rounded-full border-t-2 border-b-2 border-accent motion-reduce:animate-none" />
+                    <span className="sr-only">Loading submissions…</span>
                 </div>
             ) : submissions.length === 0 ? (
-                <div className="text-center py-10">
-                    <p className="text-gray-500">
+                <div className="py-10 text-center">
+                    <p className="text-muted">
                         {error ? 'Could not load submissions' : 'No submissions pending review'}
                     </p>
                     {!error && (
-                        <button
-                            onClick={fetchSubmissions}
-                            className="mt-2 px-4 py-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
-                        >
+                        <Button variant="secondary" size="sm" className="mt-3" onClick={fetchSubmissions}>
                             Refresh
-                        </button>
+                        </Button>
                     )}
                 </div>
             ) : (
                 <div className="space-y-6">
                     {submissions.map((sub) => (
-                        <div key={sub.id} className="border border-gray-200 rounded-lg p-4">
-                            <div className="flex justify-between items-start mb-2">
+                        <div key={sub.id} className="rounded-card border border-line p-4">
+                            <div className="mb-2 flex items-start justify-between">
                                 <div>
-                                    <h3 className="text-lg font-semibold">{sub.title}</h3>
-                                    <p className="text-sm text-gray-600">Submitted by: {sub.username}</p>
+                                    <h3 className="text-lg font-semibold text-ink">{sub.title}</h3>
+                                    <p className="text-sm text-muted">Submitted by: {sub.username}</p>
                                 </div>
-                                <span className="text-sm text-gray-500">
+                                <span className="text-sm text-muted">
                                     {new Date(sub.submitted_at).toLocaleString()}
                                 </span>
                             </div>
-                            
-                            <div className="bg-gray-50 p-3 rounded-md mb-4">
-                                <pre className="whitespace-pre-wrap font-mono text-sm">{sub.submitted_code}</pre>
+
+                            <div className="mb-4 overflow-x-auto rounded-control bg-sunken p-3">
+                                <pre className="whitespace-pre-wrap font-mono text-sm text-ink">{sub.submitted_code}</pre>
                             </div>
-                            
-                            <textarea
+
+                            <TextArea
+                                id={`feedback-${sub.id}`}
+                                label={`Feedback for ${sub.title}`}
+                                hideLabel
                                 value={feedbacks[sub.id] || ""}
                                 onChange={(e) => handleFeedbackChange(sub.id, e.target.value)}
                                 placeholder="Provide feedback..."
-                                className="w-full p-3 border border-gray-300 rounded-md mb-3"
+                                className="mb-3"
                                 rows={3}
                             />
-                            
+
                             <div className="flex justify-end space-x-3">
-                                <button
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="bg-danger/10 text-danger hover:bg-danger/20"
                                     onClick={() => handleApprove(sub.id, false)}
-                                    className="px-4 py-2 bg-red-100 text-red-700 rounded-md hover:bg-red-200"
                                 >
                                     Reject
-                                </button>
-                                <button
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="bg-ok/10 text-ok hover:bg-ok/20"
                                     onClick={() => handleApprove(sub.id, true)}
-                                    className="px-4 py-2 bg-green-100 text-green-700 rounded-md hover:bg-green-200"
                                 >
                                     Approve
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     ))}
                 </div>
             )}
-        </div>
+        </Card>
     );
 }

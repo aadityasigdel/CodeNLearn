@@ -1,40 +1,50 @@
-import React from "react";
-import { Route, Routes } from "react-router-dom";
-import Navigation from "../Navigation.jsx";
-import PyLesson1 from "./PyLesson1.jsx";
-import PyLesson1Quiz from "./PyLesson1Quiz.jsx";
-import PyLesson2 from "./PyLesson2.jsx";
-import PyLesson2Quiz from "./PyLesson2Quiz.jsx";
-import PyLesson3 from "./PyLesson3.jsx";
-import PyLesson3Quiz from "./PyLesson3Quiz.jsx";
-import PyLesson4 from "./PyLesson4.jsx";
-import PyLesson4Quiz from "./PyLesson4Quiz.jsx";
-import PyLesson5 from "./PyLesson5.jsx";
-import PyLesson5Quiz from "./PyLesson5Quiz.jsx";
-import PythonIntro from "./PythonIntro.jsx";
-import PythonIntroQuiz from "./PythonIntroQuiz.jsx";
+/* eslint-disable react/prop-types */
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import LessonRenderer from "../components/learning/LessonRenderer.jsx";
+import QuizRunner from "../components/learning/QuizRunner.jsx";
+import { getLessonBySlug, getQuizBySlug } from "../data/courses/index.js";
+import NotFound from "../NotFound.jsx";
+import PyNav from "./pyNav.jsx";
+
+// Sidebar plus the page's <main> landmark (lessons and quizzes render inside it).
+function PythonShell({ children }) {
+    return (
+        <div className="flex min-h-screen flex-col bg-paper md:flex-row">
+            <PyNav />
+            <main className="flex min-w-0 flex-1 flex-col">{children}</main>
+        </div>
+    );
+}
+
+function PythonTopicRoute() {
+    const { slug } = useParams();
+    const lesson = getLessonBySlug(slug);
+    if (lesson) {
+        return (
+            <PythonShell>
+                <LessonRenderer lesson={lesson} />
+            </PythonShell>
+        );
+    }
+
+    const quiz = getQuizBySlug(slug);
+    if (quiz) {
+        return (
+            <PythonShell>
+                <QuizRunner quiz={quiz} />
+            </PythonShell>
+        );
+    }
+
+    return <NotFound />;
+}
 
 export default function Python() {
     return (
-        <div>
-            <div className="shadow-xl border-b border-gray-200">
-                <Navigation />
-            </div>
-
-            <Routes>
-                <Route path="pythonIntro" element={<PythonIntro />} />
-                <Route path="pylesson1" element={<PyLesson1 />} />
-                <Route path="pylesson2" element={<PyLesson2 />} />
-                <Route path="pylesson3" element={<PyLesson3 />} />
-                <Route path="pylesson4" element={<PyLesson4 />} />
-                <Route path="pylesson5" element={<PyLesson5 />} />
-                <Route path="pyintroquiz" element={<PythonIntroQuiz />} />
-                <Route path="pylesson1quiz" element={<PyLesson1Quiz />}/>
-                <Route path="pylesson2quiz" element={<PyLesson2Quiz />}/>
-                <Route path="pylesson3quiz" element={<PyLesson3Quiz />}/>
-                <Route path="pylesson4quiz" element={<PyLesson4Quiz />}/>
-                <Route path="pylesson5quiz" element={<PyLesson5Quiz />}/>
-            </Routes>
-        </div>
+        <Routes>
+            <Route index element={<Navigate to="pythonIntro" replace />} />
+            <Route path=":slug" element={<PythonTopicRoute />} />
+            <Route path="*" element={<NotFound />} />
+        </Routes>
     );
 }
