@@ -2,18 +2,18 @@
 
 - **ADR Number:** ADR-010
 - **Title:** Clean REST API + PostgreSQL Boundary for Phase 7 (R6) Public Expansion
-- **Status:** Proposed
+- **Status:** Accepted (concrete stack selection superseded by [ADR-011](ADR-011-backend-technology-stack.md), `2026-12-03`)
 - **Date:** 2026-12-01
 
 ## Context
-Phase 7 (`PR-11`) introduces optional user accounts, cloud synchronization of Study Space data, admin CMS workflows, shared leaderboards, and authoritative server-side code grading. The recovered `BackEndCodeNLearn/Server.js` demonstrates the general domain shape (Express + PostgreSQL) but lacks migrations, auth middleware on sensitive endpoints, and secret hygiene (`ADR-002`).
+Phase 7 (`PR-11`) introduces optional accounts, administrative workflows, shared challenge leaderboards, and optional Study Space cloud synchronization. The versioned-snapshot design is recorded in [CLOUD_SYNC_DESIGN.md](../CLOUD_SYNC_DESIGN.md); its frontend/API/schema implementation, PostgreSQL migration, and integration tests against the disposable test database are verified. Operational deployment gates remain pending. Authoritative server-side code grading is a distinct, higher-risk feature and is deferred to a separate security ADR. The recovered `BackEndCodeNLearn/Server.js` demonstrates the general domain shape (Express + PostgreSQL) but lacks migrations, auth middleware on sensitive endpoints, and secret hygiene (`ADR-002`).
 
 ## Problem
 How should the frontend prepare for Phase 7 without coupling Phases 1–6 to an unbuilt backend?
 
 ## Decision Drivers
 - Keep Phases 1–6 completely backend-independent.
-- Avoid rewriting UI components twice when cloud sync is added.
+- Keep Phases 1–6 independent of backend availability; remote Study Space synchronization remains optional and explicitly consented.
 - Enforce real server-side security (`SEC-011`, `SEC-012`) rather than inheriting legacy `Server.js` flaws.
 
 ## Considered Options
@@ -21,8 +21,8 @@ How should the frontend prepare for Phase 7 without coupling Phases 1–6 to an 
 2. **Reuse `BackEndCodeNLearn/Server.js` Incrementally:** High risk of carrying forward unauthenticated routes and missing schema state.
 
 ## Trade-Offs & Consequences
-- **Advantages:** Clean local-first architecture today; allows importing/merging local `cnl:v1` JSON data into a user's cloud account upon first opt-in login in Phase 7.
-- **Disadvantages:** Requires authoring PostgreSQL migrations, auth/session endpoints, and containerized code-grading workers when Phase 7 starts.
+- **Advantages:** Clean local-first architecture; optional cloud synchronization is separately designed, explicitly consented, and implemented through versioned snapshots.
+- **Disadvantages:** Requires PostgreSQL migrations and auth/session endpoints. Server-side code-grading workers are not implied by the API foundation and need separate approval.
 
 ## Security Implications
 All Phase 7 endpoints must enforce server-side authentication, role checks, parameterized queries, rate limiting, and isolated grading sandboxes (`SEC-011`, `SEC-012`).

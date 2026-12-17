@@ -8,7 +8,7 @@
 
 | Layer | Current Baseline (`ec18826`) | Target Stack (R1 / Phase 2+) |
 |---|---|---|
-| **Test Runner** | **None** (`package.json` has no `test` script) | **Vitest** (`vitest run` / `vitest`) |
+| **Test Runner** | **None** (`package.json` has no `test` script) | **Vitest** (`npm test` for frontend tests under `src/`; backend tests via `npm --prefix server test`) |
 | **Component / DOM Testing** | **None** | **React Testing Library** (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event` v14+, `jsdom`) |
 | **Browser E2E Testing** | **None** | **Playwright** (`@playwright/test` with Vite `webServer` config) — Phase 3+ |
 | **Lint / Static Check** | ESLint `^9.9.0` configured (`npm run lint`), **unexecuted** (`node_modules` missing) | `npm run lint` + build-time content schema validation |
@@ -53,6 +53,8 @@
 
 - Use deterministic fixture factories for lessons, quizzes, interview Q&As, and challenges in `src/test/fixtures/` (Phase 2+).
 - Never depend on live external APIs or real user credentials in unit/component tests.
+- The backend integration suite uses a disposable PostgreSQL database. Set `TEST_DATABASE_URL` in the shell or in the ignored `server/.env.test`; its database name must contain `test`. The suite applies migrations and truncates its tables, so never point it at development or production data.
+- Root `npm test` intentionally discovers only frontend tests under `src/`. Run the backend suite separately with `npm --prefix server test` when its disposable database is configured.
 
 ---
 
@@ -60,7 +62,8 @@
 
 Before any release or batch is declared complete:
 1. Run `npm run lint` → 0 errors.
-2. Run `npm test` → 100% passing, no skipped assertions hiding failures.
-3. Run `npm run build` → clean Vite production build.
-4. Smoke-test `npm run preview` across affected routes without a backend running.
-5. Report **only** commands actually executed after the final edit. See [docs/releases/RELEASE_CHECKLIST.md](docs/releases/RELEASE_CHECKLIST.md).
+2. Run `npm test` → all frontend tests pass, with no skipped assertions hiding failures.
+3. When backend changes are in scope and a disposable database is configured, run `npm --prefix server test` → all backend unit and integration tests pass.
+4. Run `npm run build` → clean Vite production build.
+5. Smoke-test `npm run preview` across affected routes without a backend running.
+6. Report **only** commands actually executed after the final edit. See [docs/releases/RELEASE_CHECKLIST.md](docs/releases/RELEASE_CHECKLIST.md).

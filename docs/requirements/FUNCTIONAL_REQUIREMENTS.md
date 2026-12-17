@@ -72,9 +72,9 @@ Traceable functional requirements (`FR-*`) derived from approved product require
 
 | ID | Requirement | Acceptance Criteria | Phase |
 |---|---|---|---|
-| **FR-030** | Accounts & server auth | Optional registration/login with server-verified session/JWT and RBAC. | Phase 7 |
-| **FR-031** | Cloud sync | Authenticated users can sync local Study Space data with PostgreSQL safely. | Phase 7 |
-| **FR-032** | Server grading, leaderboard & admin | Authoritative sandboxed grading feeds shared leaderboards; admin routes gated server-side. | Phase 7 (R6) |
+| **FR-030** | Accounts & server auth | Optional registration/login, profile management, and admin routes use server-verified access tokens, rotating refresh cookies, and server-side RBAC. | Phase 7 (implemented; disposable-database integration tests pass; release gates pending) |
+| **FR-031** | Cloud sync | Users explicitly opt in to synchronize their validated Study Space snapshot across devices; versioned revisions prevent silent overwrites, and users can restore, upload, merge, resolve conflicts, or delete the cloud copy while retaining local data. | Phase 7 (implemented; PostgreSQL tests pass against disposable database; operational gates pending) |
+| **FR-032** | Submissions, leaderboard & admin | Human-reviewed challenge submissions feed the shared leaderboard; admin routes are gated server-side. Automated grading is explicitly deferred to a separate security design/ADR. | Phase 7 (API/UI implemented; disposable-database integration tests pass; release gates pending) |
 
 ---
 

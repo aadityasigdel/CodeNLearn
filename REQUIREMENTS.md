@@ -23,17 +23,17 @@ Code N Learn is a **frontend-first, local-first** web application delivering str
 
 | ID | Requirement | Priority | Target Phase | Status |
 |---|---|---|---|---|
-| **PR-01** | Core learning content must be accessible without registration | **P0** | Phase 1–3 | Pending (R1 stabilization) |
-| **PR-02** | The platform must support personal study and public access | **P0** | Phase 1–3 | Pending |
-| **PR-03** | Existing Python material must be preserved and improved | **P1** | Phase 1, 3 | Pending (content exists in JSX) |
-| **PR-04** | Learning content must be data-driven and reusable | **P0** | Phase 2–3 | Not Started |
-| **PR-05** | Interview Academy must support all nine selected tracks | **P1** | Phase 5 (5A–5C) | Not Started |
-| **PR-06** | Coding Practice must provide an editor and automated visible tests | **P1** | Phase 4 | Not Started |
-| **PR-07** | JavaScript and Python execution come before TypeScript execution | **P1** | Phase 4 (4A→4B→4C) | Not Started |
-| **PR-08** | Learners can save progress, notes and bookmarks locally | **P1** | Phase 2–3 | Partial (`PyLesson1Quiz` broken `localStorage` only) |
-| **PR-09** | Learners can export and restore their data | **P1** | Phase 2–3 | Not Started |
-| **PR-10** | Search, spaced repetition and mock interviews are later enhancements | **P2** | Phase 6 | Not Started |
-| **PR-11** | Multi-user accounts, cloud synchronization and administration require a future backend | **P3** | Phase 7 | Deferred |
+| **PR-01** | Core learning content must be accessible without registration | **P0** | Phase 1–3 | Implemented; integrated release gate pending |
+| **PR-02** | The platform must support personal study and public access | **P0** | Phase 1–3 | Implemented for local-first learning; integrated release gate pending |
+| **PR-03** | Existing Python material must be preserved and improved | **P1** | Phase 1, 3 | Implemented in structured curriculum |
+| **PR-04** | Learning content must be data-driven and reusable | **P0** | Phase 2–3 | Implemented; build/test validation passes |
+| **PR-05** | Interview Academy must support all nine selected tracks | **P1** | Phase 5 (5A–5C) | Implementation complete; content-quality and release gates pending |
+| **PR-06** | Coding Practice must provide an editor and automated visible tests | **P1** | Phase 4 | Implementation complete; release gate pending |
+| **PR-07** | JavaScript and Python execution come before TypeScript execution | **P1** | Phase 4 (4A→4B→4C) | Implementation complete; release gate pending |
+| **PR-08** | Learners can save progress, notes and bookmarks locally | **P1** | Phase 2–3 | Implemented; integrated release gate pending |
+| **PR-09** | Learners can export and restore their data | **P1** | Phase 2–3 | Implemented; integrated release gate pending |
+| **PR-10** | Search, spaced repetition and mock interviews are later enhancements | **P2** | Phase 6 | Implementation complete; R5 release gate pending |
+| **PR-11** | Multi-user accounts, cloud synchronization and administration require a future backend | **P3** | Phase 7 | Partial: accounts/admin/cloud-sync APIs and frontend integration are implemented; database integration verification and release gates remain |
 
 ---
 
@@ -56,7 +56,7 @@ Code N Learn is a **frontend-first, local-first** web application delivering str
 | Non-Functional Requirements | `NFR-001` – `NFR-010` | [docs/requirements/NON_FUNCTIONAL_REQUIREMENTS.md](docs/requirements/NON_FUNCTIONAL_REQUIREMENTS.md) |
 | Accessibility (WCAG 2.2 AA) | `A11Y-001` – `A11Y-010` | [docs/requirements/ACCESSIBILITY.md](docs/requirements/ACCESSIBILITY.md) |
 | Performance Budgets | `PERF-001` – `PERF-008` | [docs/requirements/PERFORMANCE.md](docs/requirements/PERFORMANCE.md) |
-| Security Requirements | `SEC-001` – `SEC-012` | [docs/requirements/SECURITY_REQUIREMENTS.md](docs/requirements/SECURITY_REQUIREMENTS.md) |
+| Security Requirements | `SEC-001` – `SEC-013` | [docs/requirements/SECURITY_REQUIREMENTS.md](docs/requirements/SECURITY_REQUIREMENTS.md) |
 
 ---
 

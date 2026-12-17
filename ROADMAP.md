@@ -14,10 +14,10 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 | **Phase 1** | Stabilization and Critical Repairs | **R1 — Stable Foundation** (Part 2: B1a, B1b, B1c, B2) | **Complete** (`B1a`, `B1b`, `B2`, `B1c` committed on `feat/r1-foundation`) |
 | **Phase 2** | Architecture and Shared Foundations | **R1 — Stable Foundation** (Part 3: B3–B4 + Content Schemas) | **Complete** (`B3`–`B4` closed in R1; content schema + validator completed with R2) |
 | **Phase 3** | Learning Academy | **R2 — Learning Academy** | **Complete** (Data-driven Python 6 lessons + 6 quizzes, shared renderers, Study Space, export/import) |
-| **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Next** |
-| **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Planned** |
-| **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Planned** |
-| **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Deferred** |
+| **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Implementation complete; release gate pending** (uncommitted; 4A–4C verified) |
+| **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Implementation complete; content-quality and release gates pending** |
+| **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Implementation complete; release gate pending** |
+| **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Partial implementation** (auth/resource APIs and frontend integration are present; migrations and integration tests pass against the disposable test database; release gates remain) |
 
 *Note: Release **R1 (Stable Foundation)** covers Phases 0–2 (executed as controlled R1 batches **B0 → B1a/B1b/B1c → B2 → B3 → B4**, followed by Phase 2 content schema foundations). Frontend-first/local-first releases are **R1–R5**; **R6** is the optional backend/public expansion release.*
 
@@ -102,8 +102,9 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
   - **Phase 5B (Backend & Data):** Node.js and Express, HTTP and REST, Databases, Backend Security.
   - **Phase 5C (Infrastructure & Architecture):** Git and DevOps, System Design.
 - **Deliverables:** Track catalog, concept guides, filterable Q&A cards (hidden/revealable model answers + follow-ups), practical code examples, track quizzes, and readiness progress per track.
+- **Implementation:** Nine versioned tracks are registered in `src/data/interviews/`; build-time validation covers schema version, IDs, authoritative HTTPS sources, guide/Q&A/assessment completeness, and assessment answer bounds. `/interview` supports keyword/difficulty discovery, per-track Q&A filtering, notes, bookmarks, persistent assessments, and readiness signals.
 - **Dependencies:** Phase 2 content/storage architecture & Phase 3 shared learning components.
-- **Exit Criteria:** All 9 tracks pass [docs/quality/CONTENT_QUALITY_STANDARD.md](docs/quality/CONTENT_QUALITY_STANDARD.md) review; progress & saved questions persist locally.
+- **Exit Criteria:** All 9 tracks pass [docs/quality/CONTENT_QUALITY_STANDARD.md](docs/quality/CONTENT_QUALITY_STANDARD.md) review; progress & saved questions persist locally. Automated content validation and persistence tests pass; the editorial quality review remains a release gate.
 - **Risks:** Authoring bottleneck across 9 technical domains; mitigated by strict 5A → 5B → 5C staging.
 
 ---
@@ -111,22 +112,25 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 ### Phase 6 — Learning Intelligence
 
 - **Goals:** Help learners retain knowledge, identify weak areas, and simulate interviews efficiently.
-- **Deliverables:** Client-side search across courses/challenges/interview tracks; flashcard & active-recall mode; confidence self-rating; spaced-repetition review queue; weak-topic analytics; timed mock interview mode; personalized study recommendations.
+- **Deliverables:** Client-side search across lessons, coding challenges, and interview questions; flashcard & active-recall mode; confidence self-rating; deterministic spaced-repetition review queue; weak-topic/readiness signals; timed mock interview setup (one or more tracks, count, duration), automatic timeout/manual finish, answer review, and personalized recommendations.
 - **Dependencies:** Phase 3–5 content volume and local attempt history.
-- **Exit Criteria:** Instant search across all indexed content; spaced repetition updates intervals deterministically (unit-tested); mock interview timer & summary report work offline.
+- **Implementation:** Search, learning analytics, review schedules, and mock-interview history are local-first and offline-capable. The Study Space schema is now version 2; version 1 backups migrate with empty defaults for the new fields.
+- **Exit Criteria:** Search spans all current indexed lessons/challenges/interview questions; interval calculations and queue ordering are unit-tested; mock timeout, selected duration, attempted/unattempted counts, and revealed answers are component-tested.
 - **Risks:** `localStorage` ~5 MB quota pressure if attempt history grows large; triggers IndexedDB adapter evaluation (`ADR-005`).
 
 ---
 
-### Phase 7 — Public Platform Expansion (Deferred / Optional Backend)
+### Phase 7 — Public Platform Expansion (Optional Backend)
 
+- **Status Update:** The `server/` source includes auth, profile, challenge, submission/review, leaderboard, user-management, and opt-in Study Space snapshot-sync APIs, with matching frontend integration. The cloud-sync schema, migration, strict payload validation, optimistic concurrency, consent, and conflict resolution are implemented. Frontend tests pass (`23` files / `132` tests), backend tests pass (`8` files / `93` tests), all six Prisma migrations are applied to disposable `codenlearn_test`, and no production database or deployment was used.
 - **Goals:** Add optional multi-user, cloud-sync, and authoritative assessment features only when product demand justifies backend operations.
-- **Deliverables:**
+- **Deliverables (subject to scope reconciliation below):**
   - Re-evaluated or rebuilt backend API + PostgreSQL schema (never reusing insecure patterns from legacy `BackEndCodeNLearn/Server.js` as-is).
   - Secure authentication & RBAC authorization (`HttpOnly` cookies or hardened token flow), account recovery & deletion.
-  - Cloud synchronization merging local-first Study Space data.
+  - Optional, explicit cloud sync for Study Space using versioned snapshots and conflict-aware reconciliation (implemented; migrations and backend tests verified against disposable test DB).
   - Admin content management & submission review UI.
   - Authoritative server-side code grading (isolated containers/sandboxes) & shared leaderboards.
 - **Dependencies:** Phases 1–6 stable; explicit product & security architecture approval for backend hosting/DB ops.
-- **Exit Criteria:** Automated API integration & security tests pass; zero unauthenticated admin routes; server-side sandbox isolates untrusted code.
+- **Exit Criteria:** For the approved backend scope, API integration/security tests pass and every administrative mutation is enforced by server-side authentication and authorization. Automated server-side code grading is explicitly excluded by [docs/architecture/BACKEND_ARCHITECTURE.md](docs/architecture/BACKEND_ARCHITECTURE.md) and requires a separate security design/ADR before implementation.
 - **Risks:** Operational cost, database migrations, and remote code execution (RCE) risks in server-side grading.
+- **Remaining Release Gates:** Complete the security review and verify deployment/provider privacy controls before release. Automated server-side grading is deferred pending a dedicated security design/ADR. Account recovery and production deployment are outside the current authorized batch.

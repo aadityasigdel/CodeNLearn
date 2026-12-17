@@ -2,8 +2,7 @@
 
 **Code N Learn** (`code-and-learn`) is a browser-based coding education and technical interview preparation platform built with React 18, Vite, Tailwind CSS, and React Router.
 
-> **Current Project Status (2026-12-01):** **Phase 0 — Pre-Development Documentation & Baseline Recovery.**  
-> The repository (`master` at `ec18826`) is a legacy second-year academic frontend prototype undergoing structured modernization. **Do not assume the application runs or builds cleanly today** (see [Known Limitations](#known-limitations) and [docs/quality/KNOWN_ISSUES.md](docs/quality/KNOWN_ISSUES.md)).
+> **Current Project Status:** R2–R5 learning features are implemented. Phase 7 auth, resource APIs, and optional Study Space cloud sync are implemented. All six PostgreSQL migrations are applied to disposable `codenlearn_test`; route integration tests and release gates remain pending. See [MEMORY.md](MEMORY.md) and [ROADMAP.md](ROADMAP.md) for verified details.
 
 ---
 
@@ -11,11 +10,11 @@
 
 Code N Learn is being modernized into a **frontend-first, local-first** educational platform where core learning features work without registration or a backend server:
 
-1. **Learning Academy:** Structured programming courses (starting with repaired and completed Python fundamentals), interactive examples, quizzes, and course progression.
-2. **Coding Practice (Planned — Phase 4):** In-browser code editor with visible automated test cases, output/error reporting, timeouts, and cancellation (JavaScript first, Python second, TypeScript later).
-3. **Interview Academy (Planned — Phase 5):** Nine technical tracks (JavaScript, TypeScript, React, Node.js & Express, HTTP & REST, Databases, Backend Security, Git & DevOps, System Design) with theory, Q&As, model answers, and active recall.
-4. **My Study Space (Planned — Phase 2–3 / 6):** Browser-local progress tracking, personal notes, bookmarks, coding history, and versioned JSON export/import.
-5. **Public Platform & Multi-User Features (Deferred — Phase 7):** Optional backend restoration, user accounts, cloud sync, admin management, shared leaderboards, and authoritative server-side grading.
+1. **Learning Academy (Implemented — Phases 2–3):** Structured Python fundamentals, interactive examples, quizzes, and local course progression.
+2. **Coding Practice (Implemented — Phase 4):** In-browser code editor with visible tests, output/error reporting, timeouts, and cancellation for JavaScript, Python, and TypeScript. Browser tests are inspectable and are not secure grading.
+3. **Interview Academy (Implemented — Phase 5):** Nine technical tracks with theory, Q&As, model answers, assessments, and active recall.
+4. **My Study Space (Implemented — Phases 2–3 / 6):** Browser-local progress, notes, bookmarks, coding summaries, spaced review, mock interviews, and versioned JSON export/import.
+5. **Public Platform & Multi-User Features (Partial — Phase 7):** Optional backend accounts, admin management, human-reviewed submissions, shared leaderboards, and explicit opt-in cloud sync. PostgreSQL verification remains pending; authoritative server-side grading is deferred.
 
 ---
 
@@ -28,8 +27,9 @@ Verified directly against `package.json`, `package-lock.json`, and `src/`:
 - **Build Tool:** Vite `^5.4.1` with `@vitejs/plugin-react` `^4.3.1`
 - **Styling:** Tailwind CSS `^3.4.13`, PostCSS `^8.4.47`, Autoprefixer `^10.4.20`
 - **Linting:** ESLint `^9.9.0` (flat config in `eslint.config.js`)
-- **HTTP Clients Currently in Source:** Native `fetch` and `axios` `^1.8.4` (`src/SignUp.jsx` only)
-- **Declared but Currently Unused Packages:** `codemirror`, `@codemirror/basic-setup`, `@codemirror/lang-python`, `framer-motion`
+- **HTTP Client:** Native `fetch` through the shared API client
+- **Coding UI:** CodeMirror 6, Python language support, and structured practice/interview data modules
+- **Optional Backend:** Node.js 22+, Express 5, Prisma 6, and PostgreSQL (`server/package.json`)
 
 *(Original Vite template note preserved: `@vitejs/plugin-react` uses Babel for Fast Refresh.)*
 
@@ -42,7 +42,7 @@ Verified directly against `package.json`, `package-lock.json`, and `src/`:
 
 ### Commands Defined in `package.json`
 
-> **Verification Notice:** `node_modules/` is **not installed** in the repository at the current baseline, and package installation/execution has not yet been authorized. The commands below are read from `package.json` and **have not been executed or verified in this environment**.
+The frontend uses the root package scripts; the optional API has an independent `server/package.json` and PostgreSQL migration workflow. Use a disposable database for server integration tests only.
 
 ```bash
 # Install dependencies (recommended once authorized)
@@ -61,7 +61,7 @@ npm run preview
 npm run lint
 ```
 
-Automated tests (`npm test`) do **not** exist yet; Vitest + React Testing Library setup is planned in **Phase 2 / Release R1** (see [TESTING.md](TESTING.md)).
+Vitest + React Testing Library are installed. Run the frontend suite with `npx vitest run src/__tests__`; database-independent backend tests run from `server/` using `npx vitest run --config vitest.unit.config.js`. PostgreSQL integration tests require a separately configured disposable test database.
 
 ---
 
@@ -69,42 +69,26 @@ Automated tests (`npm test`) do **not** exist yet; Vitest + React Testing Librar
 
 ```text
 CodeNLearn/
-├── README.md                  # Project overview & setup (this file)
-├── AGENTS.md                  # AI coding-agent operating contract & safety rules
-├── MEMORY.md                  # Concise living project memory & current state
-├── REQUIREMENTS.md            # Traceable product, functional & NFR index
-├── ARCHITECTURE.md            # Current vs. target technical architecture
-├── ROADMAP.md                 # Eight-phase modernization roadmap & release gates
-├── SECURITY.md                # Threat model, browser sandbox limits & security rules
-├── TESTING.md                 # Testing strategy & release verification criteria
-├── CONTRIBUTING.md            # Git workflow, commits, PR & review expectations
-├── CHANGELOG.md               # Verified commit & release history
-├── docs/
-│   ├── product/               # Vision, personas, journeys & module specifications
-│   ├── architecture/          # Deep-dive technical specs + ADR/ records
-│   ├── requirements/          # Detailed FR, NFR, a11y, performance & security specs
-│   ├── development/           # Dev workflow, Git workflow, code standards & DoD
-│   ├── quality/               # Technical debt, risk register, known issues & content QA
-│   ├── releases/              # Release strategy & pre-release checklist
-│   └── audits/                # Distilled legacy codebase & recovery audit
-├── public/                    # Static unbundled assets (vite.svg)
+├── docs/                 # Product, architecture, requirements, quality, and release docs
+├── public/               # Static SPA and browser-worker sandbox assets
+├── scripts/              # Build-time content validation
+├── server/               # Optional Express API, Prisma schema/migrations, and tests
 └── src/
-    ├── main.jsx               # React root entry point
-    ├── App.jsx                # Top-level BrowserRouter routes
-    ├── Admin/                 # Legacy admin UI (unauthenticated, build-broken)
-    ├── Python/                # Legacy Python lessons & quizzes (3 quizzes are stubs)
-    └── assets/                # Images & SVGs
+    ├── components/       # Shared layout, learning, practice, and UI components
+    ├── context/          # Auth and local Study Space state
+    ├── data/             # Structured course, practice, and interview content
+    ├── pages/            # Study Space, Practice, and Interview pages
+    └── services/         # Persistence, API, validation, and isolated code runners
 ```
 
 ---
 
-## Known Limitations (Current `ec18826` Baseline)
+## Current Limitations
 
-1. **Legacy Admin Dead Code & Lint Baseline:** `src/Admin/ChallangesAd.jsx:323` contained misleadingly indented `)}` closing `return (` + `function ChallengesAD()` (cleaned in `B1a`; did not block `vite build`), alongside unused/unreachable submissions code and `57` baseline ESLint errors (resolved in `B1a`).
-2. **No Running Backend:** `Login`, `SignUp`, `Profile`, `Challenges`, `Leaderboard`, and `Admin` issue requests to `http://localhost:5000/api/*` (and relative `/api/admin/submissions`), which has no server in this repository. (A separate legacy backend copy exists in a sibling recovery folder and is intentionally deferred.)
-3. **Broken Asset & Route References:** Case-sensitive `./assets/userpic.svg` import (`src/Landing.jsx:6`), un-imported `"src/assets/CodeNLearnLogo.jpeg"` (`src/Navigation.jsx:15`), production-broken Tailwind `bg-[url('/src/assets/...')]` (`Login.jsx`, `SignUp.jsx`), dead route links (`/forgot-password`, `/create-user`, `/python/pylesson6`), and missing 404 / index routes.
-4. **Incomplete Python Quizzes:** `PyLesson3Quiz.jsx`–`5Quiz.jsx` are empty placeholder components; `PyLesson1Quiz.jsx` calls `window.location.reload()`, wiping feedback state.
-5. **No Automated Tests:** Zero unit, component, or E2E tests exist.
+1. **Integrated release gates:** Content/editorial review and end-to-end release checks remain pending across the modernization phases.
+2. **Backend verification:** All six migrations are applied to disposable `codenlearn_test`; auth, resource, and sync route integration tests remain unverified until `server/.env.test` and `TEST_DATABASE_URL` are configured.
+3. **Security / operations:** Dependency audit findings remain unremediated; production hosting, database retention/encryption controls, and provider privacy settings are not verified.
+4. **Deferred product scope:** Automated server-side code grading and account recovery require separate design and approval.
 
 See [docs/quality/KNOWN_ISSUES.md](docs/quality/KNOWN_ISSUES.md) and [docs/quality/TECHNICAL_DEBT.md](docs/quality/TECHNICAL_DEBT.md) for the complete register.
 
@@ -118,15 +102,15 @@ See [docs/quality/KNOWN_ISSUES.md](docs/quality/KNOWN_ISSUES.md) and [docs/quali
 | [MEMORY.md](MEMORY.md) | Current state, recovery context & active decisions |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Master requirements specification & traceability |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System architecture, boundaries & target design |
-| [ROADMAP.md](ROADMAP.md) | Approved 8-phase roadmap & R1 foundation gating |
+| [ROADMAP.md](ROADMAP.md) | Approved roadmap, phase status, and release gates |
 | [SECURITY.md](SECURITY.md) | Threat model, trust boundaries & browser execution limits |
 | [TESTING.md](TESTING.md) | Test pyramid, tooling plan & verification rules |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branching, conventional commits & review standards |
 | [docs/audits/LEGACY_AUDIT.md](docs/audits/LEGACY_AUDIT.md) | Verified audit of `CodeNLearn` and sibling recovery references |
-| [docs/architecture/ADR/](docs/architecture/ADR/ADR-001-retain-react18-javascript-jsx.md) | Architecture Decision Records (`ADR-001`–`ADR-010`) |
+| [docs/architecture/ADR/](docs/architecture/ADR/ADR-001-retain-react18-javascript-jsx.md) | Architecture Decision Records (`ADR-001`–`ADR-011`) |
 
 ---
 
 ## Contribution Guidance
 
-All code changes are currently **approval-gated** under the Phase 0 / R1 governance model. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/development/DEVELOPMENT_WORKFLOW.md](docs/development/DEVELOPMENT_WORKFLOW.md) before proposing or executing changes.
+Changes must follow the approval gates and scope in [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/development/DEVELOPMENT_WORKFLOW.md](docs/development/DEVELOPMENT_WORKFLOW.md).

@@ -50,6 +50,7 @@ Defines functional scope and target behavior for all five approved product modul
   - Unified local dashboard for: course/track progress, saved personal notes (per lesson/topic), bookmarks, saved interview questions, coding attempt history, and UI preferences.
   - **Export / Import Backup:** One-click JSON export with schema version + metadata, and schema-validated JSON import supporting safe restore or conflict warning.
   - **Phase 6 Extensions:** Global search, flashcards, confidence ratings, spaced-repetition review queue, weak-topic flags, and timed mock interviews.
+  - **Phase 7 Extension:** Explicit opt-in versioned cloud sync with local/cloud conflict choices; migrations and PostgreSQL integration tests are verified against disposable `codenlearn_test`, while operational release gates remain pending.
 
 ---
 
@@ -58,4 +59,4 @@ Defines functional scope and target behavior for all five approved product modul
 - **Current State (`ec18826`):** `Landing.jsx`, `Home.jsx`, `Navigation.jsx`, `Login.jsx`, `SignUp.jsx`, `Profile.jsx`, `Leaderboard.jsx`, and `Admin/*`.
 - **Target Specification:**
   - **Phases 1–6 (Frontend-First):** Polished responsive Landing, Home dashboard, Course/Interview Catalog, Search (Phase 6), 404 page, and explicit "Backend Deferred" notices on legacy auth/leaderboard/admin routes (no broken fake API flows).
-  - **Phase 7 (Deferred Backend):** Opt-in registration/login, cloud sync, PostgreSQL persistence, admin CMS, shared leaderboards, and server-side grading.
+  - **Phase 7 (Partial):** Opt-in registration/login, profile, challenge/user administration, human submission review, shared leaderboards, and optional versioned Study Space sync have API/frontend implementations. Migrations and PostgreSQL integration tests are verified against disposable `codenlearn_test`; operational release gates remain. Automated server-side grading and account recovery remain deferred.

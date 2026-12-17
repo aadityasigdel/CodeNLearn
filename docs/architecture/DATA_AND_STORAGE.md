@@ -23,7 +23,7 @@ Evaluated against MDN Web Docs ([MDN Web Storage API](https://developer.mozilla.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updatedAt": "2026-12-01T00:00:00.000Z",
   "progress": {
     "lessons": {
@@ -33,7 +33,13 @@ Evaluated against MDN Web Docs ([MDN Web Storage API](https://developer.mozilla.
       "quiz-py-01": { "bestScore": 9, "total": 10, "lastAttemptAt": "..." }
     },
     "interview": {
-      "iv-js-event-loop-01": { "confidence": "good", "nextReviewAt": "...", "repetitions": 2 }
+      "javascript": {
+        "visited": true,
+        "lastVisitedAt": "...",
+        "lastAssessmentScore": 2,
+        "bestAssessmentScore": 3,
+        "assessmentCompleted": true
+      }
     }
   },
   "notes": {
@@ -41,8 +47,34 @@ Evaluated against MDN Web Docs ([MDN Web Storage API](https://developer.mozilla.
   },
   "bookmarks": ["py-02-control-flow", "iv-react-useeffect-02"],
   "codingAttempts": {
-    "ch-js-sum-array": [{ "timestamp": "...", "language": "javascript", "passed": true, "code": "..." }]
+    "js-sum-array": {
+      "attempts": 2,
+      "bestPassed": 3,
+      "total": 3,
+      "lastStatus": "passed",
+      "history": [{ "at": "...", "status": "passed", "passed": 3, "total": 3 }]
+    }
   },
+  "reviewSchedule": {
+    "javascript-q-closure": {
+      "rating": "good",
+      "dueAt": 1790000000000,
+      "intervalDays": 1,
+      "repetitions": 1,
+      "easeFactor": 2.5,
+      "updatedAt": "..."
+    }
+  },
+  "mockInterviewHistory": [{
+    "id": "...",
+    "completedAt": "...",
+    "questionCount": 5,
+    "durationSeconds": 410,
+    "overallRating": 3,
+    "trackIds": ["javascript"],
+    "questionIds": ["javascript-q-closure"],
+    "ratings": [{ "questionId": "javascript-q-closure", "rating": 3 }]
+  }],
   "preferences": {
     "theme": "light",
     "editorFontSize": 14
@@ -50,18 +82,20 @@ Evaluated against MDN Web Docs ([MDN Web Storage API](https://developer.mozilla.
 }
 ```
 
-*Migration from legacy `ec18826`:* Legacy `PyLesson1Quiz.jsx:93-94` wrote un-namespaced `"quizCompleted"` and `"score"` keys. R1 namespacing moves to `cnl:v1:*` and safely ignores or migrates legacy keys without crashing.
+*Version distinction:* The stable storage key namespace remains `cnl:v1:*`; the payload's independent `schemaVersion` is now `2`. Version 1 data is accepted and normalized with empty interview review/history defaults; saves and exports use version 2.
+
+*Migration from legacy `ec18826`:* Legacy `PyLesson1Quiz.jsx:93-94` wrote un-namespaced `"quizCompleted"` and `"score"` keys. The adapter safely migrates those keys and preserves the existing local-first contract.
 
 ---
 
 ## 3. Versioning, Migration, Export & Import
 
 1. **Safe Read/Parse:** Wrap `localStorage.getItem` / `JSON.parse` in `try/catch` (handles Private Browsing restrictions, quota errors, and corrupted JSON). On corruption, preserve raw backup key if possible and fall back cleanly to default state with a user-visible warning.
-2. **Forward Migrations:** `migrateStudySpace(raw)` upgrades `schemaVersion < CURRENT` sequentially via pure, unit-tested functions.
+2. **Forward Migrations:** `migrateStudySpace(raw)` accepts supported version 1–2 data and normalizes it to the current version; unknown future versions are rejected.
 3. **JSON Export:** Downloads `code-n-learn-backup-YYYY-MM-DD.json` containing `{ app: "code-n-learn", schemaVersion, exportedAt, data }`.
 4. **Safe JSON Import:**
    - Enforces file size cap (`<= 2 MB`).
    - Validates JSON syntax, `app` identifier, supported `schemaVersion`, and expected field types via an explicit allowlist validator.
    - Strips dangerous object keys (`__proto__`, `constructor`, `prototype`).
    - Rejects invalid files **before** mutating live `localStorage`.
-   - Offers explicit user choice: **Replace** vs. **Merge** (keeping newer timestamps/higher quiz scores).
+   - Offers explicit user choice: **Replace** vs. **Merge** (keeping higher quiz scores, the latest spaced-review rating, and combining recent mock history).

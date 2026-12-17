@@ -19,9 +19,9 @@ All content entities use immutable, URL-safe, lowercase kebab-case IDs so learne
 - **Course ID:** `python-fundamentals`
 - **Lesson IDs:** `py-intro`, `py-01-basics`, `py-02-control-flow`, `py-03-functions`, `py-04-error-handling`, `py-05-libraries`
 - **Quiz IDs:** `quiz-py-intro`, `quiz-py-01`, ...
-- **Challenge IDs:** `ch-js-sum-array`, `ch-py-palindrome`, ...
-- **Interview Track IDs (9 Approved):** `javascript`, `typescript`, `react`, `nodejs-express`, `http-rest`, `databases`, `backend-security`, `git-devops`, `system-design`
-- **Interview Item IDs:** `iv-js-event-loop-01`, `iv-react-useeffect-02`, ...
+- **Challenge IDs:** `js-sum-array`, `python-sum-list`, ...
+- **Interview Track IDs (9 Approved):** `javascript`, `typescript`, `react`, `node-express`, `http-rest`, `databases`, `backend-security`, `git-devops`, `system-design`
+- **Interview Item IDs:** `javascript-q-closure`, `react-q-state-snapshot`, ...
 
 ---
 
@@ -43,17 +43,16 @@ All content entities use immutable, URL-safe, lowercase kebab-case IDs so learne
 - `schemaVersion: 1`, `id`, `title`, `difficulty` (`beginner` | `intermediate` | `advanced`), `language` (`javascript` | `python` | `typescript`), `prompt`, `starterCode`, `entryFunction`, `hints: string[]`, `explanation`, `visibleTests: [{ id, name, input, expected, assertionType }]`
 
 ### 3.4 Interview Track & Q&A Schema (Phase 5)
-- Track metadata: `{ id, title, phaseGroup ("5A"|"5B"|"5C"), summary, concepts[], assessmentQuizId }`
-- Concept guide: structured theory blocks + practical examples + common pitfalls.
-- Q&A entry: `{ id, trackId, topic, difficulty, question, modelAnswer, followUps: string[], keyTakeaways: string[], tags: string[] }`
+- Track metadata: `{ schemaVersion: 1, id, title, stage ("5A"|"5B"|"5C"), category, description, sources[], concepts[], questions[], assessment }`
+- Concept guide: `{ id, title, summary, exampleLanguage, example, pitfall, tags[] }`
+- Q&A entry: `{ id, prompt, difficulty, tags[], answer: { summary, rationale, tradeoffs }, followUps[] }`
+- Assessment: `{ id, title, passingScore, questions: [{ id, prompt, options[], correctIndex, explanation }] }`
 
 ---
 
 ## 4. Content Versioning & Validation
 
 - Every content bundle carries `schemaVersion` so renderers fail cleanly if an unexpected format is encountered.
-- **Build/Test-Time Validation (Vitest):** A dedicated schema validator runs as part of `npm test` (Phase 2+) to enforce:
-  1. Zero duplicate IDs across all courses, quizzes, challenges, and interview questions.
-  2. Valid `correctIndex` bounds (`0 <= correctIndex < options.length`).
-  3. Non-empty required fields (`title`, `objectives`, `modelAnswer`, `visibleTests`).
-  4. Valid prerequisite references (no dangling IDs or cycles).
+- **Build/Test-Time Validation:** Curriculum, practice, and interview schema validators run in frontend tests; the build-time content script rejects invalid course, challenge, or interview data before production builds. Interview validation enforces supported schema version, all nine stable track IDs, unique interview content IDs, HTTPS references, required explanations/examples/pitfalls, calibrated follow-ups, and valid assessment bounds.
+  - Curriculum validation checks required course/lesson/quiz fields, identifier relationships, and quiz answer bounds.
+  - Practice validation checks required challenge fields, supported languages, reference solutions, named-test counts, and hint/explanation content.

@@ -18,8 +18,8 @@ This document defines the security posture, trust boundaries, threat model, and 
 | Boundary | Trusted Side | Untrusted Side | Security Implications |
 |---|---|---|---|
 | **B1: Static Content vs. User Input** | Repository-bundled lesson/interview JSON | Notes, search queries, imported JSON, profile URLs | User strings must never execute as HTML/JS (XSS risk) |
-| **B2: Main UI Thread vs. Code Worker** | React application state & browser DOM | User-written JS / Python / TS code in Coding Practice | Workers prevent main-thread lockups; **same-origin workers share browser origin** unless sandboxed (still not OS isolation) |
-| **B3: Client Browser vs. Future API (Phase 7)** | Future backend + PostgreSQL | All HTTP payloads, JWTs/cookies, client test results | Client-side grading & client route guards are bypassable; server must enforce auth & run hidden grading |
+| **B2: App Origin vs. Code Worker** | React application state, DOM, and API origin | User-written JS / Python / TS in an opaque-origin sandboxed iframe worker | `sandbox="allow-scripts"` omits `allow-same-origin`; scoped CSP blocks app/API connections (Python permits only the Pyodide CDN). This is not OS-level isolation. |
+| **B3: Client Browser vs. Optional API (Phase 7)** | Backend + PostgreSQL | All HTTP payloads, JWTs/cookies, client test results | Client-side grading & client route guards are bypassable; server enforces auth; cloud snapshot contents remain private user data |
 
 ---
 
@@ -31,10 +31,13 @@ This document defines the security posture, trust boundaries, threat model, and 
 - **Mitigation:** Validate URL schemes (`https:` / `http:` only), avoid `dangerouslySetInnerHTML`, and sanitize any future rich HTML rendering with **DOMPurify** ([OWASP DOM-based XSS Prevention](https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html), checked `2026-12-01`).
 
 ### 3.2 Browser Code Execution Threats (Phase 4)
-- **Threats:** Infinite loops (CPU DoS/tab freeze), memory exhaustion (Pyodide 2 GB Wasm limit), stdout flooding, network/storage probing from same-origin worker code, and test tampering.
+- **Threats:** Infinite loops (CPU DoS/tab freeze), memory exhaustion (Pyodide 2 GB Wasm limit), stdout flooding, network/storage probing, and test tampering.
 - **Mitigations:**
-  - Execute code inside dedicated Web Workers (or sandboxed `iframe` / opaque-origin isolation where appropriate) with strict wall-clock timeouts (`worker.terminate()`), output byte/line caps, and explicit cancellation.
+  - Create dedicated workers inside an iframe sandbox without `allow-same-origin`; execute JS/Python/TS in the resulting opaque origin.
+  - Apply sandbox-scoped CSP: `connect-src 'none'` for JS/TS and the Pyodide CDN origin only for Python. Do not rely on hiding or shadowing network APIs as a security boundary.
+  - Enforce strict wall-clock timeouts (`worker.terminate()`), output byte/line caps, and explicit cancellation.
   - Explicitly label Coding Practice tests as **visible practice tests**, never authoritative grading.
+  - Serve sandbox resources with a dedicated CSP policy; keep required `unsafe-eval` / `wasm-unsafe-eval` scoped to the sandbox rather than the SPA.
   - Apply Content Security Policy (`CSP`) headers (`script-src`, `worker-src`) on static hosting ([MDN CSP `worker-src`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/worker-src), checked `2026-12-01`).
 
 ### 3.3 Local Storage & Import/Export Risks
@@ -42,15 +45,12 @@ This document defines the security posture, trust boundaries, threat model, and 
 - **Mitigations:** Never store passwords or sensitive secrets in `localStorage`. Validate imported JSON strictly against an explicit allowlisted schema and size cap before merging into state.
 
 ### 3.4 Legacy & Phase 7 API Auth Risks
-- **Verified Legacy Weaknesses:**
-  - `src/App.jsx:26` exposes `/admin/*` with zero auth/role checks; `src/Admin/ChallangesAd.jsx` & `manageUser.jsx` send zero credentials.
-  - `src/Login.jsx:32` stores JWTs in `localStorage` (vulnerable to XSS theft per OWASP); `src/Challenges.jsx:25` sends `Authorization: Bearer null` when logged out.
-  - `src/Admin/SubmissionsReview.jsx:58` uses `credentials: "include"` while `Profile.jsx` uses Bearer headers.
-  - Sibling `CourseWork\Syp\BackEndCodeNLearn\Server.js` contains hardcoded DB credentials and an unsafe placeholder JWT secret (redacted; never copy), plus unauthenticated admin endpoints.
-- **Mitigation:** Defer backend features until Phase 7; when implemented, enforce server-side authentication and RBAC on every sensitive route, use `HttpOnly`, `Secure`, `SameSite` cookies (or carefully scoped short-lived tokens), and load secrets exclusively via server environment variables.
+- **Legacy weaknesses:** The recovered legacy backend/UI had unauthenticated admin routes, access tokens in `localStorage`, mixed auth transports, and embedded credentials. Do not copy those patterns or any secrets.
+- **Current Phase 7 controls:** The new server implements auth, RBAC, profile/resource/cloud-sync APIs, refresh-token rotation, and environment-based secrets. Cloud sync is opt-in, uses per-user versioned snapshots and strict allowlist validation, and keeps access tokens and submitted source code out of the snapshot. The frontend keeps access tokens in memory and refresh tokens in an HttpOnly cookie. All six Prisma migrations are applied to disposable `codenlearn_test`; the PostgreSQL-backed suite has not run because `server/.env.test` and `TEST_DATABASE_URL` are not configured. Do not treat source-level presence as a release security gate.
+- **Remaining risks:** Cloud-sync database-isolation tests remain unverified; deployment retention/encryption controls need review; server-side grading is deferred; the signup password policy needs owner confirmation; dependency audit findings remain unremediated.
 
 ### 3.5 Dependency Security
-- Run `npm audit` once `npm ci` is authorized; remove unused packages (`framer-motion`, `@codemirror/basic-setup`, and redundant `axios` if standardized on `fetch`) in a future approved cleanup batch to reduce supply-chain surface.
+- Dependency audits were run after the authorized server dependency installation. `npm audit --omit=dev` reports 6 frontend vulnerabilities (1 moderate, 4 high, 1 critical) and 5 high server findings; remediation was not authorized and proposed fixes include breaking-major upgrades. Review and approve a dedicated dependency-remediation batch before changing manifests or lockfiles.
 
 ---
 

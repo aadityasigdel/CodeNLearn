@@ -24,10 +24,11 @@ Every language adapter implements the same promise/callback contract so the Chal
 ## 2. Language Runtime Designs
 
 ### 2.1 JavaScript Runner (Phase 4A)
-- Spawns a dedicated Web Worker (`type: "module"`).
-- Captures `console.log`/`warn`/`error` into a bounded buffer (`maxOutputBytes`).
+- Runs the dedicated Web Worker inside `public/sandbox.html`, loaded in an iframe with `sandbox="allow-scripts"` and without `allow-same-origin`. The worker therefore receives an opaque origin rather than the app origin.
+- A sandbox-scoped CSP permits worker blobs and JavaScript evaluation only inside this opaque-origin context; `connect-src` is `none` for JavaScript and TypeScript. Python may connect only to `https://cdn.jsdelivr.net` to load Pyodide.
+- Captures `console.log`/`warn`/`error` into a shared stdout/stderr buffer capped at 50 KiB by default (`maxOutputBytes` can lower, but never raise, the cap). Truncation is reported in the result.
 - Wraps user solution + visible test assertions; compares deep equality safely and formats expected vs. actual output.
-- On timeout (`default 5,000 ms`) or Cancel click, calls `worker.terminate()` to kill infinite loops immediately.
+- On timeout (`default 3,000 ms`) or Cancel click, calls `worker.terminate()` to kill infinite loops immediately.
 
 ### 2.2 Python Runner via Pyodide (Phase 4B)
 - **Lazy Loading:** Pyodide (`~10+ MB` Wasm + stdlib) is **never** loaded on initial app startup. It loads inside a dedicated Web Worker only when the user opens/runs a Python challenge.
@@ -46,7 +47,15 @@ Every language adapter implements the same promise/callback contract so the Chal
 
 ## 3. Security & Grading Limitations (Mandatory Disclosure)
 
-1. **Web Workers Protect UI Responsiveness, Not Host/Origin Secrets:** Same-origin Web Workers run under the app's origin policy ([MDN Web Workers API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), checked `2026-12-01`). Even if `fetch`/network globals are shadowed inside the worker or restricted via CSP `worker-src` / sandboxed opaque iframe, browser-side execution is **not** an OS-level container sandbox.
+1. **Opaque-Origin Worker Boundary:** Learner code runs in a blob worker created inside an iframe sandboxed without `allow-same-origin`. Its scoped CSP blocks connections to the app/API origin; only the Python runtime's jsDelivr origin is allowed for Python runs. This prevents the worker from using the app's ambient origin credentials, but browser-side execution is still **not** an OS-level container sandbox.
 2. **CSP & WebAssembly Directives (`wasm-unsafe-eval`):** Future WebAssembly runtimes (such as Pyodide in Phase 4B or `esbuild-wasm` in Phase 4C) may require evaluating the `'wasm-unsafe-eval'` CSP directive depending on the selected runtime and target browser requirements. Never enable broad `'unsafe-eval'` globally without a specific, documented requirement and formal security review.
 3. **Visible Tests Only:** All test cases delivered to the browser can be inspected in DevTools or network responses. Browser Coding Practice is a **learning and self-verification tool**, never tamper-proof competitive/exam grading.
 4. **Authoritative Grading:** Deferred to Phase 7 (`R6`) server-side ephemeral containers (`SEC-012`).
+
+### Output Budget
+
+JavaScript and Python stdout/stderr share a 50 KiB default output budget per run. Excess output is truncated and reported. This bounds captured logs, but does not limit computation or all memory allocations made by learner code.
+
+### Hosting Requirement for the Execution Sandbox
+
+The static host must serve `sandbox.html` and `sandbox-host.js` under the same base path as the SPA. If response CSP headers are configured, apply a sandbox-specific policy that permits the host script, blob workers, and the narrowly scoped `unsafe-eval` / `wasm-unsafe-eval` required for learner code and Pyodide; do not broaden the main application policy. The sandbox's own policy restricts `connect-src` per runner as described above.

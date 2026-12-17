@@ -6,25 +6,25 @@ This document is the authoritative high-level technical architecture for **Code 
 
 ## 1. Architecture Overview
 
-Code N Learn is transitioning from a broken, tightly coupled second-year academic React SPA (`ec18826`) into a **frontend-first, local-first** modular learning platform built on **React 18 + JavaScript/JSX + Vite 5 + Tailwind CSS 3 + React Router 7**.
+Code N Learn is a **frontend-first, local-first** modular learning platform built on **React 18 + JavaScript/JSX + Vite 5 + Tailwind CSS 3 + React Router 7**. Phases 1–6 remain the local-first core; the optional Phase 7 backend and frontend integration are implemented, and PostgreSQL route tests have passed against a disposable test database. Operational release gates remain pending.
 
-- **Current State:** Single-tier React SPA with hardcoded `http://localhost:5000/api/*` calls, hardcoded JSX lessons/quizzes, zero automated tests, and `57` baseline ESLint errors (plus misleadingly indented `)}` closing syntax in `src/Admin/ChallangesAd.jsx:323`, though `vite build` compiled).
-- **Target State:** Static SPA deployed on static hosting with clear boundaries separating **Presentation (UI)**, **Structured Content**, **Local Persistence (`localStorage` v1)**, **Pluggable Worker-Based Code Execution**, and an **Optional Phase 7 API Boundary**.
+- **Current State:** Modular local-first React SPA with data-driven courses, challenges, and nine interview tracks; local Study Space schema v2; browser-worker coding practice; search, spaced review, readiness, and timed mock interviews. Optional Phase 7 auth/resource/cloud-sync APIs and frontend integration are implemented; all six Prisma migrations and the PostgreSQL-backed route suite are verified against disposable `codenlearn_test`. Server-side code grading remains deferred.
+- **Target State:** Preserve the frontend-first static deployment and the boundaries separating **Presentation (UI)**, **Structured Content**, **Local Persistence**, and **Worker-Based Code Execution**; complete the **Optional Phase 7 API Boundary** only with approved backend and database operations.
 
 ---
 
 ## 2. Current vs. Target Architecture
 
-| Concern | Current Architecture (`ec18826` Verified) | Target Architecture (Phases 1–7 Planned) |
+| Concern | Current Implementation (Phases 1–6) | Phase 7 Target |
 |---|---|---|
-| **Runtime Topology** | React SPA calling missing `http://localhost:5000` API | Standalone static SPA; optional Phase 7 REST API |
-| **Source Organization** | Flat `src/*.jsx` + `src/Python/*` + `src/Admin/*` | Incremental R1 foundations first; feature modules added as consumers exist |
-| **Routing** | `BrowserRouter` in `src/App.jsx`, nested `<Routes>` without index or 404 routes | Shared layout routes (`<Outlet>`), index routes, 404 fallback, lazy-loaded heavy routes |
-| **Educational Content** | Hardcoded prose & quiz arrays inside JSX components | Versioned JSON/JS content modules validated at test/build time ([CONTENT_ARCHITECTURE.md](docs/architecture/CONTENT_ARCHITECTURE.md)) |
-| **Persistence** | `localStorage.getItem("token")` + global `"quizCompleted"`/`"score"` in `PyLesson1Quiz.jsx` | Versioned `cnl:v1:*` storage adapter with JSON export/import ([DATA_AND_STORAGE.md](docs/architecture/DATA_AND_STORAGE.md)) |
-| **Code Practice** | Plain `<textarea>` submitting to missing API (`Challenges.jsx`) | CodeMirror 6 + unified worker execution adapter (JS → Python/Pyodide → TS) ([CODING_EXECUTION_ARCHITECTURE.md](docs/architecture/CODING_EXECUTION_ARCHITECTURE.md)) |
-| **Error Handling** | Unhandled nulls, `window.alert()`, `window.location.reload()` | React `ErrorBoundary` around `Suspense`/routes + inline/accessible status banners |
-| **Auth / Admin** | Unprotected `/admin/*`, mixed Bearer JWT & `credentials: "include"` | Backend features explicitly disabled/deferred until Phase 7 trusted server |
+| **Runtime Topology** | Static React SPA; standalone mode does not call an absent backend | Optional Phase 7 REST API with a trusted database boundary |
+| **Source Organization** | Data-driven `src/data/` modules; shared components; dedicated practice, interview, and Study Space pages/services | Auth and resource routes plus corresponding frontend integration are implemented; database-backed verification remains |
+| **Routing** | Shared layout, 404, lazy practice/interview routes, and standalone notices for deferred API features | Authenticated routes only where the server enforces authorization |
+| **Educational Content** | Versioned course, challenge, and interview modules validated in tests/build ([CONTENT_ARCHITECTURE.md](docs/architecture/CONTENT_ARCHITECTURE.md)) | Continue adding validated content without coupling it to UI |
+| **Persistence** | Version-2 payload in the stable `cnl:v1:*` namespace, with migration and validated JSON export/import ([DATA_AND_STORAGE.md](docs/architecture/DATA_AND_STORAGE.md)) | Optional opt-in versioned snapshot sync preserves local-first data and uses explicit conflict resolution |
+| **Code Practice** | CodeMirror 6 and isolated-origin worker runners for JS, Python, and TypeScript; visible tests only ([CODING_EXECUTION_ARCHITECTURE.md](docs/architecture/CODING_EXECUTION_ARCHITECTURE.md)) | Trusted server grading remains separate and is not implied by browser tests |
+| **Error Handling** | Error boundary, status banners, schema validation, and local standalone fallbacks | API errors and server-side role checks are implemented; operational deployment/observability is not verified |
+| **Auth / Admin** | Standalone mode remains backend-free; connected auth uses an in-memory access token and HttpOnly refresh cookie | Auth, profile, admin user/challenge, submission review, leaderboard, and Study Space snapshot routes are implemented; backend integration tests pass against the disposable test database; deployment is not verified |
 
 ---
 
@@ -38,13 +38,14 @@ Code N Learn is transitioning from a broken, tightly coupled second-year academi
 │   ├── Learning Academy   (LessonRenderer + CodeBlock + QuizRunner)      │
 │   ├── Interview Academy  (9 Tracks: Theory + Q&A + Active Recall)       │
 │   ├── Coding Practice    (CodeMirror 6 + Test Results + Attempt Hist.)  │
-│   └── My Study Space     (Progress, Notes, Bookmarks, Export/Import)    │
+│   └── My Study Space     (Progress, Notes, Bookmarks, Export/Import,    │
+│                            Search, Review Queue, Mock History)           │
 └───────────┬──────────────────────────┬──────────────────────┬───────────┘
             │ Read-only Static Data    │ Versioned JSON       │ postMessage()
             ▼                          ▼                      ▼
 ┌───────────────────────┐  ┌──────────────────────┐  ┌────────────────────┐
 │  Structured Content   │  │  Persistence Adapter │  │ Web Worker Runners │
-│  (Courses, Quizzes,   │  │  (localStorage v1;   │  │ - JS Worker (4A)   │
+│  (Courses, Challenges,│  │  (localStorage v2;   │  │ - JS Worker (4A)   │
 │   9 Interview Tracks) │  │   IndexedDB-ready)   │  │ - Pyodide (4B)     │
 └───────────────────────┘  └──────────────────────┘  │ - TS Transpiler(4C)│
                                                      └────────────────────┘
@@ -62,15 +63,16 @@ Code N Learn is transitioning from a broken, tightly coupled second-year academi
 - `src/Navigation.jsx`: Responsive top header linking `/home`, `/challenges`, `/leaderboard`, `/profile` (currently omits `/python/*`).
 - `src/Landing.jsx` & `src/Home.jsx`: Public landing page and learner hub.
 - `src/Python/*`: `Python.jsx` route shell, `pyNav.jsx` sidebar, 6 lesson components (`PythonIntro`, `PyLesson1`–`5`), 3 implemented quizzes (`PythonIntroQuiz`, `PyLesson1Quiz`, `PyLesson2Quiz`), and 3 empty stubs (`PyLesson3Quiz`–`5Quiz`).
-- `src/Challenges.jsx`, `src/Leaderboard.jsx`, `src/Profile.jsx`, `src/Login.jsx`, `src/SignUp.jsx`: API-dependent legacy screens calling `http://localhost:5000`.
-- `src/Admin/*`: `admin.jsx`, `AdminNav.jsx`, `ChallangesAd.jsx` (misleading closing indentation cleaned in B1a; dead submissions code remains), `manageUser.jsx`, `SubmissionsReview.jsx`.
+- `src/Challenges.jsx`, `src/Leaderboard.jsx`, `src/Profile.jsx`, `src/Login.jsx`, `src/SignUp.jsx`: connected-mode API views backed by the shared API client; standalone mode remains available.
+- `src/Admin/*`: admin routes use backend APIs for challenge/user management and human submission review; authorization is enforced by the server, not the UI.
 
-### Planned Target Modules (Phases 2–6)
-- **Layouts & Error Boundaries (`Phase 1–2`):** `<AppLayout>`, `<LearningLayout>`, `<ErrorBoundary>`, `<StatusBanner>`, `<NotFound>`.
-- **Services (`Phase 2`):** `storage.js` (versioned persistence + export/import), `apiConfig.js` (explicit backend toggle).
-- **Learning Engine (`Phase 3`):** `<LessonRenderer>`, `<CodeBlock>`, `<QuizRunner>`.
-- **Execution Engine (`Phase 4`):** `executionContract.js`, `jsWorkerAdapter.js`, `pyodideWorkerAdapter.js`, `tsTranspilerAdapter.js`.
-- **Interview & Intelligence (`Phase 5–6`):** Track viewers, Q&A flashcard engine, client-side search index, SM-2-style spaced repetition scheduler, timed mock simulator.
+### Implemented Modules (Phases 2–6)
+- **Layouts & Error Boundaries (Phases 1–2):** `<AppLayout>`, `<ErrorBoundary>`, `<StatusBanner>`, `<NotFound>`.
+- **Services (Phase 2):** `storage.js` (schema-v2 persistence + export/import), `apiConfig.js` (explicit backend toggle).
+- **Learning Engine (Phase 3):** `<LessonRenderer>`, `<CodeBlock>`, `<QuizRunner>`.
+- **Execution Engine (Phase 4):** shared execution contract, JavaScript/Python/TypeScript worker runners, and challenge UI.
+- **Interview & Intelligence (Phases 5–6):** Nine track viewers and assessments, local notes/bookmarks/progress, cross-content search, active recall, spaced-review scheduling, readiness/recommendations, and timed mock interviews.
+- **Phase 7:** Backend auth/resource/cloud-sync APIs and frontend integration are implemented. All six Prisma migrations and PostgreSQL-backed route tests are verified against the disposable `codenlearn_test` database. Automated server grading is deferred.
 
 ---
 

@@ -40,6 +40,19 @@ Inspection of `D:\drive\OneDrive\Desktop\CourseWork\Syp\BackEndCodeNLearn\Server
 
 ## 3. R1–R5 (Phases 1–6) API Boundary Strategy
 
-- Introduce `src/services/apiConfig.js` reading `import.meta.env.VITE_API_URL` (empty/disabled by default).
-- In **frontend-first releases R1–R5 (Phases 1–6)**, backend-dependent pages (`Login`, `SignUp`, `Profile`, `Leaderboard`, `Admin`) check `isBackendConfigured()` before issuing network calls and render a clear "Deferred Feature / Standalone Mode" UI state instead of failing `localhost:5000` fetches.
-- In **R6 (Phase 7 — Public Expansion)**, introduce a unified `apiClient.js` (standardizing on `fetch` with typed error normalization, timeout support, and `HttpOnly` cookie or hardened session auth) backed by a newly designed, security-reviewed backend service ([ADR-010](ADR/ADR-010-future-backend-integration.md)).
+- `src/services/apiConfig.js` reads `import.meta.env.VITE_API_URL`; when it is unset, the app stays in standalone mode and backend-dependent pages make no API calls.
+- The R6 implementation uses the shared `apiClient.js` and the Phase 7 backend for auth and resource APIs. Connected-mode screens check `isBackendConfigured()` before issuing requests.
+
+### Local development connection
+
+The backend and Vite frontend load separate environment files. To connect the frontend to the local backend, create `./.env.development.local` at the repository root with:
+
+```env
+VITE_API_URL=http://localhost:4000
+```
+
+This local file is Git-ignored. Restart the Vite dev server after changing it. The API server separately loads `server/.env`.
+
+**Current implementation status:** The Phase 7 `server/` source includes auth, profile, user management, challenge CRUD, human-reviewed submissions, and leaderboard routes; matching frontend screens use the shared API client. Access tokens stay in memory and refresh tokens use an HttpOnly cookie. Frontend tests/build, backend unit/integration tests (`8` files / `93` tests), Prisma schema validation, and server JavaScript syntax checks pass. All six Prisma migrations and PostgreSQL-backed tests have been verified against the disposable `codenlearn_test` database. Do not point tests at production or an unknown database. The replacement API contract is specified in [BACKEND_ARCHITECTURE.md §4](BACKEND_ARCHITECTURE.md#4-api-contract-replaces-the-legacy-surface-in-api_integrationmd-1), the current schema in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and the remaining release gates in [BACKEND_REQUIREMENTS.md §3](../requirements/BACKEND_REQUIREMENTS.md#3-gap-analysis--what-is-missing-explicit-answer).
+
+Optional Study Space cloud synchronization is implemented through authenticated `GET`, `PUT`, and `DELETE /api/study-space` routes, strict payload validation, a versioned per-user snapshot, and optimistic concurrency. The frontend requires explicit opt-in and offers restore, upload, merge, and conflict-resolution choices. Its migrations and PostgreSQL-backed route tests pass against the disposable test database; see [CLOUD_SYNC_DESIGN.md](CLOUD_SYNC_DESIGN.md). Automated server-side grading is deferred and is not included in this API.
