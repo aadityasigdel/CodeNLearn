@@ -1,8 +1,8 @@
 # ADR-009: Static Hosting Strategy
 
 - **ADR Number:** ADR-009
-- **Title:** Static CDN Hosting with SPA Fallback and Scoped Security Headers
-- **Status:** Proposed
+- **Title:** Static Hosting Strategy with SPA Fallback
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context
@@ -18,15 +18,15 @@ What hosting model and HTTP header requirements are needed to support React Rout
 - Future Phase 4B Pyodide Web Worker compatibility.
 
 ## Considered Options
-1. **Managed Static Edge Hosting (e.g., Cloudflare Pages, Vercel, or Netlify) (Proposed):** Serves `dist/` with SPA `index.html` rewrite rule, immutable cache headers for `/assets/*`, `no-cache` for `index.html`, and configurable security headers (`CSP`, `X-Content-Type-Options`).
+1. **GitHub Pages (Accepted for the frontend):** A GitHub Actions workflow builds the Vite SPA with the repository project-site base path, publishes only `dist/`, and copies `index.html` to `404.html` for React Router deep links. Build and deployment are separate jobs so the Pages artifact is available before deployment begins. A second workflow validates pull requests but does not deploy.
 2. **Containerized Nginx Static Server:** Full header control (`COOP`/`COEP`) but adds unnecessary Docker/server ops in Phases 1–6.
 
 ## Trade-Offs & Consequences
-- **Advantages:** Free/low-cost global CDN, HTTPS by default, atomic preview deployments per PR.
-- **Disadvantages:** Enabling `COOP: same-origin` + `COEP: require-corp` (only if `SharedArrayBuffer` interrupts are wanted in Phase 4B) can block third-party cross-origin images unless CORS/CORP-compliant; therefore Phase 4B uses `worker.terminate()` as its primary cancellation mechanism without requiring COOP/COEP.
+- **Advantages:** Static, backend-free hosting integrated with the repository and a build artifact that can be inspected before deployment.
+- **Disadvantages:** GitHub Pages does not provide application-controlled response headers or general SPA rewrites. The `404.html` fallback and Vite project base path are required. If custom CSP, COOP/COEP, or cache headers become necessary, revisit the hosting choice; the frontend must not depend on those headers meanwhile.
 
 ## Security Implications
-Requires configuring `Content-Security-Policy` carefully so Vite module scripts, Web Workers (`worker-src`), and any future Pyodide/`esbuild-wasm` URLs work properly. Future WebAssembly execution (Phase 4 / R3) may require evaluating the `wasm-unsafe-eval` CSP directive depending on the selected runtime and target browser requirements; do **not** recommend enabling broad `'unsafe-eval'` without a specific, documented requirement and formal security review.
+GitHub Pages cannot set custom response security headers. The browser-worker sandbox retains its own restrictive CSP; no broad `unsafe-eval`, COOP, or COEP headers are assumed. If a future feature requires server-controlled headers, move to a host that supports them and review the policy before enabling it.
 
 ## References
 - [Vite Deploying a Static Site](https://vite.dev/guide/static-deploy.html) (checked `2026-12-01`)

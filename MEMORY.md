@@ -16,7 +16,7 @@
 
 ## 2. Core Constraints & Architectural Decisions
 
-> **Decision Distinction:** `ADR-001`–`ADR-004`, `ADR-007`, and `ADR-008` are **Accepted** for the R1 foundation (`2026-12-01`). `ADR-005`, `ADR-006`, `ADR-009`, and `ADR-010` remain **`Proposed`** until their respective phases.
+> **Decision Distinction:** `ADR-001`–`ADR-004`, `ADR-007`–`ADR-009` are **Accepted** for the R1 foundation and static frontend deployment. `ADR-005`, `ADR-006`, and `ADR-010` remain **`Proposed`** until their respective phases.
 
 - **Keep React 18 + JavaScript/JSX (`TC-01` / [ADR-001](docs/architecture/ADR/ADR-001-retain-react18-javascript-jsx.md) *Accepted*):** Do **not** migrate the application to TypeScript. TypeScript is planned only as a Coding Practice execution language in Phase 4.
 - **Frontend-First / Backend-Deferred (`PR-01`, `PR-02`, `PR-11` / [ADR-002](docs/architecture/ADR/ADR-002-backend-deferral.md), [ADR-003](docs/architecture/ADR/ADR-003-local-first-architecture.md) *Accepted*):** Core features must work without registration or a backend across frontend-first releases **R1–R5** (Phases 0–6).
@@ -28,8 +28,9 @@
 
 ## 3. Current Repository & Recovery State
 
-- **Git State (`CodeNLearn`):** Protected legacy baseline `master` untouched at `ec18826`; active working branch is `feat/r1-foundation`. The worktree contains the ongoing R2–R7 implementation; preserve all changes and do not rewrite history.
-- **Current Verification:** Root frontend tests pass (`23` files / `132` tests); backend tests pass (`8` files / `93` tests) against disposable `codenlearn_test`; full ESLint reports 0 errors and 1 existing unused-disable warning. `npm run build` passes content validation (1 course, 6 lessons, 6 quizzes; 3 languages, 9 challenges; 9 interview tracks; 1 learning topic) and production compilation. The main bundle is `846.65 kB` minified, above Vite's 500 kB warning threshold; Browserslist data is outdated. Prisma schema validation/generation and syntax checks for 38 server JavaScript files also pass; all six migrations are applied to the disposable test database.
+- **Git State (`CodeNLearn`):** Protected legacy baseline `master` untouched at `ec18826`; active deployment-fix branch is `fix/github-pages-deployment`, based on latest `origin/main`. Preserve all changes and do not rewrite history.
+- **Current Verification:** Root frontend tests pass (`23` files / `133` tests); backend tests pass (`8` files / `93` tests) against disposable `codenlearn_test`; full ESLint reports 0 errors and 1 existing unused-disable warning. `npm run build` passes content validation (1 course, 6 lessons, 6 quizzes; 3 languages, 9 challenges; 9 interview tracks; 1 learning topic) and production compilation. The main bundle is `846.76 kB` minified, above Vite's 500 kB warning threshold; Browserslist data is outdated. Prisma schema validation/generation and syntax checks for 38 server JavaScript files also pass; all six migrations are applied to the disposable test database.
+- **GitHub Pages:** The deployment-fix branch builds/tests/lints the Vite SPA, applies the repository base path, adds an SPA 404 fallback, uploads only `dist/`, and deploys in a separate job. The former Jekyll workflow now validates PRs/manual runs only. Local Pages-style build checks pass; the remote Actions deployment must still be rerun after merge.
 - **Source Inventory Verified:** In addition to the shared foundation modules, `src/` includes structured course/interview/practice data, `Interview.jsx`, `Practice.jsx`, `StudySpace.jsx`, interview insight/review services, browser-worker runners, and frontend tests under `src/__tests__/`.
 - **Sibling Recovery Reference (`D:\drive\OneDrive\Desktop\CourseWork\Syp\Code And Learn`):** Read-only reference on branch `main` at `ec18826` (remote `https://github.com/aadityasigdel/SYP.git`). Contains uncommitted staged/unstaged changes across 27 files in `src/` (including completed `PyLesson3Quiz.jsx`–`5Quiz.jsx` and a syntax-fixed `ChallangesAd.jsx`). **Must remain untouched; do not copy/cherry-pick without explicit reconciliation approval.**
 - **Sibling Recovered Backend (`D:\drive\OneDrive\Desktop\CourseWork\Syp\BackEndCodeNLearn`):** Express `4.21.2` + PostgreSQL `Server.js` (519 lines). Deferred due to missing SQL schema, missing `/api/completed-challenges`, unauthenticated admin endpoints, and hardcoded credentials/placeholder JWT secret (redacted).
@@ -58,7 +59,7 @@
 ## 5. Key Risks & Deferred Items
 
 - **Risks:** `npm audit --omit=dev` reports 6 frontend vulnerabilities (1 moderate, 4 high, 1 critical); the server audit reports 5 high findings. No dependency remediation was performed. Browser storage eviction and Pyodide cold-start risks remain. See [docs/quality/RISK_REGISTER.md](docs/quality/RISK_REGISTER.md).
-- **Deferred / Open:** Automated server-side grading and account recovery are deferred; deployment is not authorized. The current signup password policy (10–128 characters, at least one letter and number) still needs owner confirmation.
+- **Deferred / Open:** Automated server-side grading, account recovery, and backend/database production hosting are deferred. Static frontend GitHub Pages deployment is authorized; verify the remote workflow after merge. The current signup password policy (10–128 characters, at least one letter and number) still needs owner confirmation.
 
 ---
 

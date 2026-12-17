@@ -99,7 +99,7 @@ Code N Learn is a **frontend-first, local-first** modular learning platform buil
 
 ## 7. Known Architectural Constraints & Technical Debt
 
-- **Constraints:** JavaScript/JSX application baseline (`TC-01` / [ADR-001](docs/architecture/ADR/ADR-001-retain-react18-javascript-jsx.md)); no backend in frontend-first releases `R1–R5` (`PR-01`, `PR-11` / [ADR-002](docs/architecture/ADR/ADR-002-backend-deferral.md)); single-repo static deployability ([ADR-009](docs/architecture/ADR/ADR-009-static-hosting-strategy.md)). *(Note: `ADR-001`–`ADR-010` are currently `Proposed — Pending Owner Confirmation`.)*
+- **Constraints:** JavaScript/JSX application baseline (`TC-01` / [ADR-001](docs/architecture/ADR/ADR-001-retain-react18-javascript-jsx.md)); no backend in frontend-first releases `R1–R5` (`PR-01`, `PR-11` / [ADR-002](docs/architecture/ADR/ADR-002-backend-deferral.md)); single-repo static deployability ([ADR-009](docs/architecture/ADR/ADR-009-static-hosting-strategy.md)). *(ADR-009 is accepted for the static GitHub Pages frontend; other ADR statuses remain as recorded in their files.)*
 - **Detailed Debt & Supporting Architecture Docs:**
   - [docs/architecture/SYSTEM_OVERVIEW.md](docs/architecture/SYSTEM_OVERVIEW.md)
   - [docs/architecture/FRONTEND_ARCHITECTURE.md](docs/architecture/FRONTEND_ARCHITECTURE.md)
