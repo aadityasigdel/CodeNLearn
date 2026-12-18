@@ -273,8 +273,11 @@ test.describe("TypeScript real-browser coding practice", () => {
         );
         await page.getByRole("button", { name: "Run tests" }).click();
 
+        const loadingMessage = page.getByText(/Loading the TypeScript compiler/);
+        await expect(loadingMessage).toBeVisible({ timeout: 60000 });
+        await expect(loadingMessage).toBeHidden({ timeout: 60000 });
+        await expect(page.getByRole("button", { name: "Running..." })).toBeVisible();
         await expect(page.getByRole("button", { name: "Cancel" })).toBeEnabled({ timeout: 60000 });
-        await page.waitForTimeout(150);
         await page.getByRole("button", { name: "Cancel" }).click();
 
         await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
