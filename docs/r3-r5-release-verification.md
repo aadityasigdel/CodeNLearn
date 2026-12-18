@@ -4,19 +4,18 @@
 **Worktree:** `C:\Users\acer\.copilot\session-state\d0ee41fa-092d-43d1-8b17-4e86faa0c495\r3-r5-release-gate-verification`
 **Branch:** `r3-r5-release-gate-verification`
 **HEAD:** `b5bde5fae5c5427b3620660449baef412a72fa1c`
-**Commits created:** none
-**Source/Git history modifications:** none
+**Task 5 follow-up:** 2026-12-18, worktree branch `r3-real-browser-gates`; current R3 evidence below supersedes the earlier blocked disposition.
 
 ## Executive status
 
 | Gate | Status | Basis |
 |---|---|---|
-| R3 — Coding Practice | **BLOCKED** | Automated focused execution tests pass, but required language-wide visible-test accuracy, real-browser runtime evidence, and some end-to-end timeout/output behavior are not established. |
+| R3 — Coding Practice | **PASS** | Full Chromium browser spec and all four repository quality gates pass; browser evidence now covers language execution, isolation, timeout/cancel, and visible-test outcomes. |
 | R4 — Interview Academy | **BLOCKED** | Automated track, persistence, and study-material tests pass, but the required editorial-quality review and comprehensive accessibility/manual-browser evidence are absent. |
 | R5 — Advanced Learning | **BLOCKED** | Focused search, recall, migration, persistence, and study-space tests pass, but mock timeout behavior and required component/performance evidence are absent. |
-| **Overall R3-R5 release** | **BLOCKED** | No release candidate can be declared passed until R3-R5 blockers are closed or formally accepted through an authorized gate decision. |
+| **Overall R3-R5 release** | **BLOCKED** | R4 editorial/accessibility gates and R5 performance/history-bound gates remain open. |
 
-The PASS dispositions in Tasks 2-5 apply only to the explicitly observed commands and scenarios. They do not override these release-gate gaps.
+Task 5 closes the R3 Coding Practice gate. This does not close the separate R4 or R5 release gates.
 
 ## Consolidated baseline evidence
 
@@ -74,7 +73,7 @@ The baseline and verification worktree remained clean for verification commands:
 
 ## R3 — Coding Practice
 
-### Status: BLOCKED
+### Status: PASS (Task 5 follow-up)
 
 Exact focused command:
 
@@ -84,24 +83,32 @@ npm test -- src/__tests__/isolatedWorker.test.js src/__tests__/jsRunner.test.js 
 
 Observed: exit `0`; 6 test files passed and 52 tests passed in 11.17 seconds. Individual suites passed for JavaScript, harness, isolated workers, TypeScript, coding practice, and Python runners.
 
-### Pass evidence
+Exact real-browser command:
 
-- JavaScript harness execution, syntax errors, runtime errors, and timeout behavior are covered.
-- Python and TypeScript adapter behavior, Python runtime loading, manual cancel, and TypeScript compiler loading are covered.
-- Harness output is bounded and truncation behavior is asserted at a 64-byte test limit.
-- Visible-test challenge fields are validated and JavaScript reference solutions are exercised against visible tests.
-- `Practice.jsx` passes tests to the runner and renders returned results.
+```text
+npx playwright test tests/r3/coding-practice.spec.js --project=chromium
+```
 
-### Blockers and coverage gaps
+Observed on Chromium `161.0.8219.4` with Playwright `1.66.1`: exit `0`; all 17 tests passed in 1.1 minutes. The browser-isolation scenario passed in 5.3 seconds.
 
-- Python challenge reference solutions are not executed against their visible tests.
-- TypeScript challenge reference solutions are not executed against their visible tests.
-- Python learner-code syntax and runtime diagnostics are not exercised with real learner code.
-- TypeScript execution timeout is not independently tested beyond compiler-loading timeout and JS-runner delegation.
-- Output-budget enforcement is tested in the harness, not end-to-end through each runner.
-- Fake workers cover adapter behavior, but real-browser worker, Pyodide, browser isolation, UI-freeze, and timeout integration remain unestablished.
+The browser-isolation scenario confirms that learner code runs with an opaque `"null"` origin, local/session storage writes throw, an app-origin fetch is attempted but no matching app-origin request reaches the route, and the app-origin storage markers remain absent. All visible tests still pass and Run is re-enabled afterward.
 
-These gaps leave R3 unable to demonstrate the roadmap exit criterion for accurate expected-vs-actual output across the implementation and zero-UI-freeze browser execution.
+The complete browser suite also verifies JavaScript, Python, and TypeScript reference and incorrect solutions, Python syntax errors, JavaScript and Python timeout/cancel behavior, TypeScript compiler cancellation and delegated execution timeout, and JavaScript output truncation. The learner-facing visible-test/not-a-secure-grader notice remains present in the browser app.
+
+### Quality gates
+
+| Command | Result |
+|---|---|
+| `npm run lint` | Exit `0`; 0 errors, 1 existing unused-eslint-disable warning in `server/src/middleware/errorHandler.js:34` |
+| `npm test` | Exit `0`; 23 files and 133 tests passed |
+| `npm run validate:content` | Exit `0`; curriculum, practice, interview, and learning-topic validation passed |
+| `npm run build` | Exit `0`; production build passed |
+
+Build warnings remain for outdated Browserslist data and the 847.15 kB main JavaScript chunk exceeding Vite's 500 kB advisory threshold.
+
+### Remaining coverage note
+
+The real-browser output-flood assertion currently exercises JavaScript; Python and TypeScript do not have separate browser flood scenarios. Python uses the shared bounded output-buffer core, and TypeScript delegates execution to the JavaScript runner. This is a coverage limitation, not an observed R3 exit-criterion failure.
 
 ## R4 — Interview Academy
 
@@ -201,9 +208,9 @@ All four requested routes passed. Both referenced built assets passed. The missi
 
 ## Final release disposition
 
-- R3: **BLOCKED** — focused runner tests pass, but required cross-language accuracy, real-browser integration, timeout, and output-budget evidence is incomplete.
+- R3: **PASS** — full Chromium R3 spec, isolation assertions, and repository lint/test/content/build gates pass.
 - R4: **BLOCKED** — automated track and persistence tests pass, but editorial and accessibility/manual-browser gates are missing.
 - R5: **BLOCKED** — focused search, SRS, migration, and persistence tests pass, but mock timeout/performance/history-bound evidence is incomplete.
-- Overall R3-R5 release: **BLOCKED**.
+- Overall R3-R5 release: **BLOCKED** by the remaining R4 and R5 gates.
 
-No commits or source changes were made for this report. The report should remain the only expected worktree modification for this verification batch.
+The earlier R3 blocked assessment is superseded by the Task 5 browser and quality-gate evidence above. The R4 and R5 dispositions are unchanged.

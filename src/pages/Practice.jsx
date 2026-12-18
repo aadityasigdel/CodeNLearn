@@ -212,7 +212,7 @@ export default function Practice({ runners: injectedRunners }) {
                         {result && (
                             <div>
                                 <h3 className="font-semibold">
-                                    {STATUS_LABEL[result.status] || result.status}
+                                    <span>{STATUS_LABEL[result.status] || result.status}</span>
                                     <span className="ml-2 text-sm font-normal text-muted">{result.durationMs} ms</span>
                                 </h3>
                                 {result.tests.length > 0 && (
