@@ -14,7 +14,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 | **Phase 1** | Stabilization and Critical Repairs | **R1 — Stable Foundation** (Part 2: B1a, B1b, B1c, B2) | **Complete** (`B1a`, `B1b`, `B2`, `B1c` committed on `feat/r1-foundation`) |
 | **Phase 2** | Architecture and Shared Foundations | **R1 — Stable Foundation** (Part 3: B3–B4 + Content Schemas) | **Complete** (`B3`–`B4` closed in R1; content schema + validator completed with R2) |
 | **Phase 3** | Learning Academy | **R2 — Learning Academy** | **Complete** (Data-driven Python 6 lessons + 6 quizzes, shared renderers, Study Space, export/import) |
-| **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Implementation complete; release gate pending** (uncommitted; 4A–4C verified) |
+| **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Release gate passed** (unit and Playwright Chromium verification; 17 real-browser tests) |
 | **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Implementation complete; content-quality and release gates pending** |
 | **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Implementation complete; release gate pending** |
 | **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Partial implementation** (auth/resource APIs and frontend integration are present; migrations and integration tests pass against the disposable test database; release gates remain) |
