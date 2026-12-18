@@ -156,3 +156,142 @@ test.describe("Python real-browser coding practice", () => {
         await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
     });
 });
+
+async function openTypeScriptPractice(page) {
+    await page.goto("/practice?challenge=ts-sum-array");
+    await page.getByRole("button", { name: "TypeScript" }).click();
+    await expect(page.getByRole("heading", { name: "Sum an Array (Typed)" })).toBeVisible();
+}
+
+async function replaceTypeScriptEditorCode(page, code) {
+    const editor = page.getByRole("textbox", { name: "Code editor for Sum an Array (Typed)" });
+    await editor.click();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.insertText(code);
+}
+
+test.describe("TypeScript real-browser coding practice", () => {
+    test.describe.configure({ mode: "serial", timeout: 90000 });
+
+    test("TypeScript reference pass exercises the real CDN compiler and JS runner", async ({ page }) => {
+        const compilerRequests = [];
+        const compilerFailures = [];
+        const compilerResponses = [];
+        page.on("request", (request) => {
+            if (request.url().includes("cdn.jsdelivr.net")) compilerRequests.push(request.url());
+        });
+        page.on("response", (response) => {
+            if (response.url().includes("cdn.jsdelivr.net")) {
+                compilerResponses.push({ url: response.url(), status: response.status() });
+            }
+        });
+        page.on("requestfailed", (request) => {
+            if (request.url().includes("cdn.jsdelivr.net")) {
+                compilerFailures.push({ url: request.url(), error: request.failure()?.errorText || "unknown" });
+            }
+        });
+
+        await openTypeScriptPractice(page);
+        await replaceTypeScriptEditorCode(
+            page,
+            "function sumArray(numbers: number[]): number { return numbers.reduce((total, number) => total + number, 0); }",
+        );
+        await page.getByRole("button", { name: "Run tests" }).click();
+
+        await expect(page.getByText("All tests passed", { exact: true })).toBeVisible({ timeout: 60000 });
+        await expect(page.getByText("Passed: Adds positive numbers", { exact: true })).toBeVisible();
+        await expect(page.getByText("Passed: Handles negatives", { exact: true })).toBeVisible();
+        await expect(page.getByText("Passed: Empty array returns 0", { exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+
+        expect(compilerRequests).toContain(
+            "https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.js",
+        );
+        expect(compilerFailures).toEqual([]);
+        expect(compilerResponses).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    url: "https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.js",
+                    status: 200,
+                }),
+            ]),
+        );
+    });
+
+    test("TypeScript wrong implementation fails visible tests", async ({ page }) => {
+        await openTypeScriptPractice(page);
+        await replaceTypeScriptEditorCode(
+            page,
+            "function sumArray(numbers: number[]): number { return 1; }",
+        );
+        await page.getByRole("button", { name: "Run tests" }).click();
+
+        await expect(page.getByText("Some tests failed", { exact: true })).toBeVisible({ timeout: 60000 });
+        await expect(page.getByText(/Failed: Adds positive numbers/)).toBeVisible();
+        await expect(page.getByText(/Expected 6, got 1/)).toBeVisible();
+        await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+    });
+
+    test("TypeScript syntax diagnostics stop before JS execution", async ({ page }) => {
+        await openTypeScriptPractice(page);
+        await replaceTypeScriptEditorCode(
+            page,
+            "function sumArray(numbers: number[]): number { return numbers.reduce((total, number) => total + number, 0);",
+        );
+        await page.getByRole("button", { name: "Run tests" }).click();
+
+        await expect(page.getByText("Error", { exact: true })).toBeVisible({ timeout: 60000 });
+        await expect(page.getByText(/Line 1:/)).toBeVisible();
+        await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+    });
+
+    test("TypeScript cancel while compiler loading remains cancelled", async ({ page }) => {
+        await page.route("https://cdn.jsdelivr.net/**", async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 1200));
+            await route.continue();
+        });
+
+        await openTypeScriptPractice(page);
+        await replaceTypeScriptEditorCode(
+            page,
+            "function sumArray(numbers: number[]): number { return 0; }",
+        );
+        await page.getByRole("button", { name: "Run tests" }).click();
+
+        await expect(page.getByText(/Loading the TypeScript compiler/)).toBeVisible();
+        await page.getByRole("button", { name: "Cancel" }).click();
+        await expect(page.getByText("Cancelled", { exact: true })).toBeVisible({ timeout: 60000 });
+        await expect(page.getByText("Run cancelled.", { exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+    });
+
+    test("TypeScript cancel after execution starts delegates to the JS runner", async ({ page }) => {
+        await openTypeScriptPractice(page);
+        await replaceTypeScriptEditorCode(
+            page,
+            "function sumArray(numbers: number[]): number { while (true) {} return 0; }",
+        );
+        await page.getByRole("button", { name: "Run tests" }).click();
+
+        await expect(page.getByRole("button", { name: "Cancel" })).toBeEnabled({ timeout: 60000 });
+        await page.waitForTimeout(150);
+        await page.getByRole("button", { name: "Cancel" }).click();
+
+        await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+        await expect(page.getByText("Run cancelled.", { exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+    });
+
+    test("TypeScript infinite loop timeout is reported by the JS runner", async ({ page }) => {
+        await openTypeScriptPractice(page);
+        await replaceTypeScriptEditorCode(
+            page,
+            "function sumArray(numbers: number[]): number { while (true) {} return 0; }",
+        );
+        await page.getByRole("button", { name: "Run tests" }).click();
+
+        await expect(page.getByText("Timed out", { exact: true })).toBeVisible({ timeout: 60000 });
+        await expect(page.getByText(/Execution stopped after 3000 ms/)).toBeVisible();
+        await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+    });
+});
