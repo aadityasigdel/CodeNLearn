@@ -134,6 +134,11 @@ test.describe("Python real-browser coding practice", () => {
         await openPythonPractice(page);
         await replacePythonEditorCode(page, "def sum_list(numbers):\n    while True:\n        pass\n");
         await page.getByRole("button", { name: "Run tests" }).click();
+        const loadingMessage = page.getByText(/Loading the Python runtime/);
+        await expect(loadingMessage).toBeVisible({ timeout: 70000 });
+        await expect(loadingMessage).toBeHidden({ timeout: 70000 });
+        await expect(page.getByRole("button", { name: "Cancel" })).toBeEnabled();
+        await expect(page.getByText("Timed out", { exact: true })).toHaveCount(0);
         await page.getByRole("button", { name: "Cancel" }).click();
 
         await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
