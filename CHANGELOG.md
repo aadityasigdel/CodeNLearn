@@ -8,6 +8,10 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+### Fixed (GitHub Pages PDF links)
+- Fixed hosted interview-study PDF links to include Vite's project base path (`/CodeNLearn/` on GitHub Pages) instead of linking to the domain root. All 12 PDFs remain copied from `public/interview-resources/` into `dist/interview-resources/`.
+- Verification: added a base-path component regression test; 134 frontend tests pass, lint reports 0 errors and 1 existing warning, and the production build passes with the `/CodeNLearn/` base. Verified the hosted `/CodeNLearn/interview-resources/...` PDF URL returns HTTP 200 while the missing-base `/interview-resources/...` URL returns 404.
+
 ### Fixed (GitHub Pages Deployment)
 - Replaced the Jekyll/source-root deployment with a Vite build that tests and lints the frontend, builds using the GitHub Pages project path, publishes only `dist/`, and creates `404.html` for React Router deep links.
 - Split artifact upload and deployment into separate jobs and removed the invalid cross-job artifact ID reference. The second workflow now validates PRs/manual runs without competing to deploy.

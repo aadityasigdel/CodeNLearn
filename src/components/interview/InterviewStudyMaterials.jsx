@@ -1,5 +1,10 @@
 import { INTERVIEW_STUDY_MATERIALS } from "../../data/interviews/studyMaterials";
 
+function withBasePath(path) {
+    const baseUrl = import.meta.env.BASE_URL || "/";
+    return `${baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`}${path.replace(/^\/+/, "")}`;
+}
+
 const resourcesByBatch = INTERVIEW_STUDY_MATERIALS.reduce((groups, resource) => {
     if (!groups[resource.batch]) groups[resource.batch] = [];
     groups[resource.batch].push(resource);
@@ -27,7 +32,7 @@ export default function InterviewStudyMaterials() {
                         {resources.map((resource) => (
                             <li key={resource.id} className="py-3">
                                 <a
-                                    href={resource.href}
+                                    href={withBasePath(resource.href)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong"

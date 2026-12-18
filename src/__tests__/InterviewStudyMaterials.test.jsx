@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import InterviewStudyMaterials from "../components/interview/InterviewStudyMaterials";
 
 const expectedMaterials = [
@@ -18,6 +18,10 @@ const expectedMaterials = [
 ];
 
 describe("Interview study materials", () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
     it("renders all 12 accessible PDF links with safe new-tab behavior", () => {
         render(<InterviewStudyMaterials />);
 
@@ -40,5 +44,18 @@ describe("Interview study materials", () => {
         expect(within(batch1).getAllByRole("link")).toHaveLength(5);
         expect(within(batch2).getAllByRole("link")).toHaveLength(4);
         expect(within(batch3).getAllByRole("link")).toHaveLength(3);
+    });
+
+    it("prefixes PDF links with the Vite project base path", () => {
+        vi.stubEnv("BASE_URL", "/CodeNLearn/");
+
+        render(<InterviewStudyMaterials />);
+
+        expect(
+            screen.getByRole("link", { name: "Combined Revision and Strict Assessment" }),
+        ).toHaveAttribute(
+            "href",
+            "/CodeNLearn/interview-resources/Day_1_Batch_1_Combined_Revision_and_Strict_Assessment.pdf",
+        );
     });
 });
