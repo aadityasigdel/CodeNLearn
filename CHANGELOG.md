@@ -8,6 +8,10 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+### Added (R3 Real Browser Gates — Task 1)
+- Added `@playwright/test` as a development dependency, Chromium project configuration, and a Vite production-preview server at `http://127.0.0.1:4173` for future specs under `tests/r3/`.
+- Added Playwright artifact ignores and a skipped placeholder spec; no browser scenarios or application behavior changes were made. Chromium installation and `npx playwright test --list` passed; the Playwright runner completed with the placeholder skipped.
+
 ### Fixed (GitHub Pages Deployment)
 - Replaced the Jekyll/source-root deployment with a Vite build that tests and lints the frontend, builds using the GitHub Pages project path, publishes only `dist/`, and creates `404.html` for React Router deep links.
 - Split artifact upload and deployment into separate jobs and removed the invalid cross-job artifact ID reference. The second workflow now validates PRs/manual runs without competing to deploy.
