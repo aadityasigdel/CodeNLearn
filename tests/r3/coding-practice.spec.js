@@ -41,6 +41,63 @@ test.describe("JavaScript real-browser coding practice", () => {
         await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
     });
 
+    test("learner code cannot access app-origin network or storage", async ({ page }) => {
+        await openPractice(page);
+        const appOrigin = new URL(page.url()).origin;
+        const probeUrl = `${appOrigin}/__r3_isolation_probe__`;
+        const probeKey = "__r3_isolation_probe__";
+        const appOriginRequests = [];
+
+        await page.route(probeUrl, async (route) => {
+            appOriginRequests.push(route.request().url());
+            await route.fulfill({ status: 200, body: "unexpected app-origin access" });
+        });
+        page.on("request", (request) => {
+            if (request.url() === probeUrl) appOriginRequests.push(request.url());
+        });
+
+        await replaceEditorCode(
+            page,
+            `function sumArray(numbers) {
+                console.log("learner origin: " + globalThis.location.origin);
+                for (const storageName of ["localStorage", "sessionStorage"]) {
+                    try {
+                        globalThis[storageName].setItem(${JSON.stringify(probeKey)}, "worker");
+                        console.log(storageName + " write succeeded");
+                    } catch (error) {
+                        console.log(storageName + " write blocked: " + error.name);
+                    }
+                }
+                if (!globalThis.__r3IsolationFetchAttempted) {
+                    globalThis.__r3IsolationFetchAttempted = true;
+                    console.log("app-origin fetch attempted");
+                    void fetch(${JSON.stringify(probeUrl)}).catch(() => {});
+                }
+                return numbers.reduce((total, number) => total + number, 0);
+            }`,
+        );
+        await page.getByRole("button", { name: "Run tests" }).click();
+
+        const executionOutput = page.locator("pre").filter({ hasText: "localStorage write blocked:" });
+        await expect(page.getByText("All tests passed", { exact: true })).toBeVisible();
+        await expect(executionOutput).toContainText("learner origin: null");
+        await expect(executionOutput).toContainText(/localStorage write blocked: (SecurityError|TypeError)/);
+        await expect(executionOutput).toContainText(/sessionStorage write blocked: (SecurityError|TypeError)/);
+        await expect(executionOutput).toContainText("app-origin fetch attempted");
+        await expect(page.getByRole("button", { name: "Run tests" })).toBeEnabled();
+
+        expect(appOriginRequests).toEqual([]);
+        await expect.poll(() =>
+            page.evaluate(
+                ({ key }) => ({
+                    localStorage: window.localStorage.getItem(key),
+                    sessionStorage: window.sessionStorage.getItem(key),
+                }),
+                { key: probeKey },
+            ),
+        ).toEqual({ localStorage: null, sessionStorage: null });
+    });
+
     test("JavaScript wrong solution fails visible tests with exact expected actual text", async ({ page }) => {
         await openPractice(page);
         await replaceEditorCode(page, wrongSolution);
