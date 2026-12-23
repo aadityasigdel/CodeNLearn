@@ -17,7 +17,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 | **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Release gate passed** (unit and Playwright Chromium verification; 17 real-browser tests) |
 | **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Complete** (editorial structure, authoritative references, accessibility labels, and automated validation verified) |
 | **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Complete** (cross-content search, deterministic review queue, readiness signals, recommendations, and mock-interview workflow verified) |
-| **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Implementation complete for approved scope; CI/database/deployment and Prisma audit gates remain** |
+| **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Complete for approved scope** (local/CI PostgreSQL, health/readiness, Pages deployment, and browser gates verified; Prisma/security decisions remain) |
 
 *Note: Release **R1 (Stable Foundation)** covers Phases 0–2 (executed as controlled R1 batches **B0 → B1a/B1b/B1c → B2 → B3 → B4**, followed by Phase 2 content schema foundations). Frontend-first/local-first releases are **R1–R5**; **R6** is the optional backend/public expansion release.*
 
@@ -133,7 +133,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 - **Dependencies:** Phases 1–6 stable; explicit product & security architecture approval for backend hosting/DB ops.
 - **Exit Criteria:** For the approved backend scope, API integration/security tests pass and every administrative mutation is enforced by server-side authentication and authorization. Automated server-side code grading is explicitly excluded by [docs/architecture/BACKEND_ARCHITECTURE.md](docs/architecture/BACKEND_ARCHITECTURE.md) and requires a separate security design/ADR before implementation.
 - **Risks:** Operational cost, database migrations, and remote code execution (RCE) risks in server-side grading.
-- **Remaining Release Gates:** Re-run and verify the GitHub Pages static frontend deployment after the workflow update. Complete the security review and verify provider privacy controls before release. Automated server-side grading is deferred pending a dedicated security design/ADR. Account recovery and backend/database production deployment remain outside the current authorization.
+- **Remaining Release Gates:** Complete the security review and verify provider privacy controls before release. Automated server-side grading is deferred pending a dedicated security design/ADR. Account recovery, backend/database production hosting, and Prisma audit remediation remain outside the current authorization.
 
 ### Current verified release-gate state
 
@@ -141,4 +141,5 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 - Backend unit tests, Prisma 7.10.1 client generation, API health/readiness tests, request-ID tests, and schema validation pass locally.
 - CI workflows provision disposable PostgreSQL, run backend integration tests, probe `/health` and `/ready`, run frontend/browser gates, and block Pages deployment until those jobs pass.
 - Merged PR #4 CI confirmation: `build`, `browser`, and `backend` jobs completed successfully for commit `ef8af3495375592e086f90f4a04fc0894f7498f3`.
+- GitHub Pages deployment run #13 completed successfully for merge commit `2876cbed8834d79fc826b75dc0636efdc553d954`; `build`, `backend`, `browser`, and `deploy` jobs all passed.
 - Remaining items requiring external execution or owner decision are recorded in [ENGINEERING_REMEDIATION_TRACKER.md](quality/ENGINEERING_REMEDIATION_TRACKER.md).
