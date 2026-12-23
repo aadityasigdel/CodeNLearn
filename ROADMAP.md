@@ -16,7 +16,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 | **Phase 3** | Learning Academy | **R2 — Learning Academy** | **Complete** (Data-driven Python 6 lessons + 6 quizzes, shared renderers, Study Space, export/import) |
 | **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Release gate passed** (unit and Playwright Chromium verification; 17 real-browser tests) |
 | **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Complete** (editorial structure, authoritative references, accessibility labels, and automated validation verified) |
-| **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Implementation and automated validation complete; final release review remains** |
+| **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Complete** (cross-content search, deterministic review queue, readiness signals, recommendations, and mock-interview workflow verified) |
 | **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Implementation complete for approved scope; CI/database/deployment and Prisma audit gates remain** |
 
 *Note: Release **R1 (Stable Foundation)** covers Phases 0–2 (executed as controlled R1 batches **B0 → B1a/B1b/B1c → B2 → B3 → B4**, followed by Phase 2 content schema foundations). Frontend-first/local-first releases are **R1–R5**; **R6** is the optional backend/public expansion release.*
@@ -115,7 +115,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 - **Deliverables:** Client-side search across lessons, coding challenges, and interview questions; flashcard & active-recall mode; confidence self-rating; deterministic spaced-repetition review queue; weak-topic/readiness signals; timed mock interview setup (one or more tracks, count, duration), automatic timeout/manual finish, answer review, and personalized recommendations.
 - **Dependencies:** Phase 3–5 content volume and local attempt history.
 - **Implementation:** Search, learning analytics, review schedules, and mock-interview history are local-first and offline-capable. The Study Space schema is now version 2; version 1 backups migrate with empty defaults for the new fields.
-- **Exit Criteria:** Search spans all current indexed lessons/challenges/interview questions; interval calculations and queue ordering are unit-tested; mock timeout, selected duration, attempted/unattempted counts, and revealed answers are component-tested.
+- **Exit Criteria:** Search spans all current indexed lessons/challenges/interview questions; interval calculations and queue ordering are unit-tested; mock timeout, selected duration, attempted/unattempted counts, revealed answers, and readiness/recommendation outcomes are tested.
 - **Risks:** `localStorage` ~5 MB quota pressure if attempt history grows large; triggers IndexedDB adapter evaluation (`ADR-005`).
 
 ---
