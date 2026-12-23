@@ -4,16 +4,16 @@
 
 ---
 
-## 1. Current vs. Planned Test Infrastructure
+## 1. Current Test Infrastructure
 
 | Layer | Current Baseline (`ec18826`) | Target Stack (R1 / Phase 2+) |
 |---|---|---|
-| **Test Runner** | **None** (`package.json` has no `test` script) | **Vitest** (`npm test` for frontend tests under `src/`; backend tests via `npm --prefix server test`) |
-| **Component / DOM Testing** | **None** | **React Testing Library** (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event` v14+, `jsdom`) |
-| **Browser E2E Testing** | **None** | **Playwright** (`@playwright/test` with Vite `webServer` config) — Phase 3+ |
-| **Lint / Static Check** | ESLint `^9.9.0` configured (`npm run lint`), **unexecuted** (`node_modules` missing) | `npm run lint` + build-time content schema validation |
+| **Test Runner** | Vitest 5 | `npm test` for frontend; `npm --prefix server test` for backend integration when PostgreSQL is available; `npm --prefix server run test:unit` for database-independent tests |
+| **Component / DOM Testing** | React Testing Library, jest-dom, user-event, jsdom | Active across `src/__tests__/` |
+| **Browser E2E Testing** | Playwright Chromium | Active under `tests/r3/`; CI runs the complete suite |
+| **Lint / Static Check** | ESLint 9 | `npm run lint` plus build-time content validation |
 
-*Verification disclosure: No tests exist or have been executed in the current `ec18826` baseline.*
+*Current verification: frontend tests, lint, content validation, production build, browser tests, and backend integration/unit tests pass locally. The backend suite passed against disposable `codenlearn_test`; CI also provisions a disposable PostgreSQL service database.*
 
 ---
 
@@ -46,6 +46,7 @@
 - **Automated A11y Checks:** Integrate `vitest-axe` / `@axe-core/playwright` (Phase 3+) to catch missing `alt` text, unlabeled inputs, invalid ARIA roles, and contrast issues against **WCAG 2.2 AA** ([docs/requirements/ACCESSIBILITY.md](docs/requirements/ACCESSIBILITY.md)).
 - **Keyboard Smoke Checks:** Verify full `Tab` / `Shift+Tab` / `Enter` / `Escape` navigation on mobile menus, quiz radios, modal dialogs, and CodeMirror editors.
 - **Browser Matrix:** Latest evergreen Chromium, Firefox, and Safari/WebKit (plus 375px mobile viewport checks).
+- **Current smoke coverage:** Chromium verifies mobile navigation keyboard behavior, primary headings, learning routes, and coding-practice worker flows. Full axe-based WCAG scanning remains a release follow-up.
 
 ---
 
@@ -67,3 +68,5 @@ Before any release or batch is declared complete:
 4. Run `npm run build` → clean Vite production build.
 5. Smoke-test `npm run preview` across affected routes without a backend running.
 6. Report **only** commands actually executed after the final edit. See [docs/releases/RELEASE_CHECKLIST.md](docs/releases/RELEASE_CHECKLIST.md).
+
+GitHub Actions additionally runs frontend tests/lint/build, Chromium Playwright tests, backend PostgreSQL integration tests, and `/health` plus `/ready` probes before Pages deployment.

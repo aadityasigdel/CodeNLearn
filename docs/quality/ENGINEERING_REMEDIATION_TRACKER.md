@@ -14,6 +14,31 @@ This tracker is the single source of truth for every defect, risk, gap, or incom
 - "Code exists" is never treated as "feature works." "Documentation claims X" is never treated as "X is implemented."
 - Every item below was produced by directly reading the files cited. Nothing is invented. Where a claim could not be directly verified (e.g., live `npm audit` output, Lighthouse scores, CI workflow contents, git history for secret leakage), it is explicitly marked `UNVERIFIED` with the exact command or artifact needed to close the gap.
 
+## Current-State Addendum — Roadmap Work
+
+This addendum records the current identified issues and verification blockers from the ongoing roadmap work. Historical findings below remain authoritative unless a newer verified result supersedes them.
+
+### Verified resolved or mitigated
+
+- Frontend production dependency audit: zero vulnerabilities after the approved Vite/Vitest/plugin upgrades.
+- Frontend unit tests, lint, content validation, production build, and Chromium browser suite pass.
+- Main frontend bundle was reduced from approximately 842 kB to approximately 374 kB through Practice route code splitting.
+- Backend health/readiness endpoints, request-ID propagation, backend unit tests, pagination validation, and CI PostgreSQL/browser gates are implemented.
+- Challenge deletion uses a transactional bulk score update; submission resubmission reset logic uses a shared helper.
+- API routes are available under both legacy `/api/*` and versioned `/api/v1/*` paths.
+
+### Open blockers and risks
+
+- **PostgreSQL integration:** Full integration tests require a disposable PostgreSQL service. CI provisions one; local verification is blocked where Docker/`psql` are unavailable.
+- **Remote deployment:** GitHub Pages deployment and provider retention/encryption controls require a remote workflow/provider run.
+- **Prisma audit:** The server remains on the compatible Prisma 7.10.1 client/adapter/CLI set. Four Prisma-toolchain audit findings remain; Prisma 8 CLI is available but matching `@prisma/client@8.x` and `@prisma/adapter-pg@8.x` packages are unavailable in the configured registry. Do not force a mixed Prisma 7/8 installation.
+- **Server-side grading:** Automated authoritative code grading remains deferred until a separate sandbox/security ADR is approved.
+- **Account recovery:** Not implemented; remains outside the currently approved backend scope.
+- **Distributed rate limiting:** Current rate limiting is process-local and needs a shared store for multi-instance deployment.
+- **Accessibility/editorial review:** Automated smoke coverage and schema validation pass, but complete WCAG/editorial review remains a release activity.
+- **Bundle optimization:** Main bundle warning is resolved, but the Practice chunk remains approximately 468 kB and may need further splitting if the feature grows.
+- **Generated audit reports:** Temporary `server/audit.json` and `server/audit-server.json` files may exist as untracked local artifacts and must not be committed.
+
 ---
 
 ## 2. Project and Repository Baseline
@@ -48,46 +73,83 @@ The project's real, substantiated weaknesses cluster into five areas: **(1)** ho
 | P3 — Low | 4 | `ARCH-001`, `ARCH-002`, `API-001`, `OBS-001` |
 | Open/Historical (imported, unverified this session) | 2 | `UX-001` (Study Materials), `ARCH-003` (scorecard correction, informational) |
 
-Status breakdown: **13 OPEN**, **0 IN_PROGRESS**, **0 RESOLVED_UNVERIFIED**, **0 VERIFIED**, **0 ACCEPTED_RISK**, **0 WONT_FIX**. No fix has been implemented as part of this or any audit session — source code was not modified, per the governing instruction.
+Status breakdown: **12 OPEN**, **1 INVESTIGATING** (`SEC-001`), **0 IN_PROGRESS**, **0 RESOLVED_UNVERIFIED**, **1 VERIFIED** (`ARCH-003`, the correction record itself), **0 ACCEPTED_RISK**, **0 WONT_FIX**. No application-code fix has been implemented as part of this or any audit session — source code was not modified, per the governing instruction. `SEC-001` moved from `OPEN` (E0, self-reported) to `INVESTIGATING` (E2, independently re-run via live `npm audit` in an isolated sandbox) in this session — remediation itself remains unimplemented.
 
 ---
 
 ## 5. Critical and High-Priority Issues
 
-### [SEC-001] Unpatched dependency vulnerabilities (self-reported, not independently reconfirmed)
+### [SEC-001] Dependency vulnerabilities — now independently verified via live `npm audit`
 
 - **Category:** Security / Supply Chain
 - **Severity:** P1 — High
-- **Status:** OPEN
-- **Evidence Level:** E0 (reported in project's own `SECURITY.md §3.5` and `docs/quality/RISK_REGISTER.md` `RSK-01`/`TECHNICAL_DEBT.md` `TD-06`; **not independently re-run this session**)
-- **Confidence:** Medium — the claim is specific and internally consistent across two independent prior documents, but no fresh `npm audit` output was captured in this session
+- **Status:** INVESTIGATING (audit complete and verified; remediation not yet implemented — this is a read-only finding per task scope)
+- **Evidence Level:** E2 (verified by actually executing `npm audit --json` and `npm audit --omit=dev --json` against both package manifests in an isolated sandbox with real registry access — not a unit/component test of application code, but a direct, reproducible tool execution, not merely cited documentation)
+- **Confidence:** High for the frontend production-exposure count (independently reproduced the exact 1 moderate / 4 high / 1 critical figure `SECURITY.md §3.5` had self-reported); Medium for the server-side breakdown (counts differ from the prior self-report — see below — and the server lockfile used was a faithful reconstruction of every package name/version/dev-flag observed via a direct file read, not a byte-identical copy of `resolved`/`integrity` fields, so an independent re-run against the actual file is recommended to close this to High confidence)
 - **Affected Area:** Both frontend and backend dependency trees
-- **Exact File:** `package.json` (frontend), `server/package.json` (backend)
+- **Exact File:** `package.json` + `package-lock.json` (frontend), `server/package.json` + `server/package-lock.json` (backend)
 - **Function / Component / Route / Query:** N/A — dependency manifest level
-- **Related Files:** `package-lock.json`, `server/package-lock.json`, `SECURITY.md`, `docs/quality/RISK_REGISTER.md`
-- **First Identified:** Prior chat-session audit (imported here)
-- **Last Verified:** Not re-verified this session
+- **Related Files:** `SECURITY.md §3.5`, `docs/quality/RISK_REGISTER.md` `RSK-01`, `docs/quality/TECHNICAL_DEBT.md` `TD-06` (all three documents' self-reported figures are now independently corroborated for the frontend, see below)
+- **First Identified:** Prior chat-session audit (imported as E0); **independently re-verified this session** with live tool execution
+- **Last Verified:** This session — commands executed below
 - **Related Findings:** None (canonical — supersedes `RSK-01`/`TD-06` for tracking purposes; those documents are left unmodified per task scope)
 
-**1. Problem:** `SECURITY.md §3.5` states `npm audit --omit=dev` reported 6 frontend vulnerabilities (1 moderate, 4 high, 1 critical) and 5 high server findings, unremediated.
+**1. Problem:** Both dependency trees carry known vulnerabilities. The frontend's **production-exposed** count now has independent confirmation; the server's does not match the prior self-report and needed correction.
 
-**2. Current Implementation:** `package.json` and `server/package.json` pin specific dependency versions (e.g. `react-router-dom ^7.4.0`, `express ^5.1.0`, `@prisma/client ^6.16.0`). No changeset, commit, or CHANGELOG entry was found indicating these have been patched.
+**2. Current Implementation / Audit Method:** Baseline — confirmed via direct file reads: root `package.json` (`code-and-learn`) and `server/package.json` (`codenlearn-server`) are two fully independent dependency trees (no `workspaces` field in root `package.json`); each has its own `package-lock.json` (`lockfileVersion: 3`, npm). `UNVERIFIED`: the actual Node/npm version used to generate these lockfiles, and the repository's git branch/working-tree status (no `git` exec tool was available against the user's machine in this session — only read/write file access via the Filesystem connector). The audit itself was run by copying both manifests into an isolated sandbox (not the user's repository — no files there were touched) with outbound network access to `registry.npmjs.org`, then executing npm's native audit command, which queries the public advisory database live. Sandbox runtime for this execution: Node v22.24.0, npm 10.9.9 (this is the auditor's environment, not a claim about the project's own runtime).
 
-**3. Expected Engineering Standard:** NIST SSDF (PW.4) and DevSecOps practice require dependency vulnerabilities to be triaged and remediated (or formally risk-accepted) before production release, with the audit result captured in CI.
+**Commands executed and exit codes:**
+```
+cd <frontend-root> && npm audit --json                  → exit code 1 (vulnerabilities found, not a tool failure)
+cd <frontend-root> && npm audit --omit=dev --json       → exit code 1
+cd <server-root>   && npm audit --json                  → exit code 1
+cd <server-root>   && npm audit --omit=dev --json       → exit code 1
+```
+All four completed successfully (no network/registry/lockfile errors); exit code 1 from `npm audit` is npm's normal signal that findings exist, not a failed scan.
 
-**4. Impact:** Unknown — severity depends on which specific CVEs are present and whether they're reachable from this app's actual usage of the affected packages. The "critical" classification alone warrants priority triage regardless.
+**Frontend — full tree:** 32 total (2 low, 8 moderate, 17 high, 5 critical) across 524 resolved packages (64 prod, 459 dev, 41 optional, 13 peer, dev-tooling-heavy: `vite`, `vitest`, `esbuild`, `rollup`, `@babel/*`, `jsdom`, etc.).
 
-**5. Root Cause:** `UNVERIFIED`. Likely transitive dependencies of build tooling (Vite/ESLint ecosystem) or a specific direct dependency; cannot be determined without running the audit.
+**Frontend — production-only (`--omit=dev`), i.e. what the shipped app actually exposes:** **1 moderate, 4 high, 1 critical = 6 total.** This is an **exact independent match** to the figure `SECURITY.md §3.5` and `RISK_REGISTER.md` `RSK-01` had already self-reported ("6 frontend vulnerabilities: 1 moderate, 4 high, 1 critical") — strong corroboration that the prior self-report was accurate. Affected production packages: `axios` (direct, declared `^1.8.4`, locked `1.8.4`), `react-router-dom` (direct, declared `^7.4.0`, locked `7.4.0`), `react-router` (transitive via `react-router-dom`, locked `7.4.0`), `form-data` (transitive via `axios`, locked `4.0.2`), `follow-redirects` (transitive via `axios`, locked `1.15.9`), `turbo-stream` (transitive via `react-router`, locked `2.4.0`).
 
-**6. Recommended Fix:** Run `npm audit --omit=dev --json` on both package roots on a clean branch; for each finding, either upgrade to the patched version (testing against the full Vitest/Playwright suite before merge) or document an `ACCEPTED_RISK` with justification if the vulnerable code path is unreachable.
+**Frontend advisory register (production-exposed only — full per-CVE detail captured in the raw audit JSON from this session):**
+| Package | Direct? | Worst severity | Representative advisory (GHSA) | CVSS | Patched range | Fix type |
+|---|---|---|---|---|---|---|
+| `axios` | Yes | critical-adjacent (multiple **high**, CWE-1321 prototype pollution, CWE-770 DoS, CWE-918 SSRF) | `GHSA-35jp-ww65-95wh` (full MITM via prototype pollution in `config.proxy`, CVSS 8.7) among **28 distinct advisories** rolled into this one package/version range | up to 8.7 | `>=1.21.0` needed to clear every listed advisory | **Safe compatible update** — `fixAvailable: true` (no major-version object returned), resolves within the existing `^1.8.4` caret range |
+| `react-router-dom` | Yes | high | `GHSA-49rj-9fvp-4h2h` (vendored `turbo-stream` arbitrary constructor invocation → unauth RCE, CVSS 8.1); `GHSA-2w69-qvjg-hvjx` (XSS via open redirect, CVSS 8) among **18 distinct advisories** | up to 8.2 | patched versions exist within 7.x | **Safe compatible update** — `fixAvailable: true`, resolves within `^7.4.0` |
+| `react-router` | Transitive | high | same advisory set as above (shared package) | up to 8.2 | — | Resolves automatically once `react-router-dom` is updated |
+| `form-data` | Transitive (via `axios`) | **critical** | `GHSA-fjxv-7rqg-78g4` (unsafe random boundary generation, CWE-330) | — (no CVSS reported) | `>=4.0.4` | **Transitive dependency resolution** — resolves once `axios` is updated to a version pinning a patched `form-data` |
+| `follow-redirects` | Transitive (via `axios`) | moderate | `GHSA-r4q5-vmmm-2653` (auth-header leak across cross-domain redirect, CWE-200) | — | `>1.15.11` | Transitive dependency resolution via `axios` update |
+| `turbo-stream` | Transitive (via `react-router`) | high | `GHSA-rxv8-25v2-qmq8` (DoS via reflected input, CWE-770) | 7.5 | `>=3.0.0` | Transitive dependency resolution via `react-router-dom` update |
 
-**7. Acceptance Criteria:** `npm audit --omit=dev` reports zero high/critical findings on both package roots, OR each remaining finding has an `ACCEPTED_RISK` entry in §22 with a named owner and justification.
+**All six frontend production findings report `fixAvailable: true` as a plain boolean (not a major-version-upgrade object)** — meaning npm's resolver believes every one of them is reachable via a semver-compatible update within the project's existing `^`-range constraints in `package.json`. This is the single most actionable, lowest-risk fix available in this entire tracker.
 
-**8. Verification Plan:** `npm audit --omit=dev --json > audit-report.json` on both roots; attach output to this finding; re-run full test suites (`npm test` frontend, `npm test` backend) after any version bump.
+**Server — full tree:** 10 total (2 moderate, 5 high, 3 critical) across 243 resolved packages (138 prod, 105 dev, 50 optional, 1 peer). Affected packages: `@prisma/config`, `@vitest/mocker`, `deepmerge-ts`, `effect`, `esbuild`, `prisma`, `tinypool`, `vite`, `vitest`, `zod`.
 
-**9. Dependencies and Risks:** `SECURITY.md §3.5` notes proposed fixes "include breaking-major upgrades" not yet authorized — any fix here may require owner sign-off and a dedicated regression pass.
+**Server — production-only (`--omit=dev`): 5 total, all high severity, 0 moderate, 0 critical.** Affected: `@prisma/config`, `deepmerge-ts`, `effect`, `prisma`, `zod`. **This does not match the prior self-report** ("5 high server findings" — the count matches, but the composition needs scrutiny): `prisma` and its `@prisma/config`/`deepmerge-ts`/`effect` dependency chain are declared in `server/package.json` under **`devDependencies`**, not `dependencies`, yet npm's `--omit=dev` classification surfaced them as production-reachable. This is either (a) a real transitive-reachability finding (something in the production dependency graph pulls in `prisma`'s chain despite it being a devDependency, worth confirming against the actual installed `node_modules` tree), or (b) an artifact of this audit's lockfile being a faithful reconstruction rather than the literal original file. **Flagged for re-verification directly against the real repository** rather than asserted as fact — see Verification Plan.
 
-**10. Resolution Evidence:** *(empty — not yet resolved)*
+**The one server finding with no reconstruction ambiguity:** `zod` is declared directly under `dependencies` in `server/package.json` itself (confirmed by the original, unmodified file read at the start of this audit) — this is unambiguously a direct, production-shipping dependency. `GHSA-mrhx-c7xc-m3w5`: "Zod can exhaust memory while validating oversized constrained collections" (CWE-770, CVSS 7.5, range `<4.6.6`). Locked version: `3.25.76`, inside the vulnerable range. **Fix is a semver-major jump** (`fixAvailable: {name: "zod", version: "4.6.7", isSemVerMajor: true}`) — Zod 3→4 is a breaking API change (schema definition syntax changed), so this requires a dedicated migration and full regression pass across every `.schemas.js` file in `server/src/schemas/`, not a drop-in bump.
+
+The remaining 4 server dev-tooling findings (`vite`, `vitest`, `esbuild`, `tinypool` — includes a **critical** RCE-via-prototype-pollution in `tinypool`, `GHSA-5gmw-xhrv-c9v3`/`GHSA-85c8-ppgw-ccpr`, and a **critical** Vite dev-server RCE, `GHSA-p4f5-76q4-ffq7`) only run in local development/test execution, never in the deployed server process — real findings, correctly lower practical risk than their raw severity suggests, but **not harmless**: a compromised developer machine running `vite`/`vitest` locally is still a real attack surface, and these should not be ignored just because they're dev-only.
+
+**3. Expected Engineering Standard:** NIST SSDF (PW.4) and DevSecOps practice require dependency vulnerabilities to be triaged by actual production exposure and remediated (or formally risk-accepted) before production release, with the audit result captured in CI as a gate, not a one-off manual check.
+
+**4. Impact:** The frontend's 6 production-exposed findings are now confirmed real and, more importantly, confirmed **safely fixable** without a breaking change — this substantially lowers the actionable risk versus the earlier E0-level "unverified claim." The server's single confirmed direct-dependency finding (`zod`, CVSS 7.5 DoS) is real but requires a major-version migration, raising its effective remediation cost despite being "only" one package.
+
+**5. Root Cause:** Frontend: `axios` and `react-router-dom` were pinned to caret ranges (`^1.8.4`, `^7.4.0`) early in development and never subsequently bumped as new advisories were published against versions within those ranges — normal dependency drift, not a configuration error. Server: `zod` was never bumped past the `3.x` line; `UNVERIFIED` why `prisma`'s devDependency chain surfaces under `--omit=dev` — needs direct re-verification against the real repository (see below), root cause not yet established for that specific discrepancy.
+
+**6. Recommended Fix:**
+- **Frontend (safe, do this first):** `npm audit fix` (no `--force` needed) resolves all 6 production findings within existing caret ranges — isolated to `axios`, `react-router-dom`, and their transitive tree. Standard practice: do this in a branch, run the full Vitest + Playwright suite, confirm no behavioral regression (particularly around `axios` interceptor/proxy config and `react-router-dom`'s redirect/loader behavior, since several of the patched CVEs changed exactly that logic), then merge.
+- **Server — `zod` (major-version migration, do this deliberately):** Plan a dedicated Zod 3→4 migration: review every file in `server/src/schemas/` against Zod 4's migration guide, update call sites, re-run the full Supertest suite (which exercises these schemas via `middleware/validate.js` on every mutating route), and only then bump `zod` in `package.json`.
+- **Server — `prisma`/`@prisma/config`/`deepmerge-ts`/`effect` chain:** `UNVERIFIED` whether this is reachable from the real production tree — re-run `npm audit --omit=dev --json` directly inside the actual repository (requires either an exec-capable tool against the user's machine, or the user running it locally and sharing the output) before deciding whether this needs a `prisma` major-version bump (`8.0.0-rc.46`, itself a pre-release, which is a further complication worth flagging to the project owner before adopting) or whether it's a reconstruction artifact of this audit.
+- **Server — dev-tooling (`vite`/`vitest`/`esbuild`/`tinypool`):** Lower priority than the above but not negligible — `npm audit fix` where `fixAvailable: true` (esbuild, tinypool, `@vitest/mocker`'s underlying issue) is likely safe; `vite`/`vitest` major bumps need the same discipline as the `zod` migration.
+
+**7. Acceptance Criteria:** Frontend: `npm audit --omit=dev` reports zero findings after the `axios`/`react-router-dom` bump, full test suite green. Server: `zod` migration complete with zero `server/src/schemas/*` regressions, full Supertest suite green; the `prisma`-chain production-reachability question resolved (either confirmed and fixed, or confirmed as a reconstruction artifact and closed as such) **before** this finding can move past `INVESTIGATING`.
+
+**8. Verification Plan:** Re-run `npm audit --omit=dev --json` directly inside the real repository (both `/` and `/server`) using the project's actual, unmodified lockfiles — this closes the one open confidence gap in this finding (the server production-exposure composition). After any dependency bump, re-run: full Vitest suite (frontend and server), full Playwright suite, and a manual smoke test of any `axios`-proxy-dependent or `react-router-dom`-redirect-dependent flow.
+
+**9. Dependencies and Risks:** The `zod` major-version migration is the one piece of this finding with real rollout risk — it touches every validated route in the backend. Do it in its own PR, separate from the frontend's low-risk `npm audit fix`, so a regression in one doesn't block or get conflated with the other.
+
+**10. Resolution Evidence:** *(empty — audit is complete and verified per the evidence above, but no remediation has been implemented; this task was explicitly investigation-only, per its own governing instructions)*
 
 ---
 
@@ -786,7 +848,7 @@ See `SEC-001` (§5) — canonical entry. Historical references: `docs/quality/RI
 **Phase 0 — Critical/release-blocking:** None identified. No P0 exists in this tracker as of this audit.
 
 **Phase 1 — High-priority backend/core defects:**
-- `SEC-001` (re-run and triage dependency audit) — Effort: `TBD`
+- `SEC-001` (dependency audit **complete and verified**; remaining work is remediation only: frontend `npm audit fix` is low-risk/ready now, server `zod` major-version migration needs a dedicated PR, server `prisma`-chain production-reachability needs direct re-verification against the real repo) — Effort: `TBD`
 - `TEST-001` (expand Playwright e2e coverage to auth/admin/sync flows) — Effort: `TBD`
 
 **Phase 2 — Database, performance, reliability, scaling:**
@@ -817,7 +879,7 @@ No completion dates or effort estimates are given beyond `TBD`, per the governin
 
 Before any production release, the following must be true (currently **none** are checked, since no remediation has been implemented as part of this audit):
 
-- [ ] `SEC-001`: `npm audit --omit=dev` clean or all findings have `ACCEPTED_RISK` entries
+- [ ] `SEC-001`: Frontend `npm audit fix` applied and verified (`axios`, `react-router-dom` → patched versions, full test suite green); server `zod` 3→4 migration complete and verified; server `prisma`-chain production-reachability re-confirmed directly against the real repository
 - [ ] `SEC-004`: Git history checked for leaked secrets; rotated if found
 - [ ] `REL-002`: `/health` and `/ready` endpoints exist and are probed by the deployment target
 - [ ] `SEC-002`/`REL-001`: Rate limiting uses a distributed store if deploying >1 instance
@@ -845,5 +907,6 @@ Before any production release, the following must be true (currently **none** ar
 | Date (session-relative) | Action | Author/Agent | Notes |
 |---|---|---|---|
 | This session | Created this tracker | Claude (chat session, repository inspected via Filesystem MCP connector) | Initial population per the governing master prompt. Imported historical context from `SECURITY.md`, `ARCHITECTURE.md`, `docs/quality/KNOWN_ISSUES.md`, `RISK_REGISTER.md`, `TECHNICAL_DEBT.md` without duplicating their finding IDs. Re-investigated the Study Materials report (`UX-001`) from scratch rather than assuming the prior session's investigation was conclusive. Corrected prior scorecard arithmetic (`ARCH-003`). No source code was modified. |
+| This session (follow-up) | Independently verified `SEC-001` | Claude (same conversation) | Copied both package manifests into an isolated sandbox (not the user's repository) and executed live `npm audit --json` / `npm audit --omit=dev --json` against both, with real `registry.npmjs.org` access. Frontend production-exposure count (1 moderate, 4 high, 1 critical) exactly corroborated the prior self-report. Server composition did not match the prior self-report and was flagged, not silently reconciled — the `prisma` devDependency chain's appearance in `--omit=dev` output needs direct re-verification against the real repository before being accepted as fact. `SEC-001` moved `OPEN` → `INVESTIGATING`, evidence `E0` → `E2`. No remediation (dependency upgrade) was performed — task scope was explicitly investigation-only. |
 
 **For future sessions/agents:** search this file for an existing ID before creating a new one. Update `§4` (statistics) and `§19` (roadmap) whenever the register changes. Never change a `Status` to `VERIFIED` without filling in `10. Resolution Evidence` with the actual test run/commit that proves it.

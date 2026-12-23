@@ -2,7 +2,7 @@
 
 **Code N Learn** (`code-and-learn`) is a browser-based coding education and technical interview preparation platform built with React 18, Vite, Tailwind CSS, and React Router.
 
-> **Current Project Status:** R2–R5 learning features are implemented. Phase 7 auth, resource APIs, and optional Study Space cloud sync are implemented and tested against disposable `codenlearn_test`. The static GitHub Pages workflow builds and publishes the Vite `dist/` output; the current workflow repair still needs a successful GitHub Actions run. The backend is not deployed.
+> **Current Project Status:** R2–R5 learning features and the approved Phase 7 backend scope are implemented. Frontend tests, lint, content validation, production build, Chromium browser tests, backend integration tests, and CI release workflows are in place. GitHub Pages deployment still requires a remote/CI run; the backend is not deployed.
 
 ---
 
@@ -24,12 +24,12 @@ Verified directly against `package.json`, `package-lock.json`, and `src/`:
 
 - **UI Runtime:** React `^18.3.1`, React DOM `^18.3.1` (JavaScript / JSX)
 - **Routing:** `react-router-dom` `^7.4.0` (`BrowserRouter`)
-- **Build Tool:** Vite `^5.4.1` with `@vitejs/plugin-react` `^4.3.1`
+- **Build Tool:** Vite `^8.4.5` with `@vitejs/plugin-react` `^6.4.0`
 - **Styling:** Tailwind CSS `^3.4.13`, PostCSS `^8.4.47`, Autoprefixer `^10.4.20`
 - **Linting:** ESLint `^9.9.0` (flat config in `eslint.config.js`)
 - **HTTP Client:** Native `fetch` through the shared API client
 - **Coding UI:** CodeMirror 6, Python language support, and structured practice/interview data modules
-- **Optional Backend:** Node.js 22+, Express 5, Prisma 6, and PostgreSQL (`server/package.json`)
+- **Optional Backend:** Node.js 22+, Express 5, Prisma `7.10.1`, PostgreSQL, and the Prisma PostgreSQL adapter (`server/package.json`)
 
 *(Original Vite template note preserved: `@vitejs/plugin-react` uses Babel for Fast Refresh.)*
 
@@ -93,9 +93,9 @@ CodeNLearn/
 
 ## Current Limitations
 
-1. **Integrated release gates:** Content/editorial review and end-to-end release checks remain pending across the modernization phases.
+1. **Integrated release gates:** Automated frontend, browser, backend-unit, and local PostgreSQL integration gates pass; editorial review, CI confirmation, and hosted deployment remain pending.
 2. **Deployment verification:** The Pages build and artifact layout have been verified locally; a successful GitHub Actions deployment is still required to confirm the hosted site.
-3. **Security / operations:** Dependency audit findings remain unremediated; backend hosting, database retention/encryption controls, and provider privacy settings are not verified.
+3. **Security / operations:** Frontend production dependencies audit clean. Four Prisma-toolchain findings remain deferred; backend hosting, database retention/encryption controls, and provider privacy settings are not verified.
 4. **Deferred product scope:** Automated server-side code grading and account recovery require separate design and approval.
 
 See [docs/quality/KNOWN_ISSUES.md](docs/quality/KNOWN_ISSUES.md) and [docs/quality/TECHNICAL_DEBT.md](docs/quality/TECHNICAL_DEBT.md) for the complete register.

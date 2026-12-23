@@ -20,7 +20,7 @@ Code N Learn operates in **Standalone Local-First Mode** across Phases 1–6:
 | Mode | Trigger | Behavior | Phases |
 |---|---|---|---|
 | **Standalone Mode (Default)** | `VITE_API_URL` unset or empty | Learning Academy, Interview Academy, Coding Practice, and My Study Space (including search, recall reviews, and timed mocks) run fully locally; legacy API views (`Login`, `SignUp`, `Profile`, `Leaderboard`, `Admin`) show clear "Deferred Feature / Backend Unavailable" states instead of failing network calls. | Phases 1–6 |
-| **Connected Mode (Implemented; database verification pending)** | `VITE_API_URL` configured + Phase 7 backend available | Enables accounts, profile/challenge APIs, human submission review, shared leaderboards, and admin management. Local Study Space data remains local; the versioned-snapshot sync design is approved, but implementation is not yet authorized. Automated server-side grading is deferred; the backend does not execute submitted code. | Phase 7 |
+| **Connected Mode (Implemented; operational verification pending)** | `VITE_API_URL` configured + Phase 7 backend available | Enables accounts, profile/challenge APIs, human submission review, shared leaderboards, admin management, and opt-in versioned Study Space sync. PostgreSQL integration runs in CI against a disposable database; production hosting/provider verification remains pending. Automated server-side grading is deferred; the backend does not execute submitted code. | Phase 7 |
 
 ---
 

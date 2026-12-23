@@ -15,9 +15,9 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 | **Phase 2** | Architecture and Shared Foundations | **R1 — Stable Foundation** (Part 3: B3–B4 + Content Schemas) | **Complete** (`B3`–`B4` closed in R1; content schema + validator completed with R2) |
 | **Phase 3** | Learning Academy | **R2 — Learning Academy** | **Complete** (Data-driven Python 6 lessons + 6 quizzes, shared renderers, Study Space, export/import) |
 | **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Release gate passed** (unit and Playwright Chromium verification; 17 real-browser tests) |
-| **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Implementation complete; content-quality and release gates pending** |
-| **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Implementation complete; release gate pending** |
-| **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Partial implementation** (auth/resource APIs and frontend integration are present; migrations and integration tests pass against the disposable test database; release gates remain) |
+| **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Implementation and automated validation complete; editorial/accessibility release review remains** |
+| **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Implementation and automated validation complete; final release review remains** |
+| **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Implementation complete for approved scope; CI/database/deployment and Prisma audit gates remain** |
 
 *Note: Release **R1 (Stable Foundation)** covers Phases 0–2 (executed as controlled R1 batches **B0 → B1a/B1b/B1c → B2 → B3 → B4**, followed by Phase 2 content schema foundations). Frontend-first/local-first releases are **R1–R5**; **R6** is the optional backend/public expansion release.*
 
@@ -122,7 +122,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 
 ### Phase 7 — Public Platform Expansion (Optional Backend)
 
-- **Status Update:** The `server/` source includes auth, profile, challenge, submission/review, leaderboard, user-management, and opt-in Study Space snapshot-sync APIs, with matching frontend integration. The cloud-sync schema, migration, strict payload validation, optimistic concurrency, consent, and conflict resolution are implemented. Frontend tests pass (`23` files / `133` tests), backend tests pass (`8` files / `93` tests), all six Prisma migrations are applied to disposable `codenlearn_test`, and no production database or backend deployment was used.
+- **Status Update:** The `server/` source includes auth, profile, challenge, submission/review, leaderboard, user-management, and opt-in Study Space snapshot-sync APIs, with matching frontend integration. The cloud-sync schema, migration, strict payload validation, optimistic concurrency, consent, and conflict resolution are implemented. Frontend tests pass (`23` files / `134` tests); backend integration and unit tests pass locally against disposable `codenlearn_test` (`9` files / `96` tests); no production database or backend deployment was used.
 - **Goals:** Add optional multi-user, cloud-sync, and authoritative assessment features only when product demand justifies backend operations.
 - **Deliverables (subject to scope reconciliation below):**
   - Re-evaluated or rebuilt backend API + PostgreSQL schema (never reusing insecure patterns from legacy `BackEndCodeNLearn/Server.js` as-is).
@@ -134,3 +134,10 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 - **Exit Criteria:** For the approved backend scope, API integration/security tests pass and every administrative mutation is enforced by server-side authentication and authorization. Automated server-side code grading is explicitly excluded by [docs/architecture/BACKEND_ARCHITECTURE.md](docs/architecture/BACKEND_ARCHITECTURE.md) and requires a separate security design/ADR before implementation.
 - **Risks:** Operational cost, database migrations, and remote code execution (RCE) risks in server-side grading.
 - **Remaining Release Gates:** Re-run and verify the GitHub Pages static frontend deployment after the workflow update. Complete the security review and verify provider privacy controls before release. Automated server-side grading is deferred pending a dedicated security design/ADR. Account recovery and backend/database production deployment remain outside the current authorization.
+
+### Current verified release-gate state
+
+- Frontend unit tests, lint, content validation, production build, Pages-style build, and Chromium browser tests pass locally.
+- Backend unit tests, Prisma 7.10.1 client generation, API health/readiness tests, request-ID tests, and schema validation pass locally.
+- CI workflows provision disposable PostgreSQL, run backend integration tests, probe `/health` and `/ready`, run frontend/browser gates, and block Pages deployment until those jobs pass.
+- Remaining items requiring external execution or owner decision are recorded in [ENGINEERING_REMEDIATION_TRACKER.md](quality/ENGINEERING_REMEDIATION_TRACKER.md).

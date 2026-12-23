@@ -94,7 +94,7 @@ const mockInterview = z
     })
     .strict();
 
-export const studySpaceData = z
+const studySpaceDataSchema = z
     .object({
         schemaVersion: z.literal(2),
         updatedAt: isoDate,
@@ -127,6 +127,25 @@ export const studySpaceData = z
             });
         }
     });
+
+const unsafeKeys = new Set(["__proto__", "constructor", "prototype"]);
+function findUnsafeKey(value, path = []) {
+    if (!value || typeof value !== "object") return null;
+    for (const key of Object.keys(value)) {
+        if (unsafeKeys.has(key)) return [...path, key];
+        const found = findUnsafeKey(value[key], [...path, key]);
+        if (found) return found;
+    }
+    return null;
+}
+
+export const studySpaceData = z.preprocess((input, context) => {
+    const unsafePath = findUnsafeKey(input);
+    if (unsafePath) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: unsafePath, message: "Unsafe object key" });
+    }
+    return input;
+}, studySpaceDataSchema);
 
 export const studySpaceBody = z
     .object({

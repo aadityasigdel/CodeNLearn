@@ -20,6 +20,9 @@ describe("resource request schemas", () => {
         expect(usersQuery.parse({ page: "2", pageSize: "10" })).toMatchObject({ page: 2, pageSize: 10 });
         expect(usersQuery.safeParse({ pageSize: "1000" }).success).toBe(false);
         expect(challengeQuery.safeParse({ difficulty: "Beginner" }).success).toBe(true);
+        expect(challengeQuery.parse({ page: "2", pageSize: "25" })).toMatchObject({ page: 2, pageSize: 25 });
+        expect(challengeQuery.safeParse({ page: "0" }).success).toBe(false);
+        expect(challengeQuery.safeParse({ pageSize: "101" }).success).toBe(false);
         expect(challengeQuery.safeParse({ difficulty: "expert" }).success).toBe(false);
     });
 

@@ -46,11 +46,12 @@ This document defines the security posture, trust boundaries, threat model, and 
 
 ### 3.4 Legacy & Phase 7 API Auth Risks
 - **Legacy weaknesses:** The recovered legacy backend/UI had unauthenticated admin routes, access tokens in `localStorage`, mixed auth transports, and embedded credentials. Do not copy those patterns or any secrets.
-- **Current Phase 7 controls:** The new server implements auth, RBAC, profile/resource/cloud-sync APIs, refresh-token rotation, and environment-based secrets. Cloud sync is opt-in, uses per-user versioned snapshots and strict allowlist validation, and keeps access tokens and submitted source code out of the snapshot. The frontend keeps access tokens in memory and refresh tokens in an HttpOnly cookie. All six Prisma migrations are applied to disposable `codenlearn_test`; the PostgreSQL-backed suite has not run because `server/.env.test` and `TEST_DATABASE_URL` are not configured. Do not treat source-level presence as a release security gate.
-- **Remaining risks:** Cloud-sync database-isolation tests remain unverified; deployment retention/encryption controls need review; server-side grading is deferred; the signup password policy needs owner confirmation; dependency audit findings remain unremediated.
+- **Current Phase 7 controls:** The new server implements auth, RBAC, profile/resource/cloud-sync APIs, refresh-token rotation, environment-based secrets, `/health` and database-backed `/ready` probes, versioned `/api/v1` routes, and correlated `X-Request-Id` logging. Cloud sync is opt-in, uses per-user versioned snapshots and strict allowlist validation, and keeps access tokens and submitted source code out of the snapshot. The frontend keeps access tokens in memory and refresh tokens in an HttpOnly cookie. The integration suite passes against disposable PostgreSQL locally and in CI configuration.
+- **Remaining risks:** Deployment retention/encryption controls need review; server-side grading is deferred; the signup password policy needs owner confirmation; Prisma-toolchain audit findings remain deferred because matching Prisma 8 client/adapter packages are unavailable.
 
 ### 3.5 Dependency Security
-- Dependency audits were run after the authorized server dependency installation. `npm audit --omit=dev` reports 6 frontend vulnerabilities (1 moderate, 4 high, 1 critical) and 5 high server findings; remediation was not authorized and proposed fixes include breaking-major upgrades. Review and approve a dedicated dependency-remediation batch before changing manifests or lockfiles.
+- The frontend production dependency audit is currently clean.
+- The server remains on the compatible Prisma 7.10.1 client/adapter/CLI set. Four Prisma-toolchain findings remain deferred because the registry does not provide matching Prisma 8 client and PostgreSQL adapter packages. Do not install a Prisma 8 CLI alongside Prisma 7 client packages.
 
 ---
 
