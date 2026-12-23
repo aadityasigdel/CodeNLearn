@@ -140,4 +140,5 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 - Frontend unit tests, lint, content validation, production build, Pages-style build, and Chromium browser tests pass locally.
 - Backend unit tests, Prisma 7.10.1 client generation, API health/readiness tests, request-ID tests, and schema validation pass locally.
 - CI workflows provision disposable PostgreSQL, run backend integration tests, probe `/health` and `/ready`, run frontend/browser gates, and block Pages deployment until those jobs pass.
+- Merged PR #4 CI confirmation: `build`, `browser`, and `backend` jobs completed successfully for commit `ef8af3495375592e086f90f4a04fc0894f7498f3`.
 - Remaining items requiring external execution or owner decision are recorded in [ENGINEERING_REMEDIATION_TRACKER.md](quality/ENGINEERING_REMEDIATION_TRACKER.md).

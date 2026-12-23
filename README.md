@@ -93,7 +93,7 @@ CodeNLearn/
 
 ## Current Limitations
 
-1. **Integrated release gates:** Automated frontend, browser, backend-unit, and local PostgreSQL integration gates pass; editorial review, CI confirmation, and hosted deployment remain pending.
+1. **Integrated release gates:** Automated frontend, browser, backend-unit, and PostgreSQL integration gates pass locally and in the merged PR CI run; editorial review and hosted deployment remain pending.
 2. **Deployment verification:** The Pages build and artifact layout have been verified locally; a successful GitHub Actions deployment is still required to confirm the hosted site.
 3. **Security / operations:** Frontend production dependencies audit clean. Four Prisma-toolchain findings remain deferred; backend hosting, database retention/encryption controls, and provider privacy settings are not verified.
 4. **Deferred product scope:** Automated server-side code grading and account recovery require separate design and approval.

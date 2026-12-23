@@ -30,7 +30,7 @@ Pre-release verification gate before tagging or deploying any release (`R1` onwa
 
 ## 5. External Gates Still Required
 
-- [x] Run the backend integration suite against the approved local disposable `codenlearn_test` database (`9` files / `96` tests passed).
+- [x] Run the backend integration suite against the approved local disposable `codenlearn_test` database (`9` files / `96` tests passed) and confirm the merged PR backend CI job passed.
 - [ ] Verify the GitHub Pages deployment workflow completes successfully on the remote repository.
 - [ ] Verify deployment-provider retention, encryption, and privacy controls before enabling backend production use.
 - [ ] Obtain owner decision on deferred Prisma audit findings and signup password policy.
