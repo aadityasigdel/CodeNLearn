@@ -126,6 +126,13 @@ describe("challenge administration", () => {
         const filtered = await request(app).get("/api/challenges?difficulty=Beginner");
         expect(filtered.status).toBe(200);
         expect(filtered.body).toHaveLength(1);
+        const versioned = await request(app).get("/api/v1/challenges?difficulty=Beginner");
+        expect(versioned.status).toBe(200);
+        expect(versioned.body).toHaveLength(1);
+        const paginated = await request(app).get("/api/challenges?difficulty=Beginner&page=1&pageSize=1");
+        expect(paginated.status).toBe(200);
+        expect(paginated.body).toMatchObject({ page: 1, pageSize: 1, total: 1, totalPages: 1 });
+        expect(paginated.body.items).toHaveLength(1);
         const changed = await request(app)
             .put(`/api/challenges/${created.body.challenge.id}`)
             .set("Authorization", `Bearer ${adminToken}`)

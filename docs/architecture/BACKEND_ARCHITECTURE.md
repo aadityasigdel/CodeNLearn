@@ -88,7 +88,7 @@ Every layer above is mandatory on every mutating route; `SEC-011` requires this 
 
 ## 4. API Contract (Replaces the Legacy Surface in `API_INTEGRATION.md §1`)
 
-All routes are prefixed `/api`. Base URL comes from `VITE_API_URL` on the frontend, already wired through `apiConfig.js` ([ADR-010](ADR/ADR-010-future-backend-integration.md)).
+Application routes are available under both `/api` and `/api/v1`; `/api` remains the backward-compatible frontend path and `/api/v1` is preferred for new consumers. Base URL comes from `VITE_API_URL` on the frontend, already wired through `apiConfig.js` ([ADR-010](ADR/ADR-010-future-backend-integration.md)). The operational probes are `GET /health` (liveness, no database dependency) and `GET /ready` (database-backed readiness).
 
 | Route | Method | Auth | Replaces / Fixes | Notes |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ All routes are prefixed `/api`. Base URL comes from `VITE_API_URL` on the fronte
 | `/api/users/me` | PUT | Access token | `/api/user/edit` | Company, bio, phone, profile picture (URL-scheme validated per `SEC-003`) |
 | `/api/users` | GET | Admin | `manageUser.jsx` | Paginated, search by username/email |
 | `/api/users/:id` | DELETE | Admin | `manageUser.jsx` | Soft-delete (see §6) |
-| `/api/challenges` | GET | None | `Challenges.jsx` | Public list, filterable by difficulty |
+| `/api/challenges` | GET | None | `Challenges.jsx` | Public list, filterable by difficulty; optional `page`/`pageSize` returns `{ items, page, pageSize, total, totalPages }` while requests without pagination retain the legacy array response |
 | `/api/challenges` | POST | Admin | `ChallangesAd.jsx` | |
 | `/api/challenges/:id` | PUT / DELETE | Admin | `ChallangesAd.jsx` | |
 | `/api/challenges/me/completed` | GET | Access token | `/api/completed-challenges` | **Fixes the endpoint `API_INTEGRATION.md §2.2` flagged as missing entirely** |
@@ -140,6 +140,7 @@ COOKIE_DOMAIN=localhost
 - **RBAC model:** a single `role` enum column (`learner` | `admin`) on `users` is sufficient for this project's scope — no separate roles/permissions tables. Revisit only if a third role is ever needed.
 - **Rate limiting:** general API limiter (100 req / 15 min / IP) plus a stricter auth-specific limiter (5 req / 15 min / IP) on `/api/auth/login` and `/api/auth/signup` to blunt credential stuffing, per the 2026 guidance reviewed for `ADR-011`.
 - **Logging:** `pino` + `pino-http`, structured JSON logs, **never** log request bodies on `/api/auth/*` routes (passwords/tokens) — redact explicitly.
+- **Request correlation:** Every response includes an `X-Request-Id` UUID matching the request ID in structured logs.
 - **CORS:** explicit origin allowlist (the deployed frontend origin(s) only), `credentials: true` required for the refresh-token cookie to be sent cross-origin during local dev (`localhost:5173` → `localhost:4000`).
 - **Testing:** Supertest + Vitest against a disposable PostgreSQL test database (migrated fresh per test run via `prisma migrate deploy`), consistent with the existing [ADR-007](ADR/ADR-007-testing-stack.md) stack choice.
 

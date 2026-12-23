@@ -2,8 +2,12 @@ import * as challengesService from "../services/challenges.service.js";
 import { serializeChallenge } from "../utils/serializers.js";
 
 export async function list(req, res) {
-    const challenges = await challengesService.listChallenges(req.valid.query.difficulty);
-    res.json(challenges.map(serializeChallenge));
+    const result = await challengesService.listChallenges(req.valid.query);
+    if (Array.isArray(result)) {
+        res.json(result.map(serializeChallenge));
+        return;
+    }
+    res.json({ ...result, items: result.items.map(serializeChallenge) });
 }
 
 export async function create(req, res) {

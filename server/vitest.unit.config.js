@@ -7,6 +7,7 @@ export default defineConfig({
             "tests/unit/serializers.test.js",
             "tests/unit/resource-schemas.test.js",
             "tests/unit/study-space.schemas.test.js",
+            "tests/unit/health.test.js",
         ],
     },
 });

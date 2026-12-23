@@ -31,7 +31,6 @@ function describeForLog(err) {
 
 export function createErrorHandler({ logger = defaultLogger } = {}) {
     // Express identifies an error handler by its four-argument signature, so `next` must stay declared.
-    // eslint-disable-next-line no-unused-vars
     return function errorHandler(err, req, res, next) {
         if (res.headersSent) {
             return next(err);

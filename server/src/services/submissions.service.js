@@ -1,6 +1,22 @@
 import { prisma } from "../db/client.js";
 import { conflict, notFound } from "../utils/errors.js";
 
+async function resetSubmissionForReview(client, id, submittedCode) {
+    const updated = await client.submission.updateMany({
+        where: { id, status: { in: ["pending", "rejected"] } },
+        data: {
+            submittedCode,
+            status: "pending",
+            feedback: null,
+            reviewedBy: null,
+            reviewedAt: null,
+            submittedAt: new Date(),
+        },
+    });
+    if (updated.count !== 1) throw conflict("This challenge has already been approved");
+    return client.submission.findUnique({ where: { id } });
+}
+
 export async function submitSolution(userId, challengeId, submittedCode) {
     const challenge = await prisma.challenge.findUnique({
         where: { id: challengeId },
@@ -13,20 +29,8 @@ export async function submitSolution(userId, challengeId, submittedCode) {
     });
     if (existing) {
         if (existing.status === "approved") throw conflict("This challenge has already been approved");
-        const updated = await prisma.submission.updateMany({
-            where: { id: existing.id, status: { in: ["pending", "rejected"] } },
-            data: {
-                submittedCode,
-                status: "pending",
-                feedback: null,
-                reviewedBy: null,
-                reviewedAt: null,
-                submittedAt: new Date(),
-            },
-        });
-        if (updated.count !== 1) throw conflict("This challenge has already been approved");
         return {
-            submission: await prisma.submission.findUnique({ where: { id: existing.id } }),
+            submission: await resetSubmissionForReview(prisma, existing.id, submittedCode),
             created: false,
         };
     }
@@ -45,20 +49,8 @@ export async function submitSolution(userId, challengeId, submittedCode) {
         if (!concurrent || concurrent.status === "approved") {
             throw conflict("This challenge has already been approved");
         }
-        const updated = await prisma.submission.updateMany({
-            where: { id: concurrent.id, status: { in: ["pending", "rejected"] } },
-            data: {
-                submittedCode,
-                status: "pending",
-                feedback: null,
-                reviewedBy: null,
-                reviewedAt: null,
-                submittedAt: new Date(),
-            },
-        });
-        if (updated.count !== 1) throw conflict("This challenge has already been approved");
         return {
-            submission: await prisma.submission.findUnique({ where: { id: concurrent.id } }),
+            submission: await resetSubmissionForReview(prisma, concurrent.id, submittedCode),
             created: false,
         };
     }

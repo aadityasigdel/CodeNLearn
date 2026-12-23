@@ -31,7 +31,7 @@ Implementation proceeds in small, reviewable batches—never skipping ahead:
 
 ## 3. Local Commands (From `package.json`)
 
-> **Status:** `node_modules/` is absent in `CodeNLearn`; commands below are unexecuted pending Gate R1.1 approval.
+> **Status:** Dependencies are installed for the current development workspace. Always rerun the listed commands after the final edit and report the observed result; clean CI installs remain the authoritative reproducibility check.
 
 - `npm ci` — Clean install strictly matching `package-lock.json`
 - `npm run dev` — Start Vite dev server

@@ -10,11 +10,11 @@ import { StudySpaceProvider } from "./context/StudySpaceContext";
 import Container from "./components/ui/Container";
 import Home from "./Home";
 const Interview = lazy(() => import("./pages/Interview"));
+const Practice = lazy(() => import("./pages/Practice"));
 import Landing from "./Landing";
 import Leaderboard from "./Leaderboard";
 import Login from "./Login";
 import NotFound from "./NotFound";
-import Practice from "./pages/Practice";
 import StudySpace from "./pages/StudySpace";
 import Profile from "./Profile";
 import Python from "./Python/Python";
@@ -38,7 +38,14 @@ export function AppRoutes() {
                     <Route element={<AppLayout />}>
                         <Route path="/home" element={<Home />} />
                         <Route path="/study" element={<StudySpace />} />
-                        <Route path="/practice" element={<Practice />} />
+                        <Route
+                            path="/practice"
+                            element={
+                                <Suspense fallback={<Container as="main" className="py-8 text-muted">Loading Practice…</Container>}>
+                                    <Practice />
+                                </Suspense>
+                            }
+                        />
                         <Route path="/interview" element={interviewPage} />
                         <Route path="/interview/:trackId" element={interviewPage} />
                         <Route path="/challenges" element={<Challenges />} />

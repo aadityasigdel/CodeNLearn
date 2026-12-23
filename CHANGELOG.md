@@ -8,6 +8,29 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+- Reconciled `docs/quality/TECHNICAL_DEBT.md` with the current lockfile policy, audit results, and CI-only PostgreSQL verification boundaries.
+- Corrected the living-memory bundle-size note after the Practice route code-splitting verification.
+
+### Fixed (Prisma compatibility)
+- Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.
+- Added Prisma 7 configuration through `server/prisma.config.ts` and the PostgreSQL adapter client.
+- Verified Prisma client generation and backend unit tests (`4` files / `13` tests).
+- Prisma 8 was not adopted because matching `@prisma/client@8.x` and `@prisma/adapter-pg@8.x` packages are unavailable in the configured registry.
+
+### Added (Release foundation verification)
+- Added `/health` and database-backed `/ready` endpoints to the Phase 7 API.
+- Added request-ID propagation through `X-Request-Id` responses and Pino request logs.
+- Added backend unit coverage for health/readiness behavior and request-ID propagation.
+- Added disposable PostgreSQL backend tests and Chromium Playwright tests as required GitHub Actions gates before Pages deployment.
+- Verification: frontend tests and build pass; backend unit tests pass (`4` files / `13` tests); backend lint passes.
+- CI now boots the API against disposable PostgreSQL and probes both `/health` and `/ready` before deployment.
+- Refactored submission resubmission reset logic into a shared service helper and replaced per-user challenge-deletion score updates with one transactional bulk update.
+- Verification: root lint and backend unit tests pass (`4` files / `13` tests).
+- Added backward-compatible challenge pagination (`page`, `pageSize`) with bounded page sizes and PostgreSQL integration coverage.
+- Added backward-compatible `/api/v1` route aliases, health/readiness documentation, and release-checklist tracking for external gates.
+- Added Practice route code splitting, reducing the main production bundle to approximately 374 kB.
+- Corrected CI API probes to use the configured port and secrets that satisfy backend environment validation.
+
 ### Fixed (GitHub Pages PDF links)
 - Fixed hosted interview-study PDF links to include Vite's project base path (`/CodeNLearn/` on GitHub Pages) instead of linking to the domain root. All 12 PDFs remain copied from `public/interview-resources/` into `dist/interview-resources/`.
 - Verification: added a base-path component regression test; 134 frontend tests pass, lint reports 0 errors and 1 existing warning, and the production build passes with the `/CodeNLearn/` base. Verified the hosted `/CodeNLearn/interview-resources/...` PDF URL returns HTTP 200 while the missing-base `/interview-resources/...` URL returns 404.

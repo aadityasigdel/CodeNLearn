@@ -1,12 +1,30 @@
 import { prisma } from "../db/client.js";
 import { notFound } from "../utils/errors.js";
 
-export async function listChallenges(difficulty) {
-    const challenges = await prisma.challenge.findMany({
-        where: difficulty ? { difficulty } : undefined,
-        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    });
-    return challenges;
+export async function listChallenges({ difficulty, page, pageSize } = {}) {
+    const where = difficulty ? { difficulty } : undefined;
+    if (!page && !pageSize) {
+        return prisma.challenge.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }] });
+    }
+
+    const resolvedPage = page ?? 1;
+    const resolvedPageSize = pageSize ?? 20;
+    const [items, total] = await prisma.$transaction([
+        prisma.challenge.findMany({
+            where,
+            skip: (resolvedPage - 1) * resolvedPageSize,
+            take: resolvedPageSize,
+            orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        }),
+        prisma.challenge.count({ where }),
+    ]);
+    return {
+        items,
+        page: resolvedPage,
+        pageSize: resolvedPageSize,
+        total,
+        totalPages: Math.ceil(total / resolvedPageSize),
+    };
 }
 
 export async function createChallenge(input, createdBy) {
@@ -31,9 +49,9 @@ export async function deleteChallenge(id) {
             where: { challengeId: id, status: "approved" },
             select: { userId: true },
         });
-        for (const submission of approved) {
-            await tx.user.update({
-                where: { id: submission.userId },
+        if (approved.length > 0) {
+            await tx.user.updateMany({
+                where: { id: { in: approved.map(({ userId }) => userId) } },
                 data: { score: { decrement: 1 } },
             });
         }

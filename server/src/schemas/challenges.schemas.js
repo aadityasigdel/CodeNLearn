@@ -8,6 +8,8 @@ export const challengeIdParams = z.object({ id: uuid }).strict();
 export const challengeQuery = z
     .object({
         difficulty: difficulty.optional(),
+        page: z.coerce.number().int().min(1).optional(),
+        pageSize: z.coerce.number().int().min(1).max(100).optional(),
     })
     .strict();
 
