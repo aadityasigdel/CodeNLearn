@@ -10,6 +10,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 - Reconciled `docs/quality/TECHNICAL_DEBT.md` with the current lockfile policy, audit results, and CI-only PostgreSQL verification boundaries.
 - Corrected the living-memory bundle-size note after the Practice route code-splitting verification.
+- Completed the Phase 5 Interview Academy editorial gate and added a nine-track catalog completeness regression test.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.

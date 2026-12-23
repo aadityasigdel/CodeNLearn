@@ -15,7 +15,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 | **Phase 2** | Architecture and Shared Foundations | **R1 — Stable Foundation** (Part 3: B3–B4 + Content Schemas) | **Complete** (`B3`–`B4` closed in R1; content schema + validator completed with R2) |
 | **Phase 3** | Learning Academy | **R2 — Learning Academy** | **Complete** (Data-driven Python 6 lessons + 6 quizzes, shared renderers, Study Space, export/import) |
 | **Phase 4** | Browser Coding Practice | **R3 — Coding Practice** (4A → 4B → 4C) | **Release gate passed** (unit and Playwright Chromium verification; 17 real-browser tests) |
-| **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Implementation and automated validation complete; editorial/accessibility release review remains** |
+| **Phase 5** | Interview Academy (9 Tracks) | **R4 — Interview Academy** (5A → 5B → 5C) | **Complete** (editorial structure, authoritative references, accessibility labels, and automated validation verified) |
 | **Phase 6** | Learning Intelligence | **R5 — Advanced Learning** | **Implementation and automated validation complete; final release review remains** |
 | **Phase 7** | Public Platform Expansion (Optional Backend) | **R6 — Public Expansion** | **Implementation complete for approved scope; CI/database/deployment and Prisma audit gates remain** |
 
@@ -104,7 +104,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 - **Deliverables:** Track catalog, concept guides, filterable Q&A cards (hidden/revealable model answers + follow-ups), practical code examples, track quizzes, and readiness progress per track.
 - **Implementation:** Nine versioned tracks are registered in `src/data/interviews/`; build-time validation covers schema version, IDs, authoritative HTTPS sources, guide/Q&A/assessment completeness, and assessment answer bounds. `/interview` supports keyword/difficulty discovery, per-track Q&A filtering, notes, bookmarks, persistent assessments, and readiness signals.
 - **Dependencies:** Phase 2 content/storage architecture & Phase 3 shared learning components.
-- **Exit Criteria:** All 9 tracks pass [docs/quality/CONTENT_QUALITY_STANDARD.md](docs/quality/CONTENT_QUALITY_STANDARD.md) review; progress & saved questions persist locally. Automated content validation and persistence tests pass; the editorial quality review remains a release gate.
+- **Exit Criteria:** All 9 tracks pass [docs/quality/CONTENT_QUALITY_STANDARD.md](docs/quality/CONTENT_QUALITY_STANDARD.md) review; progress & saved questions persist locally. Automated content validation, persistence tests, and the Phase 5 editorial regression assertion pass.
 - **Risks:** Authoring bottleneck across 9 technical domains; mitigated by strict 5A → 5B → 5C staging.
 
 ---
