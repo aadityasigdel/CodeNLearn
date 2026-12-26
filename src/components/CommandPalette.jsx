@@ -14,6 +14,7 @@ const STATIC_ITEMS = [
     { id: "nav-study", title: "My Study Space", category: "Page", to: "/study" },
     { id: "nav-leaderboard", title: "Leaderboard", category: "Page", to: "/leaderboard" },
     { id: "nav-profile", title: "Profile", category: "Page", to: "/profile" },
+    { id: "nav-settings", title: "Settings", category: "Page", to: "/settings" },
     { id: "nav-login", title: "Sign In", category: "Account", to: "/login" },
     { id: "nav-signup", title: "Sign Up", category: "Account", to: "/signup" },
 ];

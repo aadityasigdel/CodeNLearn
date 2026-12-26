@@ -16,6 +16,7 @@ import Leaderboard from "./Leaderboard";
 import Login from "./Login";
 import NotFound from "./NotFound";
 import Privacy from "./pages/Privacy";
+import Settings from "./pages/Settings";
 import Terms from "./pages/Terms";
 import Profile from "./Profile";
 import Python from "./Python/Python";
@@ -86,6 +87,7 @@ export function AppRoutes() {
                             <Route path="/lessons/:courseSlug/:slug" element={lessonsPage} />
                             <Route path="/python/*" element={<Python />} />
                             <Route path="/privacy" element={<Privacy />} />
+                            <Route path="/settings" element={<Settings />} />
                             <Route path="/terms" element={<Terms />} />
                             <Route path="*" element={<NotFound />} />
                         </Route>

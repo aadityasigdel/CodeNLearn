@@ -158,6 +158,12 @@ export default function Navigation() {
                         >
                             {theme === "dark" ? "Light" : "Dark"}
                         </button>
+                        <NavLink
+                            to="/settings"
+                            className={(state) => `hidden sm:inline-block ${linkBase} ${linkState(state)}`}
+                        >
+                            Settings
+                        </NavLink>
                         <div className="hidden md:block">{accountAction}</div>
                         <button
                             type="button"
