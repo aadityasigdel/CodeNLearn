@@ -1,6 +1,8 @@
+import jwt from "jsonwebtoken";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
+import { purgeExpiredRefreshTokens } from "../../src/services/auth.service.js";
 import { hashToken, verifyAccessToken } from "../../src/utils/tokens.js";
 import { createUser, prisma, resetDatabase, TEST_PASSWORD } from "../db.js";
 import { cookiePair, cookieValue, findSetCookie } from "../http.js";
@@ -398,5 +400,90 @@ describe("app-wide behaviour", () => {
 
         expect(res.headers["x-content-type-options"]).toBe("nosniff");
         expect(res.headers["x-powered-by"]).toBeUndefined();
+        expect(res.headers["permissions-policy"]).toContain("camera=()");
+    });
+
+    it("rejects untrusted Origins and cross-site Sec-Fetch-Site on refresh and logout cookies", async () => {
+        const { cookie } = await createAndLogin();
+
+        const evilRefresh = await request(app)
+            .post("/api/auth/refresh")
+            .set("Origin", "https://evil.example")
+            .set("Cookie", cookie);
+        expect(evilRefresh.status).toBe(403);
+
+        const crossSiteLogout = await request(app)
+            .post("/api/auth/logout")
+            .set("Sec-Fetch-Site", "cross-site")
+            .set("Cookie", cookie);
+        expect(crossSiteLogout.status).toBe(403);
+
+        const trustedRefresh = await request(app)
+            .post("/api/auth/refresh")
+            .set("Origin", "http://localhost:5173")
+            .set("Cookie", cookie);
+        expect(trustedRefresh.status).toBe(200);
+    });
+
+    it("rejects access tokens with mismatched JWT issuer or audience", async () => {
+        const user = await createUser();
+        const wrongAudience = jwt.sign({ role: user.role }, process.env.JWT_ACCESS_SECRET, {
+            algorithm: "HS256",
+            issuer: "codenlearn-api",
+            audience: "wrong-audience",
+            subject: user.id,
+            expiresIn: "15m",
+        });
+
+        const res = await request(app).get("/api/users/me").set("Authorization", `Bearer ${wrongAudience}`);
+        expect(res.status).toBe(401);
+    });
+
+    it("enforces per-account login rate limit and records security audit events", async () => {
+        await createUser();
+        const acctLimitedApp = createApp({
+            rateLimits: { general: { limit: 10_000 }, auth: { limit: 10_000 }, loginAccount: { limit: 2 } },
+        });
+
+        expect((await request(acctLimitedApp).post("/api/auth/login").send({ email: LEARNER_EMAIL, password: "WrongPassword9" })).status).toBe(401);
+        expect((await request(acctLimitedApp).post("/api/auth/login").send({ email: LEARNER_EMAIL.toUpperCase(), password: "WrongPassword9" })).status).toBe(401);
+        const blocked = await request(acctLimitedApp).post("/api/auth/login").send({ email: LEARNER_EMAIL, password: TEST_PASSWORD });
+        expect(blocked.status).toBe(429);
+
+        const logs = await prisma.auditLog.findMany({ where: { eventType: "AUTH_LOGIN_FAILED" } });
+        expect(logs.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it("purges expired and aged revoked refresh tokens while preserving live tokens", async () => {
+        const user = await createUser();
+        const now = Date.now();
+        await prisma.refreshToken.create({
+            data: {
+                userId: user.id,
+                tokenHash: "a".repeat(64),
+                expiresAt: new Date(now - 60_000),
+            },
+        });
+        await prisma.refreshToken.create({
+            data: {
+                userId: user.id,
+                tokenHash: "b".repeat(64),
+                expiresAt: new Date(now + 60_000),
+                revokedAt: new Date(now - 2 * 24 * 60 * 60 * 1000),
+            },
+        });
+        await prisma.refreshToken.create({
+            data: {
+                userId: user.id,
+                tokenHash: "c".repeat(64),
+                expiresAt: new Date(now + 60_000),
+            },
+        });
+
+        const purged = await purgeExpiredRefreshTokens();
+        expect(purged).toBe(2);
+        const remaining = await prisma.refreshToken.findMany();
+        expect(remaining).toHaveLength(1);
+        expect(remaining[0].tokenHash).toBe("c".repeat(64));
     });
 });

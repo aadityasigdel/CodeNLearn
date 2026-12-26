@@ -1,5 +1,8 @@
 import { prisma } from "../db/client.js";
+import { invalidateUserAuthCache } from "../middleware/auth.js";
 import { conflict, notFound } from "../utils/errors.js";
+import { recordAuditEvent } from "./audit.service.js";
+import { invalidateLeaderboardCache } from "./leaderboard.service.js";
 
 export async function getProfile(userId) {
     const user = await prisma.user.findFirst({
@@ -50,10 +53,10 @@ export async function listUsers({ search, page, pageSize }) {
     return { users, total };
 }
 
-export async function softDeleteUser(userId, actingUserId) {
+export async function softDeleteUser(userId, actingUserId, auditContext = {}) {
     if (userId === actingUserId) throw conflict("You cannot delete your own account");
 
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
         const user = await tx.user.findFirst({
             where: { id: userId, deletedAt: null },
             select: { id: true },
@@ -69,4 +72,36 @@ export async function softDeleteUser(userId, actingUserId) {
         await tx.studySpaceSnapshot.deleteMany({ where: { userId } });
         return { id: userId, deleted_at: deletedAt };
     });
+
+    await invalidateUserAuthCache(userId);
+    await invalidateLeaderboardCache();
+    await recordAuditEvent({
+        eventType: "USER_SOFT_DELETED",
+        actorId: actingUserId,
+        targetType: "user",
+        targetId: userId,
+        ...auditContext,
+    });
+
+    return result;
+}
+
+export async function listAuditLogs({ page = 1, pageSize = 50, eventType } = {}) {
+    const where = eventType ? { eventType } : undefined;
+    const [items, total] = await prisma.$transaction([
+        prisma.auditLog.findMany({
+            where,
+            orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+        }),
+        prisma.auditLog.count({ where }),
+    ]);
+    return {
+        items,
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+    };
 }

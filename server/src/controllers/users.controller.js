@@ -1,5 +1,6 @@
+import { extractClientContext } from "../middleware/security.js";
 import * as usersService from "../services/users.service.js";
-import { serializeUser } from "../utils/serializers.js";
+import { serializeAuditLog, serializeUser } from "../utils/serializers.js";
 
 export async function getMe(req, res) {
     res.json({ user: serializeUser(await usersService.getProfile(req.user.id)) });
@@ -21,6 +22,19 @@ export async function listUsers(req, res) {
 }
 
 export async function deleteUser(req, res) {
-    const result = await usersService.softDeleteUser(req.valid.params.id, req.user.id);
+    const result = await usersService.softDeleteUser(
+        req.valid.params.id,
+        req.user.id,
+        extractClientContext(req),
+    );
     res.json(result);
+}
+
+export async function listAuditLogs(req, res) {
+    const { event_type: eventType, page, pageSize } = req.valid.query;
+    const result = await usersService.listAuditLogs({ eventType, page, pageSize });
+    res.json({
+        ...result,
+        items: result.items.map(serializeAuditLog),
+    });
 }

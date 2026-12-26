@@ -1,3 +1,4 @@
+import { extractClientContext } from "../middleware/security.js";
 import * as studySpaceService from "../services/studySpace.service.js";
 import { AppError } from "../utils/errors.js";
 
@@ -29,14 +30,19 @@ export async function putSnapshot(req, res) {
     if (ifNoneMatch && ifNoneMatch !== "*") {
         throw new AppError(400, "INVALID_PRECONDITION", "If-None-Match must be '*'.");
     }
-    const snapshot = await studySpaceService.putSnapshot(req.user.id, req.body, {
-        ifMatch: ifMatchHeader ? parseRevision(ifMatchHeader) : null,
-        ifNoneMatch,
-    });
+    const snapshot = await studySpaceService.putSnapshot(
+        req.user.id,
+        req.body,
+        {
+            ifMatch: ifMatchHeader ? parseRevision(ifMatchHeader) : null,
+            ifNoneMatch,
+        },
+        extractClientContext(req),
+    );
     res.set("Cache-Control", "no-store").json({ snapshot: snapshotResponse(snapshot) });
 }
 
 export async function deleteSnapshot(req, res) {
-    await studySpaceService.deleteSnapshot(req.user.id);
+    await studySpaceService.deleteSnapshot(req.user.id, extractClientContext(req));
     res.status(204).end();
 }

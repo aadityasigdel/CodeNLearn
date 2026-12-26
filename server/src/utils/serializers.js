@@ -42,3 +42,16 @@ export function serializeSubmission(submission) {
         submitted_at: submission.submittedAt,
     };
 }
+
+export function serializeAuditLog(entry) {
+    return {
+        id: entry.id,
+        event_type: entry.eventType,
+        actor_id: entry.actorId ?? null,
+        target_type: entry.targetType ?? null,
+        target_id: entry.targetId ?? null,
+        request_id: entry.requestId ?? null,
+        metadata: entry.metadata ?? null,
+        created_at: entry.createdAt,
+    };
+}

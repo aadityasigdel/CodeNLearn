@@ -1,6 +1,7 @@
+import { sendCacheableJson } from "../middleware/httpCache.js";
 import * as leaderboardService from "../services/leaderboard.service.js";
 
-export async function list(_req, res) {
+export async function list(req, res) {
     const users = await leaderboardService.listLeaderboard();
-    res.json(users);
+    sendCacheableJson(req, res, users, { maxAgeSeconds: 15, staleWhileRevalidateSeconds: 30, isPublic: true });
 }
