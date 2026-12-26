@@ -21,6 +21,7 @@ export default function Profile() {
   const [error, setError] = useState(null);
   const [editMode, setEditMode] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [formData, setFormData] = useState({
     company: "",
     bio: "",
@@ -76,6 +77,46 @@ export default function Profile() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Please select an image file.", { variant: "error" });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Image must be 5 MB or smaller.", { variant: "error" });
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const sig = await apiRequest("/api/users/me/avatar-signature", { method: "POST" });
+      const body = new FormData();
+      body.append("file", file);
+      body.append("api_key", sig.apiKey);
+      body.append("timestamp", String(sig.timestamp));
+      body.append("signature", sig.signature);
+      body.append("folder", sig.folder);
+
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, {
+        method: "POST",
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.secure_url) {
+        throw new Error(data.error?.message || "Cloudinary upload failed.");
+      }
+      setFormData((prev) => ({ ...prev, profile_picture: data.secure_url }));
+      showToast("Image uploaded! Click Save Changes to update your profile.", { variant: "success" });
+    } catch (err) {
+      showToast(err.message || "Could not upload image.", { variant: "error" });
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
   };
 
   const handleSave = async (e) => {
@@ -249,7 +290,22 @@ export default function Profile() {
               placeholder="Tell us about yourself..."
             />
 
-            <TextField id="profile_picture" name="profile_picture" label="Profile Picture URL" type="url" value={formData.profile_picture} onChange={handleChange} placeholder="Paste https:// image URL" />
+            <div className="space-y-2">
+              <label htmlFor="avatar-upload" className="block text-sm font-medium text-ink">
+                Upload Profile Picture
+              </label>
+              <input
+                id="avatar-upload"
+                type="file"
+                accept="image/*"
+                disabled={uploadingAvatar}
+                onChange={handleAvatarUpload}
+                className="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border file:border-line file:bg-sunken file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-raised"
+              />
+              {uploadingAvatar && <p className="text-xs text-muted">Uploading image to Cloudinary…</p>}
+            </div>
+
+            <TextField id="profile_picture" name="profile_picture" label="Or Profile Picture URL" type="url" value={formData.profile_picture} onChange={handleChange} placeholder="Paste https:// image URL" />
 
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="secondary" onClick={() => setEditMode(false)}>

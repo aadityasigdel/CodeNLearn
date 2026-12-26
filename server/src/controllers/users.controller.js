@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { env } from "../config/env.js";
 import { extractClientContext } from "../middleware/security.js";
 import * as usersService from "../services/users.service.js";
 import { serializeAuditLog, serializeUser } from "../utils/serializers.js";
@@ -38,6 +40,27 @@ export async function deleteMe(req, res) {
         { allowSelf: true },
     );
     res.json(result);
+}
+
+export async function getAvatarUploadSignature(req, res) {
+    if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
+        return res.status(503).json({
+            error: "Cloudinary image uploads are not configured on this server.",
+        });
+    }
+
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = "codenlearn/avatars";
+    const toSign = `folder=${folder}&timestamp=${timestamp}${env.CLOUDINARY_API_SECRET}`;
+    const signature = crypto.createHash("sha1").update(toSign).digest("hex");
+
+    return res.json({
+        cloudName: env.CLOUDINARY_CLOUD_NAME,
+        apiKey: env.CLOUDINARY_API_KEY,
+        timestamp,
+        signature,
+        folder,
+    });
 }
 
 export async function listAuditLogs(req, res) {
