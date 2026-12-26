@@ -44,6 +44,8 @@ Verified directly against `package.json`, `package-lock.json`, and `src/`:
 
 The frontend uses the root package scripts; the optional API has an independent `server/package.json` and PostgreSQL migration workflow. Use a disposable database for server integration tests only.
 
+For local container development, copy `server/.env.example` to `server/.env`, provide the required secrets, and set `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in the shell or a local compose environment file. Then run `docker compose up --build`. The compose setup is for development and verification; production hosting, backups, and monitoring still require provider-specific configuration.
+
 ```bash
 # Install dependencies (recommended once authorized)
 npm ci

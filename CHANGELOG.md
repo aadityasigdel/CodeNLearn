@@ -26,6 +26,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Completed the Phase 6 Learning Intelligence gate; verified search, spaced review, readiness, recommendations, and mock-interview outcomes.
 - Repaired stale fixed-count frontend assertions so curriculum expansion and Study Space progress remain regression-tested against the current bundled course.
 - Added the initial machine-readable OpenAPI contract for the optional backend and documented the synchronization rule for API changes.
+- Added a secret-free backend Dockerfile and local PostgreSQL/API Docker Compose setup for reproducible development verification.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.
