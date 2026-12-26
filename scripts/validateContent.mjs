@@ -1,5 +1,9 @@
 /* global process */
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { COURSES } from "../src/data/courses/index.js";
+import { INTERVIEW_STUDY_MATERIALS } from "../src/data/interviews/studyMaterials.js";
 import { PRACTICE_LANGUAGES, practiceChallenges } from "../src/data/practice/index.js";
 import { INTERVIEW_TRACKS } from "../src/data/interviews/index.js";
 import { LEARNING_TOPICS } from "../src/data/learningTopics.js";
@@ -17,6 +21,11 @@ const errors = [
         challenges: practiceChallenges,
         interviewTracks: INTERVIEW_TRACKS,
     }).map((error) => `Learning topics: ${error}`),
+    ...INTERVIEW_STUDY_MATERIALS.flatMap((material) => {
+        const publicRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");
+        const target = path.resolve(publicRoot, material.href.replace(/^\/+/, ""));
+        return existsSync(target) ? [] : [`Study materials: missing file ${material.href}`];
+    }),
 ];
 
 if (errors.length > 0) {
@@ -34,4 +43,5 @@ console.log(
     `Practice validation passed (${PRACTICE_LANGUAGES.length} languages, ${practiceChallenges.length} challenges).`,
 );
 console.log(`Interview validation passed (${INTERVIEW_TRACKS.length} tracks).`);
+console.log(`Study materials validation passed (${INTERVIEW_STUDY_MATERIALS.length} PDFs).`);
 console.log(`Learning topic validation passed (${LEARNING_TOPICS.length} topics).`);
