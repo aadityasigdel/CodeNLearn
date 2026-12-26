@@ -26,6 +26,11 @@ function isValidOriginList(value) {
     });
 }
 
+const optionalTrimmed = z
+    .string()
+    .optional()
+    .transform((value) => (value && value.trim() ? value.trim() : undefined));
+
 const envSchema = z
     .object({
         NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -35,6 +40,8 @@ const envSchema = z
             .refine((value) => /^postgres(ql)?:\/\//.test(value), "must be a PostgreSQL connection URL (postgresql://...)"),
         JWT_ACCESS_SECRET: z.string().min(32, "must be at least 32 characters"),
         JWT_REFRESH_SECRET: z.string().min(32, "must be at least 32 characters"),
+        JWT_ISSUER: z.string().trim().min(1).max(120).default("codenlearn-api"),
+        JWT_AUDIENCE: z.string().trim().min(1).max(120).default("codenlearn-client"),
         ACCESS_TOKEN_TTL: ttl.default("15m"),
         REFRESH_TOKEN_TTL: ttl.default("7d"),
         CORS_ORIGIN: z
@@ -44,11 +51,21 @@ const envSchema = z
                 "must be a comma-separated list of exact origins such as https://app.example.com (no path, no trailing slash, no wildcard)",
             )
             .transform(parseOriginList),
-        COOKIE_DOMAIN: z
-            .string()
-            .optional()
-            .transform((value) => (value && value.trim() ? value.trim() : undefined)),
+        COOKIE_DOMAIN: optionalTrimmed,
         TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
+        REDIS_URL: optionalTrimmed.refine(
+            (value) => !value || /^rediss?:\/\//.test(value),
+            "must use redis:// or rediss://",
+        ),
+        CACHE_MAX_ENTRIES: z.coerce.number().int().min(50).max(100_000).default(1000),
+        CACHE_TTL_MS: z.coerce.number().int().min(1000).max(3_600_000).default(30_000),
+        DB_POOL_MAX: z.coerce.number().int().min(2).max(100).default(10),
+        DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(500).max(60_000).default(10_000),
+        REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(15_000),
+        METRICS_TOKEN: optionalTrimmed.refine(
+            (value) => !value || value.length >= 16,
+            "must be at least 16 characters when configured",
+        ),
     })
     .superRefine((value, ctx) => {
         if (value.JWT_ACCESS_SECRET === value.JWT_REFRESH_SECRET) {

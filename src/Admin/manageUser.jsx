@@ -46,7 +46,7 @@ export default function ManageUser() {
 
   const handleDelete = async (userId) => {
     if (!isBackendAvailable) {
-      setStatusMessage({ variant: 'info', text: 'User deletion is deferred in standalone mode (Phase 7 / R6).' });
+      setStatusMessage({ variant: 'info', text: 'Connect a backend server URL to manage user accounts.' });
       setConfirmDeleteId(null);
       return;
     }

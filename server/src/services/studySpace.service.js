@@ -1,5 +1,6 @@
 import { prisma } from "../db/client.js";
 import { AppError, notFound } from "../utils/errors.js";
+import { recordAuditEvent } from "./audit.service.js";
 
 function syncConflict() {
     return new AppError(409, "SYNC_CONFLICT", "The cloud snapshot changed. Fetch the latest version and resolve the conflict.");
@@ -28,11 +29,11 @@ export async function getSnapshot(userId) {
     });
 }
 
-export async function putSnapshot(userId, input, { ifMatch, ifNoneMatch }) {
+export async function putSnapshot(userId, input, { ifMatch, ifNoneMatch }, auditContext = {}) {
     if (!ifMatch && !ifNoneMatch) throw requiredPrecondition();
 
     try {
-        return await prisma.$transaction(async (tx) => {
+        const saved = await prisma.$transaction(async (tx) => {
             await lockActiveUser(tx, userId);
             const current = await tx.studySpaceSnapshot.findUnique({ where: { userId } });
             if (!current) {
@@ -63,19 +64,37 @@ export async function putSnapshot(userId, input, { ifMatch, ifNoneMatch }) {
             });
             if (updated.count !== 1) throw syncConflict();
 
-            const saved = await tx.studySpaceSnapshot.findUnique({ where: { userId } });
-            if (!saved) throw notFound("Cloud snapshot not found");
-            return saved;
+            const next = await tx.studySpaceSnapshot.findUnique({ where: { userId } });
+            if (!next) throw notFound("Cloud snapshot not found");
+            return next;
         });
+
+        await recordAuditEvent({
+            eventType: "STUDY_SPACE_UPDATED",
+            actorId: userId,
+            targetType: "study_space",
+            targetId: userId,
+            metadata: { revision: saved.revision, schemaVersion: saved.schemaVersion },
+            ...auditContext,
+        });
+        return saved;
     } catch (error) {
         if (error?.code === "P2002") throw syncConflict();
         throw error;
     }
 }
 
-export async function deleteSnapshot(userId) {
+export async function deleteSnapshot(userId, auditContext = {}) {
     await prisma.$transaction(async (tx) => {
         await lockActiveUser(tx, userId);
         await tx.studySpaceSnapshot.deleteMany({ where: { userId } });
+    });
+
+    await recordAuditEvent({
+        eventType: "STUDY_SPACE_DELETED",
+        actorId: userId,
+        targetType: "study_space",
+        targetId: userId,
+        ...auditContext,
     });
 }

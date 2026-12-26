@@ -53,12 +53,21 @@ describe("Standalone routing and layout smoke tests", () => {
         expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it("renders standalone deferred notices on backend-dependent routes without calling fetch", () => {
+    it("renders dynamic local pages and runtime server connection controls without calling fetch", () => {
         const fetchSpy = vi.spyOn(globalThis, "fetch");
 
-        for (const route of ["/challenges", "/leaderboard", "/profile", "/login", "/signup", "/admin"]) {
+        const checks = [
+            ["/challenges", /Sum an Array/i],
+            ["/leaderboard", /Personal Local Score/i],
+            ["/profile", /Local Profile/i],
+            ["/login", /No Backend Server Linked/i],
+            ["/signup", /No Backend Server Linked/i],
+            ["/admin", /Connect Backend Server for Live Administration/i],
+        ];
+
+        for (const [route, expectedText] of checks) {
             const { unmount } = renderAt(route);
-            expect(screen.getAllByText(/Standalone Mode/i).length).toBeGreaterThan(0);
+            expect(screen.getAllByText(expectedText).length).toBeGreaterThan(0);
             unmount();
         }
 

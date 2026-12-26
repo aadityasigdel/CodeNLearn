@@ -1,3 +1,4 @@
+import { extractClientContext } from "../middleware/security.js";
 import * as authService from "../services/auth.service.js";
 import { clearRefreshCookie, REFRESH_COOKIE_NAME, setRefreshCookie } from "../utils/cookies.js";
 import { AppError, unauthenticated } from "../utils/errors.js";
@@ -13,13 +14,13 @@ function accessTokenBody({ accessToken, expiresIn }) {
 
 // FR-033
 export async function signup(req, res) {
-    const user = await authService.signup(req.body);
+    const user = await authService.signup(req.body, extractClientContext(req));
     res.status(201).json({ user: serializeUser(user) });
 }
 
 // FR-034
 export async function login(req, res) {
-    const result = await authService.login(req.body);
+    const result = await authService.login(req.body, extractClientContext(req));
     setRefreshCookie(res, result.refreshToken);
     res.json({ ...accessTokenBody(result), user: serializeUser(result.user) });
 }
@@ -30,7 +31,7 @@ export async function refresh(req, res) {
     if (!token) throw unauthenticated("Refresh token missing");
 
     try {
-        const result = await authService.refresh(token);
+        const result = await authService.refresh(token, extractClientContext(req));
         setRefreshCookie(res, result.refreshToken);
         res.json(accessTokenBody(result));
     } catch (error) {
@@ -47,7 +48,7 @@ export async function logout(req, res) {
     if (!token) throw unauthenticated("Refresh token missing");
 
     try {
-        await authService.logout(token);
+        await authService.logout(token, extractClientContext(req));
     } finally {
         clearRefreshCookie(res);
     }

@@ -54,7 +54,7 @@ export default function ChallengesAD() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!isBackendAvailable) {
-            setStatusMessage({ variant: "info", text: "Admin challenge mutations are deferred in standalone mode (Phase 7 / R6)." });
+            setStatusMessage({ variant: "info", text: "Connect a backend server URL to create or update challenges." });
             return;
         }
 
@@ -90,7 +90,7 @@ export default function ChallengesAD() {
 
     const handleDelete = async (challengeId) => {
         if (!isBackendAvailable) {
-            setStatusMessage({ variant: "info", text: "Admin challenge deletion is deferred in standalone mode (Phase 7 / R6)." });
+            setStatusMessage({ variant: "info", text: "Connect a backend server URL to delete server challenges." });
             setConfirmDeleteId(null);
             return;
         }

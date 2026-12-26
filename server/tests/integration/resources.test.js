@@ -149,6 +149,18 @@ describe("challenge administration", () => {
 });
 
 describe("submission lifecycle and leaderboard", () => {
+    const snapshotData = () => ({
+        schemaVersion: 2,
+        updatedAt: new Date().toISOString(),
+        progress: { lessons: {}, quizzes: {}, interview: {} },
+        notes: {},
+        bookmarks: [],
+        codingAttempts: {},
+        reviewSchedule: {},
+        mockInterviewHistory: [],
+        preferences: { theme: "light", editorFontSize: 14 },
+    });
+
     it("accepts, resubmits, reviews, scores, and lists approved work without executing code", async () => {
         const learner = await createUser();
         const admin = await createUser({ username: "admin1", email: "admin@example.com", role: "admin" });
@@ -351,5 +363,95 @@ describe("submission lifecycle and leaderboard", () => {
             .send({ submitted_code: "attempt two" });
         expect(resubmitted.status).toBe(200);
         expect(resubmitted.body.submission.status).toBe("pending");
+    });
+
+    it("supports ETag/304 caching with write invalidation, paginated submissions, audit logs, metrics, and DB indexes", async () => {
+        const learner = await createUser();
+        const admin = await createUser({ username: "admin1", email: "admin@example.com", role: "admin" });
+        const learnerToken = await tokenFor(learner.email);
+        const adminToken = await tokenFor(admin.email);
+
+        const c1 = await createChallenge(adminToken, { title: "Challenge One" });
+        const firstChallenges = await request(app).get("/api/challenges");
+        expect(firstChallenges.status).toBe(200);
+        expect(firstChallenges.headers.etag).toMatch(/^W\//);
+        expect(firstChallenges.body).toHaveLength(1);
+
+        const cached304 = await request(app)
+            .get("/api/challenges")
+            .set("If-None-Match", firstChallenges.headers.etag);
+        expect(cached304.status).toBe(304);
+
+        const c2 = await createChallenge(adminToken, { title: "Challenge Two" });
+        const afterCreate = await request(app).get("/api/challenges");
+        expect(afterCreate.status).toBe(200);
+        expect(afterCreate.body).toHaveLength(2);
+        expect(afterCreate.headers.etag).not.toBe(firstChallenges.headers.etag);
+
+        await request(app)
+            .post(`/api/challenges/${c1.body.challenge.id}/submissions`)
+            .set("Authorization", `Bearer ${learnerToken}`)
+            .send({ submitted_code: "code 1" });
+        await request(app)
+            .post(`/api/challenges/${c2.body.challenge.id}/submissions`)
+            .set("Authorization", `Bearer ${learnerToken}`)
+            .send({ submitted_code: "code 2" });
+
+        const pagedQueue = await request(app)
+            .get("/api/submissions?page=1&pageSize=1")
+            .set("Authorization", `Bearer ${adminToken}`);
+        expect(pagedQueue.status).toBe(200);
+        expect(pagedQueue.body).toMatchObject({ page: 1, pageSize: 1, total: 2, totalPages: 2 });
+        expect(pagedQueue.body.items).toHaveLength(1);
+
+        const leaderboard1 = await request(app).get("/api/leaderboard");
+        expect(leaderboard1.status).toBe(200);
+        expect(leaderboard1.body[0].score).toBe(0);
+
+        await request(app)
+            .post(`/api/submissions/${pagedQueue.body.items[0].id}/review`)
+            .set("Authorization", `Bearer ${adminToken}`)
+            .send({ approved: true, feedback: "Great work." });
+
+        const leaderboard2 = await request(app).get("/api/leaderboard");
+        expect(leaderboard2.status).toBe(200);
+        expect(leaderboard2.body[0].score).toBe(1);
+
+        expect((await request(app).get("/api/audit-logs").set("Authorization", `Bearer ${learnerToken}`)).status).toBe(403);
+        const auditRes = await request(app)
+            .get("/api/audit-logs?event_type=SUBMISSION_REVIEWED")
+            .set("Authorization", `Bearer ${adminToken}`);
+        expect(auditRes.status).toBe(200);
+        expect(auditRes.body.total).toBeGreaterThanOrEqual(1);
+        expect(auditRes.body.items[0].event_type).toBe("SUBMISSION_REVIEWED");
+
+        expect((await request(app).get("/metrics")).status).toBe(401);
+        expect((await request(app).get("/metrics").set("Authorization", `Bearer ${learnerToken}`)).status).toBe(403);
+        const metricsRes = await request(app).get("/metrics").set("Authorization", `Bearer ${adminToken}`);
+        expect(metricsRes.status).toBe(200);
+        expect(metricsRes.body.cache).toMatchObject({ mode: "memory" });
+        expect(metricsRes.body.cache.hits).toBeGreaterThanOrEqual(1);
+
+        const v1Snapshot = await request(app)
+            .put("/api/v1/study-space")
+            .set("Authorization", `Bearer ${learnerToken}`)
+            .set("If-None-Match", "*")
+            .send({ schema_version: 2, data: snapshotData() });
+        expect(v1Snapshot.status).toBe(200);
+
+        const indexes = await prisma.$queryRaw`
+            SELECT indexname FROM pg_indexes WHERE schemaname = 'public'
+        `;
+        const indexNames = indexes.map((row) => row.indexname);
+        expect(indexNames).toEqual(
+            expect.arrayContaining([
+                "users_leaderboard_active_idx",
+                "users_username_lower_key",
+                "users_email_lower_key",
+                "submissions_pending_queue_idx",
+                "submissions_user_approved_idx",
+                "audit_logs_created_at_idx",
+            ]),
+        );
     });
 });

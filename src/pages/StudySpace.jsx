@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import BackendConnectionCard from "../components/BackendConnectionCard";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import Container from "../components/ui/Container";
@@ -400,9 +401,12 @@ export default function StudySpace() {
                 {authLoading ? (
                     <p role="status" className="text-sm text-muted">Checking account…</p>
                 ) : !isBackendConfigured() ? (
-                    <StatusBanner variant="warning">
-                        Cloud sync requires a configured Phase 7 backend. Your local Study Space continues to work.
-                    </StatusBanner>
+                    <div className="space-y-3">
+                        <StatusBanner variant="info">
+                            Your local Study Space works on this device. Connect your Phase 7 backend server below to sign in and enable cross-device cloud sync.
+                        </StatusBanner>
+                        <BackendConnectionCard compact />
+                    </div>
                 ) : !user ? (
                     <div className="space-y-2">
                         <p className="text-sm text-muted">Sign in before choosing whether to upload your Study Space.</p>

@@ -17,7 +17,7 @@ export default function InterviewStudyMaterials() {
             <header>
                 <h2 className="text-2xl font-semibold">Study materials</h2>
                 <p className="mt-1 text-sm text-muted">
-                    Browse the JavaScript foundations covered in each Day 1 batch.
+                    Browse all 24 JavaScript, Node.js, PostgreSQL, and backend engineering study PDFs by section.
                 </p>
             </header>
             {Object.entries(resourcesByBatch).map(([batch, resources]) => (

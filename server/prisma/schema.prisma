@@ -52,6 +52,7 @@ model User {
   submissions         Submission[]   @relation("SubmissionAuthor")
   reviewedSubmissions Submission[]   @relation("SubmissionReviewer")
   studySpaceSnapshot  StudySpaceSnapshot?
+  auditLogs           AuditLog[]     @relation("AuditActor")
 
   @@index([deletedAt], map: "users_deleted_at_idx")
   @@map("users")
@@ -60,7 +61,7 @@ model User {
 model RefreshToken {
   id           String    @id(map: "refresh_tokens_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String    @map("user_id") @db.Uuid
-  tokenHash    String    @map("token_hash")
+  tokenHash    String    @unique(map: "refresh_tokens_token_hash_key") @map("token_hash")
   expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
   revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
   replacedById String?   @map("replaced_by_id") @db.Uuid
@@ -71,7 +72,6 @@ model RefreshToken {
   replaces   RefreshToken[] @relation("RefreshTokenChain")
 
   @@index([userId], map: "refresh_tokens_user_id_idx")
-  @@index([tokenHash], map: "refresh_tokens_token_hash_idx")
   @@index([expiresAt], map: "refresh_tokens_expires_at_idx")
   @@map("refresh_tokens")
 }
@@ -89,6 +89,8 @@ model Challenge {
   submissions Submission[]
 
   @@index([difficulty], map: "challenges_difficulty_idx")
+  @@index([createdAt(sort: Desc), id(sort: Asc)], map: "challenges_created_idx")
+  @@index([difficulty, createdAt(sort: Desc), id(sort: Asc)], map: "challenges_difficulty_created_idx")
   @@map("challenges")
 }
 
@@ -114,13 +116,31 @@ model Submission {
 }
 
 model StudySpaceSnapshot {
-  userId       String   @id(map: "study_space_snapshots_pkey") @map("user_id") @db.Uuid
-  schemaVersion Int     @map("schema_version")
-  data         Json
-  revision     Int      @default(1)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId        String   @id(map: "study_space_snapshots_pkey") @map("user_id") @db.Uuid
+  schemaVersion Int      @map("schema_version")
+  data          Json
+  revision      Int      @default(1)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "study_space_snapshots_user_id_fkey")
 
   @@map("study_space_snapshots")
+}
+
+model AuditLog {
+  id         String   @id(map: "audit_logs_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventType  String   @map("event_type")
+  actorId    String?  @map("actor_id") @db.Uuid
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  requestId  String?  @map("request_id")
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull, map: "audit_logs_actor_id_fkey")
+
+  @@index([createdAt(sort: Desc), id(sort: Asc)], map: "audit_logs_created_at_idx")
+  @@map("audit_logs")
 }

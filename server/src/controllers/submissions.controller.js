@@ -1,3 +1,4 @@
+import { extractClientContext } from "../middleware/security.js";
 import * as submissionsService from "../services/submissions.service.js";
 import { serializeSubmission } from "../utils/serializers.js";
 
@@ -15,15 +16,24 @@ export async function listCompletedForUser(req, res) {
     res.json(submissions.map(serializeSubmission));
 }
 
+function serializePendingItem(submission) {
+    return {
+        ...serializeSubmission(submission),
+        title: submission.challenge.title,
+        username: submission.user.username,
+    };
+}
+
 export async function listPending(req, res) {
-    const submissions = await submissionsService.listPending();
-    res.json(
-        submissions.map((submission) => ({
-            ...serializeSubmission(submission),
-            title: submission.challenge.title,
-            username: submission.user.username,
-        })),
-    );
+    const result = await submissionsService.listPending(req.valid?.query);
+    if (Array.isArray(result)) {
+        res.json(result.map(serializePendingItem));
+        return;
+    }
+    res.json({
+        ...result,
+        items: result.items.map(serializePendingItem),
+    });
 }
 
 export async function review(req, res) {
@@ -31,6 +41,7 @@ export async function review(req, res) {
         req.valid.params.id,
         req.user.id,
         req.body,
+        extractClientContext(req),
     );
     res.json({ submission: serializeSubmission(submission) });
 }

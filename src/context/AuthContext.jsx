@@ -1,25 +1,36 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import StatusBanner from "../components/ui/StatusBanner";
 import { ApiError, apiRequest, refreshAccessToken, setAccessToken } from "../services/apiClient";
-import { isBackendConfigured } from "../services/apiConfig";
+import { getApiBaseUrl, isBackendConfigured, subscribeBackendConfig } from "../services/apiConfig";
 
 const AuthContext = createContext(null);
 
 // eslint-disable-next-line react/prop-types
 export function AuthProvider({ children }) {
+    const [apiBaseUrl, setApiBaseUrl] = useState(() => getApiBaseUrl());
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(isBackendConfigured());
     const [sessionError, setSessionError] = useState("");
 
     useEffect(() => {
+        return subscribeBackendConfig((nextUrl) => {
+            setAccessToken(null);
+            setUser(null);
+            setSessionError("");
+            setApiBaseUrl(nextUrl);
+        });
+    }, []);
+
+    useEffect(() => {
         let active = true;
-        if (!isBackendConfigured()) {
+        if (!apiBaseUrl && !isBackendConfigured()) {
             setLoading(false);
             return () => {
                 active = false;
             };
         }
 
+        setLoading(true);
         refreshAccessToken()
             .then((token) => (token ? apiRequest("/api/users/me") : null))
             .then((result) => {
@@ -36,7 +47,7 @@ export function AuthProvider({ children }) {
         return () => {
             active = false;
         };
-    }, []);
+    }, [apiBaseUrl]);
 
     const login = useCallback(async (credentials) => {
         const result = await apiRequest("/api/auth/login", {
@@ -76,8 +87,17 @@ export function AuthProvider({ children }) {
     }, []);
 
     const value = useMemo(
-        () => ({ user, loading, sessionError, login, signup, logout }),
-        [user, loading, sessionError, login, signup, logout],
+        () => ({
+            user,
+            loading,
+            sessionError,
+            backendUrl: apiBaseUrl || getApiBaseUrl(),
+            isBackendConnected: isBackendConfigured(),
+            login,
+            signup,
+            logout,
+        }),
+        [user, loading, sessionError, apiBaseUrl, login, signup, logout],
     );
 
     return (

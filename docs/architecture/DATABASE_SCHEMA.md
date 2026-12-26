@@ -142,6 +142,7 @@ Managed via `prisma migrate dev` (local) / `prisma migrate deploy` (CI/productio
 | `0004_submissions` | `submission_status` enum; `submissions` table + unique constraint |
 | `0005_leaderboard_view` | `leaderboard` view (Prisma migrations support raw SQL for views via a migration's generated SQL file, edited before `migrate dev` applies it) |
 | `0006_study_space_snapshots` | One optional versioned Study Space snapshot per user |
+| `0007_master_indexing_and_audit` | Partial covering leaderboard index, active-user & case-insensitive unique email/username indexes, `pg_trgm` GIN search indexes, pending/approved submission indexes, unique `refresh_tokens.token_hash`, and `audit_logs` table |
 
 Each migration file is committed to version control under `server/prisma/migrations/`, reviewable in the same way application code is reviewed — this is the concrete fix for the legacy backend's complete absence of migration files (`API_INTEGRATION.md §2`, finding 1).
 All six migrations, including the Study Space snapshot migration, have been applied and verified against disposable `codenlearn_test`. `prisma/seed.js` is separate development-only seed data, not a migration.

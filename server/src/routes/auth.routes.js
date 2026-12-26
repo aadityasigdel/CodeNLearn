@@ -1,5 +1,7 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
+import { createLoginAccountLimiter, createRefreshLimiter } from "../middleware/rateLimit.js";
+import { requireTrustedCookieOrigin } from "../middleware/security.js";
 import { validate } from "../middleware/validate.js";
 import { loginBody, signupBody } from "../schemas/auth.schemas.js";
 
@@ -9,16 +11,18 @@ function noStore(req, res, next) {
     next();
 }
 
-// The strict auth limiter guards the two credential-guessing surfaces (login, signup) and runs before
-// validation so malformed attempts count against the budget too.
-export function createAuthRouter({ authLimiter }) {
+export function createAuthRouter({
+    authLimiter,
+    refreshLimiter = createRefreshLimiter(),
+    loginAccountLimiter = createLoginAccountLimiter(),
+}) {
     const router = Router();
     router.use(noStore);
 
     router.post("/signup", authLimiter, validate({ body: signupBody }), authController.signup);
-    router.post("/login", authLimiter, validate({ body: loginBody }), authController.login);
-    router.post("/refresh", authController.refresh);
-    router.post("/logout", authController.logout);
+    router.post("/login", authLimiter, validate({ body: loginBody }), loginAccountLimiter, authController.login);
+    router.post("/refresh", refreshLimiter, requireTrustedCookieOrigin, authController.refresh);
+    router.post("/logout", refreshLimiter, requireTrustedCookieOrigin, authController.logout);
 
     return router;
 }
