@@ -43,6 +43,29 @@
     --shadow-raised: 0 1px 0 rgb(var(--color-ink) / 0.06), 0 6px 14px -8px rgb(var(--color-ink) / 0.22);
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+
+  @keyframes cnl-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   :root[data-theme="dark"] {
     --color-paper: 24 23 20;
     --color-sunken: 15 14 12;
@@ -107,6 +130,10 @@
 }
 
 @layer components {
+  .animate-page-enter {
+    animation: cnl-fade-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .skip-link {
     @apply fixed left-3 top-3 z-[100] -translate-y-20 rounded-control bg-ink px-4 py-2 text-sm font-medium text-paper;
   }
