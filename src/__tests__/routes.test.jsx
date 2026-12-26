@@ -57,9 +57,9 @@ describe("Standalone routing and layout smoke tests", () => {
         const fetchSpy = vi.spyOn(globalThis, "fetch");
 
         const checks = [
-            ["/challenges", /Sum an Array/i],
-            ["/leaderboard", /Personal Local Score/i],
-            ["/profile", /Local Profile/i],
+            ["/challenges", /Challenge Submissions Require Backend Connection/i],
+            ["/leaderboard", /Global Leaderboard Requires Backend Connection/i],
+            ["/profile", /Account Profile Requires Backend Login/i],
             ["/login", /No Backend Server Linked/i],
             ["/signup", /No Backend Server Linked/i],
             ["/admin", /Connect Backend Server for Live Administration/i],

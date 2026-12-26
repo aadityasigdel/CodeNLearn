@@ -4,17 +4,36 @@ import { ApiError, apiRequest, refreshAccessToken, setAccessToken } from "../ser
 import { getApiBaseUrl, isBackendConfigured, subscribeBackendConfig } from "../services/apiConfig";
 
 const AuthContext = createContext(null);
+const SESSION_HINT_KEY = "cnl:v1:hasSession";
+
+function hasSessionHint() {
+    try {
+        return globalThis.localStorage?.getItem(SESSION_HINT_KEY) === "1";
+    } catch {
+        return false;
+    }
+}
+
+function setSessionHint(active) {
+    try {
+        if (active) globalThis.localStorage?.setItem(SESSION_HINT_KEY, "1");
+        else globalThis.localStorage?.removeItem(SESSION_HINT_KEY);
+    } catch {
+        // Ignore storage restrictions.
+    }
+}
 
 // eslint-disable-next-line react/prop-types
 export function AuthProvider({ children }) {
     const [apiBaseUrl, setApiBaseUrl] = useState(() => getApiBaseUrl());
     const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(isBackendConfigured());
+    const [loading, setLoading] = useState(() => isBackendConfigured() && hasSessionHint());
     const [sessionError, setSessionError] = useState("");
 
     useEffect(() => {
         return subscribeBackendConfig((nextUrl) => {
             setAccessToken(null);
+            setSessionHint(false);
             setUser(null);
             setSessionError("");
             setApiBaseUrl(nextUrl);
@@ -23,7 +42,7 @@ export function AuthProvider({ children }) {
 
     useEffect(() => {
         let active = true;
-        if (!apiBaseUrl && !isBackendConfigured()) {
+        if ((!apiBaseUrl && !isBackendConfigured()) || !hasSessionHint()) {
             setLoading(false);
             return () => {
                 active = false;
@@ -32,12 +51,19 @@ export function AuthProvider({ children }) {
 
         setLoading(true);
         refreshAccessToken()
-            .then((token) => (token ? apiRequest("/api/users/me") : null))
+            .then((token) => {
+                if (!token) {
+                    setSessionHint(false);
+                    return null;
+                }
+                return apiRequest("/api/users/me");
+            })
             .then((result) => {
                 if (active) setUser(result?.user || null);
             })
             .catch((error) => {
                 setAccessToken(null);
+                setSessionHint(false);
                 if (active) setSessionError(error.message);
             })
             .finally(() => {
@@ -59,6 +85,7 @@ export function AuthProvider({ children }) {
             throw new ApiError("The server returned an invalid sign-in response.", { code: "INVALID_RESPONSE" });
         }
         setAccessToken(result.access_token);
+        setSessionHint(true);
         setUser(result.user);
         setSessionError("");
         return result.user;
@@ -80,6 +107,7 @@ export function AuthProvider({ children }) {
             if (error.status !== 401) errorMessage = error.message;
         } finally {
             setAccessToken(null);
+            setSessionHint(false);
             setUser(null);
             setSessionError(errorMessage);
         }

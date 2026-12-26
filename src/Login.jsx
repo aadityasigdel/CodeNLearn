@@ -53,11 +53,7 @@ export default function Login() {
       {!isBackendConnected && (
         <div className="mb-4 space-y-3">
           <StatusBanner variant="info" title="No Backend Server Linked">
-            Learning, coding practice, and Study Space already work without an account. To sign in, connect a running backend server below or{" "}
-            <Link to="/profile" className="font-medium underline">
-              view your local profile
-            </Link>
-            .
+            Connect your Phase 7 backend server below to sign in, manage your profile, and compete on the leaderboard.
           </StatusBanner>
           <Button type="button" variant="secondary" className="w-full" onClick={() => setShowConnector((prev) => !prev)}>
             {showConnector ? "Hide Server Connection" : "Connect Backend Server URL"}
