@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import defaultAvatar from "./assets/Userpic.svg";
 import { NAV_LINKS } from "./components/layout/navLinks";
 import BrandMark from "./components/ui/BrandMark";
 import Container from "./components/ui/Container";
@@ -33,6 +34,7 @@ const NAV_GROUPS = [
 export default function Navigation() {
     const [isOpen, setIsOpen] = useState(false);
     const [openGroup, setOpenGroup] = useState(null);
+    const [accountMenuOpen, setAccountMenuOpen] = useState(false);
     const navRef = useRef(null);
     const location = useLocation();
     const { user, loading, logout } = useAuth();
@@ -40,6 +42,7 @@ export default function Navigation() {
     const close = () => {
         setIsOpen(false);
         setOpenGroup(null);
+        setAccountMenuOpen(false);
     };
     const openPalette = () => window.dispatchEvent(new CustomEvent("cnl:open-command-palette"));
     const handleLogout = () => {
@@ -50,12 +53,14 @@ export default function Navigation() {
     useEffect(() => {
         setOpenGroup(null);
         setIsOpen(false);
+        setAccountMenuOpen(false);
     }, [location.pathname]);
 
     useEffect(() => {
         const onPointerDown = (e) => {
             if (navRef.current && !navRef.current.contains(e.target)) {
                 setOpenGroup(null);
+                setAccountMenuOpen(false);
             }
         };
         document.addEventListener("mousedown", onPointerDown);
@@ -65,13 +70,59 @@ export default function Navigation() {
     const accountAction = loading ? (
         <span className={linkBase} role="status">Checking session…</span>
     ) : user ? (
-        <div className="flex items-center gap-1">
-            <NavLink to="/profile" onClick={close} className={(state) => `${linkBase} ${linkState(state)}`}>
-                Profile
-            </NavLink>
-            <button type="button" className={`${linkBase} text-muted hover:bg-sunken hover:text-ink`} onClick={handleLogout}>
-                Sign out
+        <div className="relative">
+            <button
+                type="button"
+                aria-label="Account menu"
+                aria-expanded={accountMenuOpen}
+                onClick={() => setAccountMenuOpen((prev) => !prev)}
+                className="flex items-center gap-1.5 rounded-full border border-line bg-sunken p-0.5 transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+                <img
+                    src={user.profile_picture || defaultAvatar}
+                    alt={`${user.username || "User"} avatar`}
+                    width="32"
+                    height="32"
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = defaultAvatar;
+                    }}
+                    className="h-8 w-8 rounded-full object-cover"
+                />
             </button>
+            {accountMenuOpen && (
+                <div className="absolute right-0 top-full z-50 mt-1.5 min-w-44 rounded-card border border-line bg-raised p-1.5 shadow-raised">
+                    <NavLink
+                        to="/profile"
+                        onClick={close}
+                        className={({ isActive }) =>
+                            `block rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+                                isActive ? "bg-sunken text-ink" : "text-muted hover:bg-sunken hover:text-ink"
+                            }`
+                        }
+                    >
+                        Profile
+                    </NavLink>
+                    <NavLink
+                        to="/settings"
+                        onClick={close}
+                        className={({ isActive }) =>
+                            `block rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+                                isActive ? "bg-sunken text-ink" : "text-muted hover:bg-sunken hover:text-ink"
+                            }`
+                        }
+                    >
+                        Settings
+                    </NavLink>
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="block w-full rounded-control px-3 py-2 text-left text-sm font-medium text-danger transition-colors hover:bg-sunken"
+                    >
+                        Sign out
+                    </button>
+                </div>
+            )}
         </div>
     ) : (
         <Link to="/login" className={`${linkBase} text-muted hover:bg-sunken hover:text-ink`} onClick={close}>
@@ -158,12 +209,6 @@ export default function Navigation() {
                         >
                             {theme === "dark" ? "Light" : "Dark"}
                         </button>
-                        <NavLink
-                            to="/settings"
-                            className={(state) => `hidden sm:inline-block ${linkBase} ${linkState(state)}`}
-                        >
-                            Settings
-                        </NavLink>
                         <div className="hidden md:block">{accountAction}</div>
                         <button
                             type="button"
