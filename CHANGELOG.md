@@ -8,6 +8,13 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+- Replaced dead standalone notices on `/profile`, `/challenges`, `/leaderboard`, `/login`, `/signup`, `/study`, and `/admin` with dynamic Study Space-driven metrics, interactive local challenge browsing, local mastery scoring, and a reactive runtime `BackendConnectionCard` (`/health` + `/ready` probe); added `server/Dockerfile`, `server/railway.json`, and `render.yaml` deployment blueprints.
+- Added all 12 remaining unique backend/JS interview PDFs from `docs/resources/interview/` to `public/interview-resources/` and `src/data/interviews/studyMaterials.js` (`24` unique PDFs total across 5 sections; skipped the 3 duplicate `(1).pdf` copies).
+- Upgraded Phase 7 (`server/`) backend to master-level hardening (`feat/backend-master-hardening`):
+  - Added Prisma migration `0007_master_indexing_and_audit`: partial covering leaderboard index, active-user pagination index, case-insensitive unique email/username indexes, `pg_trgm` GIN substring search indexes (when permitted), partial pending/completed submission indexes, unique `refresh_tokens.token_hash`, active/cleanup token indexes, and append-only `audit_logs` table.
+  - Added zero-dependency bounded LRU cache (`LruCache`), lightweight RESP2 Redis client (`RedisClient`), and unified single-flight anti-stampede `cacheService` supporting in-memory default or Redis when `REDIS_URL` is configured.
+  - Converted general, auth, refresh/logout, and per-account normalized email login rate limiters to use the dual-mode distributed cache store; added HTTP `ETag` + `Cache-Control` + `304 Not Modified` handling with immediate cache invalidation on writes.
+  - Hardened security and reliability: pinned JWT `iss`/`aud` claims per token type, added `Origin`/`Sec-Fetch-Site` CSRF validation on cookie auth endpoints, tightened API CSP & `Permissions-Policy`, rejected query parameter pollution/prototype keys, fixed `/api/v1/study-space` `2mb` parser coverage, added `pg.Pool` timeouts (`max`, `statement_timeout`, `connectionTimeoutMillis`) and request timeouts, added paginated submissions/audit-logs endpoints, admin/`METRICS_TOKEN`-gated `GET /metrics`, and scheduled expired refresh-token purging.
 - Reconciled `docs/quality/TECHNICAL_DEBT.md` with the current lockfile policy, audit results, and CI-only PostgreSQL verification boundaries.
 - Corrected the living-memory bundle-size note after the Practice route code-splitting verification.
 - Completed the Phase 5 Interview Academy editorial gate and added a nine-track catalog completeness regression test.
