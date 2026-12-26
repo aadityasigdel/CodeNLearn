@@ -20,6 +20,7 @@ This runbook describes the current operational boundary for the optional API. It
 
 - Structured request logs are emitted through pino and include `X-Request-Id` correlation.
 - `/health` is a liveness probe; `/ready` verifies database connectivity.
+- The Docker image and Compose API service expose a health check against `/health`; use `/ready` for database-aware readiness checks.
 - `/metrics` is protected by `METRICS_TOKEN` or administrator authentication.
 - Monitor readiness failures, HTTP 5xx rates, latency, database pool exhaustion, Redis fallback events, and refresh-token cleanup failures.
 
