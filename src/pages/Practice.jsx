@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import LearningTopicLinks from "../components/learning/LearningTopicLinks";
 import CodeEditor from "../components/practice/CodeEditor";
+import Breadcrumbs from "../components/ui/Breadcrumbs";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import { useAuth } from "../context/AuthContext";
@@ -207,6 +208,13 @@ export default function Practice({ runners: injectedRunners }) {
 
     return (
         <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+            <Breadcrumbs
+                items={[
+                    { label: "Home", to: "/home" },
+                    { label: isWeeklyMode ? "Challenges" : "Practice", to: isWeeklyMode ? "/challenges" : "/practice" },
+                    { label: challenge.title },
+                ]}
+            />
             {/* Top Workspace Header & Language Bar */}
             <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
                 <div>

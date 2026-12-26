@@ -1,0 +1,18 @@
+{
+  "name": "Code N Learn",
+  "short_name": "CodeNLearn",
+  "description": "Learn programming step by step and practice JavaScript, Python, and TypeScript in your browser.",
+  "start_url": "/CodeNLearn/",
+  "scope": "/CodeNLearn/",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#1B1A17",
+  "icons": [
+    {
+      "src": "/CodeNLearn/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
