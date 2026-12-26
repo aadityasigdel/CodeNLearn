@@ -15,6 +15,8 @@
 
 *Current verification: frontend tests, lint, content validation, production build, browser tests, and backend integration/unit tests pass locally. The backend suite passed against disposable `codenlearn_test`; CI also provisions a disposable PostgreSQL service database.*
 
+The curriculum and Study Space tests derive expected lesson counts from the bundled course data, so adding approved lessons does not create stale fixed-count assertions.
+
 ---
 
 ## 2. Testing Philosophy & Pyramid

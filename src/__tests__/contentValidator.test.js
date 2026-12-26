@@ -6,8 +6,8 @@ describe("curriculum validator", () => {
     it("validates all bundled multi-language curriculums cleanly", () => {
         expect(validateCurriculum(COURSES)).toEqual([]);
         expect(COURSES).toHaveLength(7);
-        expect(COURSES[0].lessons).toHaveLength(6);
-        expect(COURSES[0].quizzes).toHaveLength(6);
+        expect(COURSES[0].lessons.length).toBeGreaterThanOrEqual(6);
+        expect(COURSES[0].quizzes.length).toBe(COURSES[0].lessons.length);
     });
 
     it("rejects duplicate IDs, out-of-bounds quiz answers, and prerequisite cycles", () => {
