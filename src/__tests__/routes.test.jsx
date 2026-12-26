@@ -115,4 +115,22 @@ describe("Standalone routing and layout smoke tests", () => {
         await user.click(toggle);
         expect(toggle).toHaveAttribute("aria-expanded", "true");
     });
+
+    it("warns users studying without signing in about account storage and global leaderboard limits", async () => {
+        const user = userEvent.setup();
+        renderAt("/login");
+
+        await user.click(screen.getByRole("button", { name: /Continue to Python lessons/i }));
+
+        expect(screen.getByText(/Studying Without Signing In/i)).toBeInTheDocument();
+        expect(screen.getByText(/Your data will not be stored to an account/i)).toBeInTheDocument();
+        expect(screen.getByText(/cannot compete on the global leaderboard/i)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /Continue Anyway to Python Lessons/i })).toHaveAttribute(
+            "href",
+            "/python",
+        );
+
+        await user.click(screen.getByRole("button", { name: /Stay & Sign In/i }));
+        expect(screen.queryByText(/Studying Without Signing In/i)).not.toBeInTheDocument();
+    });
 });

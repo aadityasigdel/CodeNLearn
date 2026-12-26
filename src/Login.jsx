@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import BackendConnectionCard from "./components/BackendConnectionCard";
+import GuestStudyWarning from "./components/GuestStudyWarning";
 import AuthLayout from "./components/layout/AuthLayout";
 import Button from "./components/ui/Button";
 import StatusBanner from "./components/ui/StatusBanner";
@@ -15,6 +16,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showConnector, setShowConnector] = useState(false);
+  const [showGuestWarning, setShowGuestWarning] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isBackendConnected } = useAuth();
@@ -112,10 +114,15 @@ export default function Login() {
         </p>
         <p>
           Want to study without signing in?{" "}
-          <Link to="/python" className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong">
+          <button
+            type="button"
+            className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong"
+            onClick={() => setShowGuestWarning((prev) => !prev)}
+          >
             Continue to Python lessons
-          </Link>
+          </button>
         </p>
+        {showGuestWarning && <GuestStudyWarning onCancel={() => setShowGuestWarning(false)} />}
       </div>
     </AuthLayout>
   );

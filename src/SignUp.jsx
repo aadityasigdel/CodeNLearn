@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import BackendConnectionCard from "./components/BackendConnectionCard";
+import GuestStudyWarning from "./components/GuestStudyWarning";
 import AuthLayout from "./components/layout/AuthLayout";
 import Button from "./components/ui/Button";
 import StatusBanner from "./components/ui/StatusBanner";
@@ -16,6 +17,7 @@ export default function SignUp() {
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [showConnector, setShowConnector] = useState(false);
+    const [showGuestWarning, setShowGuestWarning] = useState(false);
 
     const nav = useNavigate();
     const { signup, isBackendConnected } = useAuth();
@@ -53,9 +55,13 @@ export default function SignUp() {
                 <div className="mb-4 space-y-3">
                     <StatusBanner variant="info" title="No Backend Server Linked">
                         You can learn and practice without an account. Connect your backend server below to register, or{" "}
-                        <Link to="/python" className="font-medium underline">
+                        <button
+                            type="button"
+                            className="font-medium underline"
+                            onClick={() => setShowGuestWarning(true)}
+                        >
                             start learning locally
-                        </Link>
+                        </button>
                         .
                     </StatusBanner>
                     <Button type="button" variant="secondary" className="w-full" onClick={() => setShowConnector((prev) => !prev)}>
@@ -112,12 +118,25 @@ export default function SignUp() {
                 </Button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-muted">
-                Already have an account?{" "}
-                <Link to="/login" className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong">
-                    Login
-                </Link>
-            </p>
+            <div className="mt-6 space-y-2 text-center text-sm text-muted">
+                <p>
+                    Already have an account?{" "}
+                    <Link to="/login" className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong">
+                        Login
+                    </Link>
+                </p>
+                <p>
+                    Want to study without signing in?{" "}
+                    <button
+                        type="button"
+                        className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong"
+                        onClick={() => setShowGuestWarning((prev) => !prev)}
+                    >
+                        Continue to Python lessons
+                    </button>
+                </p>
+                {showGuestWarning && <GuestStudyWarning onCancel={() => setShowGuestWarning(false)} />}
+            </div>
         </AuthLayout>
     );
 }
