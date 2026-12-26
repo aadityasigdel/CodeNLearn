@@ -11,6 +11,7 @@ import { RUN_STATUS } from "../services/execution/contract";
 import { createJsRunner } from "../services/execution/jsRunner";
 import { createPythonRunner } from "../services/execution/pythonRunner";
 import { createTypeScriptRunner } from "../services/execution/tsRunner";
+import { consumeHintToken, loadHintTokens } from "../services/hintTokens";
 
 const STATUS_LABEL = {
     [RUN_STATUS.PASSED]: "All tests passed",
@@ -66,6 +67,8 @@ export default function Practice({ runners: injectedRunners }) {
     const [phase, setPhase] = useState("idle");
     const [result, setResult] = useState(null);
     const [hintsShown, setHintsShown] = useState(0);
+    const [hintTokens, setHintTokens] = useState(() => loadHintTokens());
+    const [hintNotice, setHintNotice] = useState("");
     const [showExplanation, setShowExplanation] = useState(false);
     const [showSidebar, setShowSidebar] = useState(true);
 
@@ -85,6 +88,7 @@ export default function Practice({ runners: injectedRunners }) {
     const resetPanel = () => {
         setResult(null);
         setHintsShown(0);
+        setHintNotice("");
         setShowExplanation(false);
     };
 
@@ -117,6 +121,18 @@ export default function Practice({ runners: injectedRunners }) {
                 total: outcome.tests.length,
             });
         }
+    };
+
+    const handleShowHint = () => {
+        if (hintsShown >= challenge.hints.length) return;
+        const { ok, state } = consumeHintToken();
+        setHintTokens(state);
+        if (!ok) {
+            setHintNotice("No hint tokens left today (0/3). Tokens refresh daily.");
+            return;
+        }
+        setHintNotice("");
+        setHintsShown((count) => Math.min(count + 1, challenge.hints.length));
     };
 
     const handleReset = () => {
@@ -280,11 +296,11 @@ export default function Practice({ runners: injectedRunners }) {
 
                         {/* Hints & Explanation */}
                         <div className="space-y-3 border-t border-line pt-4">
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <Button
                                     size="sm"
                                     variant="secondary"
-                                    onClick={() => setHintsShown((count) => Math.min(count + 1, challenge.hints.length))}
+                                    onClick={handleShowHint}
                                     disabled={hintsShown >= challenge.hints.length}
                                 >
                                     Show hint
@@ -296,12 +312,24 @@ export default function Practice({ runners: injectedRunners }) {
                                 >
                                     {showExplanation ? "Hide explanation" : "Show explanation"}
                                 </Button>
+                                <span
+                                    className="rounded-full bg-sunken px-2.5 py-0.5 font-mono text-xs text-muted"
+                                    title="Hint tokens refresh daily"
+                                >
+                                    Hint tokens: {hintTokens.remaining}/{hintTokens.max} (daily)
+                                </span>
                                 {challenge.hints.length > 0 && (
                                     <span className="self-center font-mono text-xs text-muted">
                                         Hints {hintsShown}/{challenge.hints.length}
                                     </span>
                                 )}
                             </div>
+
+                            {hintNotice && (
+                                <p role="status" className="rounded-control bg-warn/10 px-3 py-2 text-xs text-warn">
+                                    {hintNotice}
+                                </p>
+                            )}
 
                             {hintsShown > 0 && (
                                 <ol className="list-decimal space-y-1 rounded-control bg-sunken p-3 pl-7 text-sm">

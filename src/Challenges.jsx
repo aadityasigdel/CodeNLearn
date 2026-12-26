@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import BackendConnectionCard from "./components/BackendConnectionCard";
 import Button from "./components/ui/Button";
@@ -7,9 +7,18 @@ import Container from "./components/ui/Container";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextArea from "./components/ui/TextArea";
 import { useAuth } from "./context/AuthContext";
+import { practiceChallenges } from "./data/practice";
 import { apiRequest } from "./services/apiClient";
 
 const DIFFICULTY_TABS = ["all", "beginner", "intermediate", "advanced"];
+
+function getIsoWeekNumber(date = new Date()) {
+    const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = tmp.getUTCDay() || 7;
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+    return Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
+}
 
 export default function Challenges() {
     const navigate = useNavigate();
@@ -22,6 +31,14 @@ export default function Challenges() {
     const [activeTab, setActiveTab] = useState("all");
     const [isLoading, setIsLoading] = useState(isBackendConnected);
     const [statusMessage, setStatusMessage] = useState(null);
+
+    const weeklyHardChallenges = useMemo(() => {
+        const hardPool = practiceChallenges.filter((c) => c.difficulty === "Advanced" || c.difficulty === "Intermediate");
+        if (hardPool.length === 0) return [];
+        const week = getIsoWeekNumber();
+        const start = week % hardPool.length;
+        return [hardPool[start], hardPool[(start + 1) % hardPool.length], hardPool[(start + 2) % hardPool.length]];
+    }, []);
 
     useEffect(() => {
         if (!isBackendConnected) {
@@ -103,18 +120,62 @@ export default function Challenges() {
             : remoteChallenges.filter((item) => item.difficulty?.toLowerCase() === activeTab);
 
     return (
-        <Container as="main" className="space-y-6 py-8">
+        <Container as="main" className="space-y-8 py-8">
             <header>
-                <h1 className="text-title mb-1">Graded Coding Challenges</h1>
-                <p className="text-muted">Submit solutions to server-hosted challenges for human admin review and verified leaderboard points.</p>
+                <h1 className="text-title mb-1">Challenges &amp; Weekly Hard Tracks</h1>
+                <p className="text-muted">
+                    Run automated browser test suites instantly or submit solutions to a connected server for human-reviewed leaderboard points.
+                </p>
             </header>
+
+            {/* Weekly Hard Challenges (Automatic Browser Runner) */}
+            <section aria-labelledby="weekly-hard-heading" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p className="font-mono text-xs uppercase tracking-wide text-accent">
+                            Week {getIsoWeekNumber()} · Automatic Verification
+                        </p>
+                        <h2 id="weekly-hard-heading" className="text-xl font-semibold">
+                            Weekly Hard Challenges
+                        </h2>
+                    </div>
+                    <Button as={Link} to="/practice" variant="secondary" size="sm">
+                        Open Full Practice IDE
+                    </Button>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-3">
+                    {weeklyHardChallenges.map((item) => (
+                        <Card key={item.id} className="flex flex-col justify-between p-5">
+                            <div>
+                                <div className="mb-2 flex items-center justify-between gap-2">
+                                    <span className="rounded-full bg-danger/15 px-2.5 py-0.5 font-mono text-xs font-medium text-danger">
+                                        {item.difficulty}
+                                    </span>
+                                    <span className="font-mono text-xs uppercase text-muted">{item.language}</span>
+                                </div>
+                                <h3 className="text-lg font-semibold">{item.title}</h3>
+                                <p className="mt-1.5 text-sm text-muted">{item.description}</p>
+                            </div>
+                            <Button
+                                as={Link}
+                                to={`/practice?challenge=${encodeURIComponent(item.id)}`}
+                                size="sm"
+                                className="mt-4 w-full"
+                            >
+                                Run Auto-Graded Challenge
+                            </Button>
+                        </Card>
+                    ))}
+                </div>
+            </section>
 
             {!isBackendConnected ? (
                 <div className="space-y-6">
                     <Card className="space-y-4 p-8">
                         <StatusBanner variant="warning" title="Challenge Submissions Require Backend Connection">
                             Submitting work for leaderboard credit requires a connected backend account. You can still run
-                            interactive browser tests in Coding Practice without competing on the leaderboard.
+                            all Weekly Hard Challenges and Practice problems automatically in your browser.
                         </StatusBanner>
                         <div className="flex flex-wrap gap-3">
                             <Button as={Link} to="/login">
@@ -157,7 +218,7 @@ export default function Challenges() {
                             ))}
                         </div>
                         <span className="font-mono text-xs text-muted">
-                            Showing {visibleChallenges.length} challenge{visibleChallenges.length === 1 ? "" : "s"}
+                            Showing {visibleChallenges.length} server challenge{visibleChallenges.length === 1 ? "" : "s"}
                         </span>
                     </div>
 
@@ -173,7 +234,7 @@ export default function Challenges() {
                         <Card className="p-8 text-center">
                             <h2 className="text-xl font-semibold">No server challenges published yet</h2>
                             <p className="mt-2 text-sm text-muted">
-                                Administrators can add challenges from the Admin dashboard, or you can solve interactive tasks in Coding Practice.
+                                Administrators can add challenges from the Admin dashboard, or you can solve automated challenges above.
                             </p>
                             <Button as={Link} to="/practice" className="mt-4">
                                 Open Coding Practice
