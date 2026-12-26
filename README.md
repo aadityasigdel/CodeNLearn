@@ -2,7 +2,7 @@
 
 **Code N Learn** (`code-and-learn`) is a browser-based coding education and technical interview preparation platform built with React 18, Vite, Tailwind CSS, and React Router.
 
-> **Current Project Status:** R2–R5 learning features and the approved Phase 7 backend scope are implemented. Frontend tests, lint, content validation, production build, Chromium browser tests, backend integration tests, and CI release workflows are in place. GitHub Pages deployment still requires a remote/CI run; the backend is not deployed.
+> **Current Project Status:** R2–R5 learning features and the approved Phase 7 backend scope are implemented. Frontend tests, lint, content validation, production build, Chromium browser tests, backend integration tests, CI release workflows, and the GitHub Pages deployment have passed. The backend is not deployed.
 
 ---
 
@@ -94,7 +94,7 @@ CodeNLearn/
 ## Current Limitations
 
 1. **Integrated release gates:** Automated frontend, browser, backend-unit, and PostgreSQL integration gates pass locally and in the merged PR CI run; editorial review and hosted deployment remain pending.
-2. **Deployment verification:** The Pages build and artifact layout have been verified locally; a successful GitHub Actions deployment is still required to confirm the hosted site.
+2. **Deployment verification:** GitHub Actions run #13 successfully built and deployed the Pages artifact; backend hosting remains deferred.
 3. **Security / operations:** Frontend production dependencies audit clean. Four Prisma-toolchain findings remain deferred; backend hosting, database retention/encryption controls, and provider privacy settings are not verified.
 4. **Deferred product scope:** Automated server-side code grading and account recovery require separate design and approval.
 

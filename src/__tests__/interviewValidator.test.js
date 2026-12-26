@@ -7,6 +7,17 @@ describe("validateInterviewTracks", () => {
         expect(validateInterviewTracks(INTERVIEW_TRACKS)).toEqual([]);
     });
 
+    it("keeps the approved Phase 5 catalog editorially complete", () => {
+        expect(INTERVIEW_TRACKS).toHaveLength(9);
+        for (const track of INTERVIEW_TRACKS) {
+            expect(track.sources.length).toBeGreaterThan(0);
+            expect(track.concepts.length).toBeGreaterThanOrEqual(3);
+            expect(track.questions.length).toBeGreaterThanOrEqual(3);
+            expect(track.assessment.questions.length).toBeGreaterThanOrEqual(3);
+            expect(track.questions.every((question) => question.followUps.length >= 1)).toBe(true);
+        }
+    });
+
     it("rejects a missing source and an answer without trade-offs", () => {
         const invalid = {
             ...INTERVIEW_TRACKS[0],
