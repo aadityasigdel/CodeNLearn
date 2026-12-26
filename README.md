@@ -46,6 +46,8 @@ The frontend uses the root package scripts; the optional API has an independent 
 
 For local container development, copy `server/.env.example` to `server/.env`, provide the required secrets, and set `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in the shell or a local compose environment file. Then run `docker compose up --build`. The compose setup is for development and verification; production hosting, backups, and monitoring still require provider-specific configuration.
 
+The `Verify backend container` workflow builds `server/Dockerfile` on pull requests and pushes to `main`; it validates the image without publishing it.
+
 ```bash
 # Install dependencies (recommended once authorized)
 npm ci
