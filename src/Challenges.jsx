@@ -163,11 +163,11 @@ export default function Challenges() {
                             </div>
                             <Button
                                 as={Link}
-                                to={`/practice?challenge=${encodeURIComponent(item.id)}`}
+                                to={`/practice?challenge=${encodeURIComponent(item.id)}&mode=weekly`}
                                 size="sm"
                                 className="mt-4 w-full"
                             >
-                                Run Auto-Graded Challenge
+                                Run Weekly Challenge
                             </Button>
                         </Card>
                     ))}

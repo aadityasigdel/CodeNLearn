@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import LearningTopicLinks from "../components/learning/LearningTopicLinks";
 import CodeEditor from "../components/practice/CodeEditor";
 import Button from "../components/ui/Button";
@@ -54,6 +54,7 @@ function statusPillClasses(status) {
 // `runners` can be injected (tests) as { javascript, python, typescript }.
 export default function Practice({ runners: injectedRunners }) {
     const [searchParams] = useSearchParams();
+    const isWeeklyMode = searchParams.get("mode") === "weekly";
     const requestedChallenge = practiceChallenges.find((item) => item.id === searchParams.get("challenge"));
     const runnersRef = useRef(injectedRunners || null);
     if (!runnersRef.current) runnersRef.current = createDefaultRunners();
@@ -251,6 +252,22 @@ export default function Practice({ runners: injectedRunners }) {
                     </Button>
                 </div>
             </header>
+
+            {isWeeklyMode && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-sm">
+                    <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-danger px-2.5 py-0.5 font-mono text-xs font-semibold text-paper">
+                            Weekly Hard Challenge
+                        </span>
+                        <span className="font-medium text-ink">
+                            +50 pts reward · Harder problem than standard practice drills.
+                        </span>
+                    </div>
+                    <Button as={Link} to="/challenges" variant="secondary" size="sm">
+                        Back to Challenges
+                    </Button>
+                </div>
+            )}
 
             <div className={`grid gap-5 ${showSidebar ? "lg:grid-cols-[240px_1fr]" : "lg:grid-cols-1"}`}>
                 {/* Challenge Navigator Rail */}
