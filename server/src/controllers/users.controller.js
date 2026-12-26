@@ -51,7 +51,10 @@ export async function getAvatarUploadSignature(req, res) {
 
     const timestamp = Math.floor(Date.now() / 1000);
     const folder = "codenlearn/avatars";
-    const toSign = `folder=${folder}&timestamp=${timestamp}${env.CLOUDINARY_API_SECRET}`;
+    const publicId = `user_${req.user.id}`;
+    const overwrite = "true";
+    const invalidate = "true";
+    const toSign = `folder=${folder}&invalidate=${invalidate}&overwrite=${overwrite}&public_id=${publicId}&timestamp=${timestamp}${env.CLOUDINARY_API_SECRET}`;
     const signature = crypto.createHash("sha1").update(toSign).digest("hex");
 
     return res.json({
@@ -60,6 +63,9 @@ export async function getAvatarUploadSignature(req, res) {
         timestamp,
         signature,
         folder,
+        publicId,
+        overwrite,
+        invalidate,
     });
 }
 

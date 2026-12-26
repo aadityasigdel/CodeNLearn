@@ -100,6 +100,9 @@ export default function Profile() {
       body.append("timestamp", String(sig.timestamp));
       body.append("signature", sig.signature);
       body.append("folder", sig.folder);
+      body.append("public_id", sig.publicId);
+      body.append("overwrite", sig.overwrite);
+      body.append("invalidate", sig.invalidate);
 
       const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, {
         method: "POST",
