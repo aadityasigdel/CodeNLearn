@@ -1,3 +1,4 @@
+import { ADVANCED_COURSE_ADDITIONS } from "./advancedLessons.js";
 import { PYTHON_FUNDAMENTALS_COURSE } from "./pythonFundamentals.js";
 import {
     CPP_COURSE,
@@ -8,14 +9,24 @@ import {
     TYPESCRIPT_COURSE,
 } from "./languageCourses.js";
 
+function withAdditions(course) {
+    const extra = ADVANCED_COURSE_ADDITIONS[course.id];
+    if (!extra) return course;
+    return {
+        ...course,
+        lessons: [...course.lessons, ...extra.lessons],
+        quizzes: [...course.quizzes, ...extra.quizzes],
+    };
+}
+
 export const COURSES = [
     PYTHON_FUNDAMENTALS_COURSE,
-    JAVASCRIPT_COURSE,
-    CSHARP_COURSE,
-    LUA_COURSE,
-    CPP_COURSE,
-    TYPESCRIPT_COURSE,
-    SQL_COURSE,
+    withAdditions(JAVASCRIPT_COURSE),
+    withAdditions(CSHARP_COURSE),
+    withAdditions(LUA_COURSE),
+    withAdditions(CPP_COURSE),
+    withAdditions(TYPESCRIPT_COURSE),
+    withAdditions(SQL_COURSE),
 ];
 
 export function getCourseById(courseId) {
