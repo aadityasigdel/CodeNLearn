@@ -10,7 +10,7 @@ import TextArea from "./components/ui/TextArea";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
 import { useStudySpace } from "./context/StudySpaceContext";
-import { PYTHON_FUNDAMENTALS_COURSE } from "./data/courses/pythonFundamentals";
+import { COURSES } from "./data/courses";
 import { INTERVIEW_TRACKS } from "./data/interviews";
 import { practiceChallenges } from "./data/practice";
 import { apiRequest } from "./services/apiClient";
@@ -111,8 +111,9 @@ export default function Profile() {
   }, [authLoading, isBackendConnected, navigate, sessionUser]);
 
   const metrics = useMemo(() => {
-    const totalLessons = PYTHON_FUNDAMENTALS_COURSE.lessons.length;
-    const completedLessons = PYTHON_FUNDAMENTALS_COURSE.lessons.filter(
+    const allLessons = COURSES.flatMap((course) => course.lessons);
+    const totalLessons = allLessons.length;
+    const completedLessons = allLessons.filter(
       (lesson) => studySpace.progress.lessons[lesson.id]?.completed,
     ).length;
 
@@ -253,7 +254,7 @@ export default function Profile() {
 
       <section aria-label="Dynamic learning progress metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          label="Python Lessons"
+          label="Lessons Completed"
           value={`${metrics.completedLessons} / ${metrics.totalLessons}`}
           hint={`${metrics.passedQuizzes} perfect quizzes`}
         />

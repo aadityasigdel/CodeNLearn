@@ -1,6 +1,9 @@
 export const PYTHON_FUNDAMENTALS_COURSE = {
     schemaVersion: 1,
     id: "python-fundamentals",
+    slug: "python",
+    language: "Python",
+    badge: "PY",
     title: "Python Fundamentals",
     description:
         "Learn Python from scratch—syntax, variables, control flow, functions, error handling, and working with standard and third-party libraries.",

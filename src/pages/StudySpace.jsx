@@ -9,7 +9,7 @@ import TextArea from "../components/ui/TextArea";
 import { useAuth } from "../context/AuthContext";
 import { useStudySpace } from "../context/StudySpaceContext";
 import { isBackendConfigured } from "../services/apiConfig";
-import { getLessonById, getQuizById } from "../data/courses/index";
+import { getLessonById, getLessonUrl, getQuizById } from "../data/courses/index";
 import { findInterviewQuestion } from "../data/interviews/index";
 import { practiceChallenges } from "../data/practice/index";
 import { PYTHON_FUNDAMENTALS_COURSE } from "../data/courses/pythonFundamentals";
@@ -295,7 +295,7 @@ export default function StudySpace() {
                                         className="flex items-center justify-between gap-3 rounded-control border border-line p-3"
                                     >
                                         {lesson ? (
-                                            <Link to={`/python/${lesson.slug}`} className={`${textLink} text-sm`}>
+                                            <Link to={getLessonUrl(lesson)} className={`${textLink} text-sm`}>
                                                 {lesson.title}
                                             </Link>
                                         ) : (
@@ -326,7 +326,7 @@ export default function StudySpace() {
                                     <li key={itemId} className="space-y-2 rounded-control border border-line p-3">
                                         <div className="flex items-center justify-between gap-2">
                                             {lesson ? (
-                                                <Link to={`/python/${lesson.slug}`} className={`${textLink} text-sm`}>
+                                                <Link to={getLessonUrl(lesson)} className={`${textLink} text-sm`}>
                                                     {lesson.title}
                                                 </Link>
                                             ) : (

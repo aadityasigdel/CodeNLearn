@@ -1,3 +1,4 @@
+import { getLessonUrl } from "../data/courses/index";
 const normalize = (value) => String(value || "").trim().toLocaleLowerCase();
 const RATING_SCORE = { again: 0, hard: 50, good: 80, easy: 100 };
 
@@ -64,7 +65,7 @@ export function searchLearningContent({ lessons = [], challenges = [], interview
                 title: lesson.title,
                 trackTitle: "Python Fundamentals",
                 excerpt: lesson.objectives?.[0] || lesson.description || "",
-                href: `/python/${lesson.slug}`,
+                href: getLessonUrl(lesson),
             });
         }
     }

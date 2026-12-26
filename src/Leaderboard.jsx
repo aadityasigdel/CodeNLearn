@@ -8,7 +8,7 @@ import StatusBanner from "./components/ui/StatusBanner";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
 import { useStudySpace } from "./context/StudySpaceContext";
-import { PYTHON_FUNDAMENTALS_COURSE } from "./data/courses/pythonFundamentals";
+import { COURSES } from "./data/courses";
 import { INTERVIEW_TRACKS } from "./data/interviews";
 import { practiceChallenges } from "./data/practice";
 import { apiRequest } from "./services/apiClient";
@@ -49,7 +49,8 @@ export default function Leaderboard() {
     }, [isBackendConnected]);
 
     const localSummary = useMemo(() => {
-        const lessonsDone = PYTHON_FUNDAMENTALS_COURSE.lessons.filter(
+        const allLessons = COURSES.flatMap((course) => course.lessons);
+        const lessonsDone = allLessons.filter(
             (lesson) => studySpace.progress.lessons[lesson.id]?.completed,
         ).length;
         const quizList = Object.values(studySpace.progress.quizzes || {});
@@ -66,10 +67,10 @@ export default function Leaderboard() {
 
         const breakdown = [
             {
-                category: "Python Lessons",
-                progress: `${lessonsDone} / ${PYTHON_FUNDAMENTALS_COURSE.lessons.length}`,
+                category: "Lessons Completed",
+                progress: `${lessonsDone} / ${allLessons.length} across ${COURSES.length} languages`,
                 points: lessonsDone * 10,
-                href: "/python",
+                href: "/lessons",
             },
             {
                 category: "Quizzes Attempted",

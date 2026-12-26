@@ -3,8 +3,9 @@ import { COURSES } from "../data/courses/index";
 import { validateCurriculum } from "../services/contentValidator";
 
 describe("curriculum validator", () => {
-    it("validates the bundled Python Fundamentals curriculum cleanly", () => {
+    it("validates all bundled multi-language curriculums cleanly", () => {
         expect(validateCurriculum(COURSES)).toEqual([]);
+        expect(COURSES).toHaveLength(7);
         expect(COURSES[0].lessons).toHaveLength(6);
         expect(COURSES[0].quizzes).toHaveLength(6);
     });

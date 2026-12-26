@@ -13,6 +13,7 @@ const Interview = lazy(() => import("./pages/Interview"));
 const Practice = lazy(() => import("./pages/Practice"));
 import Landing from "./Landing";
 import Leaderboard from "./Leaderboard";
+import Lessons from "./pages/Lessons";
 import Login from "./Login";
 import NotFound from "./NotFound";
 import StudySpace from "./pages/StudySpace";
@@ -51,6 +52,9 @@ export function AppRoutes() {
                         <Route path="/challenges" element={<Challenges />} />
                         <Route path="/leaderboard" element={<Leaderboard />} />
                         <Route path="/profile" element={<Profile />} />
+                        <Route path="/lessons" element={<Lessons />} />
+                        <Route path="/lessons/:courseSlug" element={<Lessons />} />
+                        <Route path="/lessons/:courseSlug/:slug" element={<Lessons />} />
                         <Route path="/python/*" element={<Python />} />
                         <Route path="*" element={<NotFound />} />
                     </Route>

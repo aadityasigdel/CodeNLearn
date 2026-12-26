@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStudySpace } from "../../context/StudySpaceContext";
-import { getLessonById } from "../../data/courses/index";
+import { getCourseById, getLessonById } from "../../data/courses/index";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 import TextArea from "../ui/TextArea";
@@ -20,7 +20,7 @@ function isSafeExternalUrl(rawUrl) {
 // eslint-disable-next-line react/prop-types
 export default function LessonRenderer({ lesson, basePath = "/python" }) {
     // eslint-disable-next-line react/prop-types
-    const { id: lessonId, title, estimatedMinutes, objectives, prerequisites, blocks, nextSlug, nextLabel } = lesson;
+    const { id: lessonId, courseId, title, estimatedMinutes, objectives, prerequisites, blocks, nextSlug, nextLabel } = lesson;
     const { studySpace, markLesson, upsertNote, removeNote, toggleSavedBookmark } = useStudySpace();
     const [showHintMap, setShowHintMap] = useState({});
     const existingNote = studySpace.notes[lessonId]?.content || "";
@@ -49,6 +49,8 @@ export default function LessonRenderer({ lesson, basePath = "/python" }) {
         setNoteStatus("Note deleted.");
     };
 
+    const course = getCourseById(courseId);
+
     return (
         <Card as="article" className="m-4 flex-1 sm:m-6 sm:p-8">
             {/* Lesson Header */}
@@ -56,7 +58,7 @@ export default function LessonRenderer({ lesson, basePath = "/python" }) {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent">
-                            Python Fundamentals • ~{estimatedMinutes} min
+                            {course?.title || "Course"} • ~{estimatedMinutes} min
                         </p>
                         <h1 className="text-title text-ink">{title}</h1>
                     </div>

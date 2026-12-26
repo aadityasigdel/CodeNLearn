@@ -133,4 +133,22 @@ describe("Standalone routing and layout smoke tests", () => {
         await user.click(screen.getByRole("button", { name: /Stay & Sign In/i }));
         expect(screen.queryByText(/Studying Without Signing In/i)).not.toBeInTheDocument();
     });
+
+    it("shows the Lessons catalog with Python, JavaScript, C#, Lua, C++, and opens language lessons on click", async () => {
+        const user = userEvent.setup();
+        renderAt("/lessons");
+
+        expect(screen.getByRole("heading", { name: /Programming Lessons/i })).toBeInTheDocument();
+        for (const lang of ["Python", "JavaScript", "C#", "Lua", "C++", "TypeScript", "SQL"]) {
+            expect(screen.getByRole("heading", { name: lang })).toBeInTheDocument();
+        }
+
+        await user.click(screen.getByRole("link", { name: /View JavaScript Lessons/i }));
+        expect(screen.getByRole("heading", { level: 1, name: /JavaScript Essentials/i })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: /Variables, Types, and Block Scope/i })).toBeInTheDocument();
+
+        await user.click(screen.getAllByRole("link", { name: /Open Lesson/i })[0]);
+        expect(screen.getByRole("heading", { name: /Learning Objectives/i })).toBeInTheDocument();
+        expect(screen.getByText(/const, let, and strict equality/i)).toBeInTheDocument();
+    });
 });

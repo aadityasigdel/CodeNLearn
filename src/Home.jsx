@@ -10,7 +10,7 @@ import { selectNextStudyAction } from "./services/learningJourney";
 const SHORTCUTS = [
     { to: "/practice", title: "Coding practice", body: "Solve challenges in JavaScript, Python or TypeScript and run the tests in your browser." },
     { to: "/study", title: "Study Space", body: "Your bookmarks, notes and lesson progress, saved on this device." },
-    { to: "/python", title: "All Python lessons", body: "Browse every lesson and quiz in the Python Fundamentals course." },
+    { to: "/lessons", title: "All programming lessons", body: "Explore structured lessons and quizzes across Python, JavaScript, C#, Lua, C++, TypeScript, and SQL." },
 ];
 
 export default function Home() {
