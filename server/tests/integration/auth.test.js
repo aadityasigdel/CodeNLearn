@@ -500,4 +500,37 @@ describe("app-wide behaviour", () => {
         expect(remaining).toHaveLength(1);
         expect(remaining[0].tokenHash).toBe("c".repeat(64));
     });
+
+    it("supports password reset token issuance, one-time consumption, and refresh revocation", async () => {
+        const { cookie } = await createAndLogin();
+
+        const unknown = await request(app)
+            .post("/api/auth/forgot-password")
+            .send({ email: "nobody@example.com" });
+        expect(unknown.status).toBe(200);
+        expect(unknown.body.dev_reset_token).toBeUndefined();
+
+        const issued = await request(app)
+            .post("/api/auth/forgot-password")
+            .send({ email: LEARNER_EMAIL });
+        expect(issued.status).toBe(200);
+        expect(typeof issued.body.dev_reset_token).toBe("string");
+
+        const resetRes = await request(app)
+            .post("/api/auth/reset-password")
+            .send({ token: issued.body.dev_reset_token, password: "NewPassword99" });
+        expect(resetRes.status).toBe(200);
+
+        // Old refresh cookie is revoked and old password fails; new password works.
+        expect((await request(app).post("/api/auth/refresh").set("Cookie", cookie)).status).toBe(401);
+        expect((await loginAs(LEARNER_EMAIL, TEST_PASSWORD)).status).toBe(401);
+        expect((await loginAs(LEARNER_EMAIL, "NewPassword99")).status).toBe(200);
+
+        // Reusing the reset token is rejected.
+        const replay = await request(app)
+            .post("/api/auth/reset-password")
+            .send({ token: issued.body.dev_reset_token, password: "AnotherPassword99" });
+        expect(replay.status).toBe(400);
+        expect(replay.body.error.code).toBe("INVALID_RESET_TOKEN");
+    });
 });

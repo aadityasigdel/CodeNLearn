@@ -3,7 +3,7 @@ import * as authController from "../controllers/auth.controller.js";
 import { createLoginAccountLimiter, createRefreshLimiter } from "../middleware/rateLimit.js";
 import { requireTrustedCookieOrigin } from "../middleware/security.js";
 import { validate } from "../middleware/validate.js";
-import { loginBody, signupBody } from "../schemas/auth.schemas.js";
+import { forgotPasswordBody, loginBody, resetPasswordBody, signupBody } from "../schemas/auth.schemas.js";
 
 // Responses on these routes carry credentials, so no cache or proxy may store them.
 function noStore(req, res, next) {
@@ -23,6 +23,8 @@ export function createAuthRouter({
     router.post("/login", authLimiter, validate({ body: loginBody }), loginAccountLimiter, authController.login);
     router.post("/refresh", refreshLimiter, requireTrustedCookieOrigin, authController.refresh);
     router.post("/logout", refreshLimiter, requireTrustedCookieOrigin, authController.logout);
+    router.post("/forgot-password", authLimiter, validate({ body: forgotPasswordBody }), authController.forgotPassword);
+    router.post("/reset-password", authLimiter, validate({ body: resetPasswordBody }), authController.resetPassword);
 
     return router;
 }

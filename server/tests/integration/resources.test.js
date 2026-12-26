@@ -487,5 +487,10 @@ describe("submission lifecycle and leaderboard", () => {
         const refreshed = await request(app).get("/api/hints").set("Authorization", `Bearer ${token}`);
         expect(refreshed.status).toBe(200);
         expect(refreshed.body.remaining).toBe(3);
+
+        // Self-service account deletion revokes access immediately.
+        const selfDelete = await request(app).delete("/api/users/me").set("Authorization", `Bearer ${token}`);
+        expect(selfDelete.status).toBe(200);
+        expect((await request(app).get("/api/users/me").set("Authorization", `Bearer ${token}`)).status).toBe(401);
     });
 });

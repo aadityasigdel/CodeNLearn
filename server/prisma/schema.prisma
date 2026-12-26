@@ -55,6 +55,7 @@ model User {
   reviewedSubmissions Submission[]   @relation("SubmissionReviewer")
   studySpaceSnapshot  StudySpaceSnapshot?
   auditLogs           AuditLog[]     @relation("AuditActor")
+  passwordResetTokens PasswordResetToken[]
 
   @@index([deletedAt], map: "users_deleted_at_idx")
   @@map("users")
@@ -145,4 +146,19 @@ model AuditLog {
 
   @@index([createdAt(sort: Desc), id(sort: Asc)], map: "audit_logs_created_at_idx")
   @@map("audit_logs")
+}
+
+model PasswordResetToken {
+  id        String    @id(map: "password_reset_tokens_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique(map: "password_reset_tokens_token_hash_key") @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "password_reset_tokens_user_id_fkey")
+
+  @@index([userId], map: "password_reset_tokens_user_id_idx")
+  @@index([expiresAt], map: "password_reset_tokens_expires_at_idx")
+  @@map("password_reset_tokens")
 }

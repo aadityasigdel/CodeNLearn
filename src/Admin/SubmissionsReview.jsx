@@ -11,9 +11,13 @@ export default function SubmissionsReview() {
     const [feedbacks, setFeedbacks] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
+    const pageSize = 10;
     const isBackendAvailable = isBackendConfigured();
 
-    const fetchSubmissions = async () => {
+    const fetchSubmissions = async (targetPage = page) => {
         if (!isBackendAvailable) {
             setLoading(false);
             return;
@@ -23,12 +27,18 @@ export default function SubmissionsReview() {
             setLoading(true);
             setError(null);
 
-            const data = await apiRequest('/api/submissions');
-            if (!Array.isArray(data)) {
-                throw new Error('Expected array but got: ' + typeof data);
+            const data = await apiRequest(`/api/submissions?page=${targetPage}&pageSize=${pageSize}`);
+            if (Array.isArray(data)) {
+                setSubmissions(data);
+                setTotalCount(data.length);
+                setTotalPages(1);
+            } else if (data && Array.isArray(data.items)) {
+                setSubmissions(data.items);
+                setTotalCount(data.total ?? data.items.length);
+                setTotalPages(Math.max(1, data.totalPages ?? 1));
+            } else {
+                throw new Error('Unexpected submissions response format');
             }
-
-            setSubmissions(data);
         } catch (error) {
             setError(`Failed to load submissions: ${error.message}`);
         } finally {
@@ -37,9 +47,9 @@ export default function SubmissionsReview() {
     };
 
     useEffect(() => {
-        fetchSubmissions();
+        fetchSubmissions(page);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isBackendAvailable]);
+    }, [isBackendAvailable, page]);
 
     const handleFeedbackChange = (submissionId, feedback) => {
         setFeedbacks(prev => ({ ...prev, [submissionId]: feedback }));
@@ -69,7 +79,7 @@ export default function SubmissionsReview() {
     return (
         <Card>
             <h1 className="font-display mb-6 text-2xl font-semibold text-ink">
-                Pending Submissions ({submissions.length})
+                Pending Submissions ({totalCount})
             </h1>
 
             {error && (
@@ -146,6 +156,30 @@ export default function SubmissionsReview() {
                             </div>
                         </div>
                     ))}
+                </div>
+            )}
+
+            {totalPages > 1 && (
+                <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+                    <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={loading || page <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                        ← Previous
+                    </Button>
+                    <span className="font-mono text-xs text-muted">
+                        Page {page} of {totalPages}
+                    </span>
+                    <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={loading || page >= totalPages}
+                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    >
+                        Next →
+                    </Button>
                 </div>
             )}
         </Card>

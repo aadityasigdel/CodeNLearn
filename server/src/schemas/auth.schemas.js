@@ -29,3 +29,12 @@ export const loginBody = z
         password: z.string().min(1, "is required").max(128, "must be at most 128 characters"),
     })
     .strict();
+
+export const forgotPasswordBody = z.object({ email }).strict();
+
+export const resetPasswordBody = z
+    .object({
+        token: z.string().trim().min(16, "is invalid").max(256),
+        password: newPassword,
+    })
+    .strict();

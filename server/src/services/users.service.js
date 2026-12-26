@@ -53,8 +53,8 @@ export async function listUsers({ search, page, pageSize }) {
     return { users, total };
 }
 
-export async function softDeleteUser(userId, actingUserId, auditContext = {}) {
-    if (userId === actingUserId) throw conflict("You cannot delete your own account");
+export async function softDeleteUser(userId, actingUserId, auditContext = {}, { allowSelf = false } = {}) {
+    if (!allowSelf && userId === actingUserId) throw conflict("You cannot delete your own account");
 
     const result = await prisma.$transaction(async (tx) => {
         const user = await tx.user.findFirst({
@@ -76,7 +76,7 @@ export async function softDeleteUser(userId, actingUserId, auditContext = {}) {
     await invalidateUserAuthCache(userId);
     await invalidateLeaderboardCache();
     await recordAuditEvent({
-        eventType: "USER_SOFT_DELETED",
+        eventType: allowSelf ? "USER_SELF_DELETED" : "USER_SOFT_DELETED",
         actorId: actingUserId,
         targetType: "user",
         targetId: userId,

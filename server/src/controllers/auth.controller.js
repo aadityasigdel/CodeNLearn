@@ -54,3 +54,17 @@ export async function logout(req, res) {
     }
     res.status(204).end();
 }
+
+export async function forgotPassword(req, res) {
+    const result = await authService.requestPasswordReset(req.body, extractClientContext(req));
+    res.json({
+        message: "If an account exists for that email, a password reset link has been issued.",
+        ...(result.devResetToken ? { dev_reset_token: result.devResetToken } : {}),
+    });
+}
+
+export async function resetPassword(req, res) {
+    await authService.resetPassword(req.body, extractClientContext(req));
+    clearRefreshCookie(res);
+    res.json({ message: "Password updated. Sign in with your new password." });
+}

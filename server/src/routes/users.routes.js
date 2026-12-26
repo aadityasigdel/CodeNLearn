@@ -9,6 +9,7 @@ export function createUsersRouter() {
 
     router.get("/me", requireAuth, usersController.getMe);
     router.put("/me", requireAuth, validate({ body: profileUpdateBody }), usersController.updateMe);
+    router.delete("/me", requireAuth, usersController.deleteMe);
     router.get("/", requireAuth, requireAdmin, validate({ query: usersQuery }), usersController.listUsers);
     router.delete("/:id", requireAuth, requireAdmin, validate({ params: userIdParams }), usersController.deleteUser);
 

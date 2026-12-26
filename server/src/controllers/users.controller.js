@@ -30,6 +30,16 @@ export async function deleteUser(req, res) {
     res.json(result);
 }
 
+export async function deleteMe(req, res) {
+    const result = await usersService.softDeleteUser(
+        req.user.id,
+        req.user.id,
+        extractClientContext(req),
+        { allowSelf: true },
+    );
+    res.json(result);
+}
+
 export async function listAuditLogs(req, res) {
     const { event_type: eventType, page, pageSize } = req.valid.query;
     const result = await usersService.listAuditLogs({ eventType, page, pageSize });

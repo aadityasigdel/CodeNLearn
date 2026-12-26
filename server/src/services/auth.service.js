@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { env } from "../config/env.js";
 import { prisma } from "../db/client.js";
-import { conflict, unauthenticated } from "../utils/errors.js";
+import { invalidateUserAuthCache } from "../middleware/auth.js";
+import { AppError, conflict, unauthenticated } from "../utils/errors.js";
 import { parseDurationMs } from "../utils/duration.js";
 import { hashPassword, verifyAgainstDummyHash, verifyPassword } from "../utils/password.js";
 import {
@@ -216,4 +217,85 @@ export async function purgeExpiredRefreshTokens({ batchLimit = 1000 } = {}) {
         where: { id: { in: stale.map((row) => row.id) } },
     });
     return count;
+}
+
+const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
+
+export async function requestPasswordReset({ email }, auditContext = {}) {
+    const user = await prisma.user.findFirst({
+        where: { email, deletedAt: null },
+        select: { id: true },
+    });
+    if (!user) {
+        return { sent: true };
+    }
+
+    const rawToken = randomBytes(32).toString("base64url");
+    const tokenHash = hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+
+    await prisma.$transaction(async (tx) => {
+        await tx.passwordResetToken.updateMany({
+            where: { userId: user.id, usedAt: null },
+            data: { usedAt: new Date() },
+        });
+        await tx.passwordResetToken.create({
+            data: { userId: user.id, tokenHash, expiresAt },
+        });
+    });
+
+    await recordAuditEvent({
+        eventType: "AUTH_PASSWORD_RESET_REQUESTED",
+        actorId: user.id,
+        targetType: "user",
+        targetId: user.id,
+        ...auditContext,
+    });
+
+    return {
+        sent: true,
+        ...(env.NODE_ENV !== "production" ? { devResetToken: rawToken } : {}),
+    };
+}
+
+export async function resetPassword({ token, password }, auditContext = {}) {
+    const tokenHash = hashToken(token);
+    const now = new Date();
+    const record = await prisma.passwordResetToken.findUnique({
+        where: { tokenHash },
+        include: { user: { select: { id: true, deletedAt: true } } },
+    });
+
+    if (!record || record.usedAt || record.expiresAt <= now || record.user.deletedAt) {
+        throw new AppError(400, "INVALID_RESET_TOKEN", "Reset token is invalid or has expired");
+    }
+
+    const passwordHash = await hashPassword(password);
+    await prisma.$transaction(async (tx) => {
+        const claimed = await tx.passwordResetToken.updateMany({
+            where: { id: record.id, usedAt: null },
+            data: { usedAt: now },
+        });
+        if (claimed.count !== 1) {
+            throw new AppError(400, "INVALID_RESET_TOKEN", "Reset token is invalid or has expired");
+        }
+
+        await tx.user.update({
+            where: { id: record.userId },
+            data: { passwordHash },
+        });
+        await tx.refreshToken.updateMany({
+            where: { userId: record.userId, revokedAt: null },
+            data: { revokedAt: now },
+        });
+    });
+
+    await invalidateUserAuthCache(record.userId);
+    await recordAuditEvent({
+        eventType: "AUTH_PASSWORD_RESET_COMPLETED",
+        actorId: record.userId,
+        targetType: "user",
+        targetId: record.userId,
+        ...auditContext,
+    });
 }

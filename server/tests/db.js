@@ -16,7 +16,7 @@ export async function resetDatabase() {
     }
     await cache.clearAll();
     await prisma.$executeRawUnsafe(
-        "TRUNCATE TABLE audit_logs, study_space_snapshots, refresh_tokens, submissions, challenges, users RESTART IDENTITY CASCADE",
+        "TRUNCATE TABLE password_reset_tokens, audit_logs, study_space_snapshots, refresh_tokens, submissions, challenges, users RESTART IDENTITY CASCADE",
     );
 }
 

@@ -18,6 +18,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [editMode, setEditMode] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [formData, setFormData] = useState({
     company: "",
     bio: "",
@@ -249,7 +250,7 @@ export default function Profile() {
               <InfoItem title="Verified Score" value={user.score ?? 0} />
             </dl>
 
-            <div className="flex justify-center border-t border-line pt-6">
+            <div className="flex flex-wrap justify-center gap-3 border-t border-line pt-6">
               <Button
                 variant="danger"
                 onClick={() => {
@@ -258,6 +259,32 @@ export default function Profile() {
               >
                 Logout
               </Button>
+              {!confirmDelete ? (
+                <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
+                  Delete Account
+                </Button>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="danger"
+                    onClick={async () => {
+                      try {
+                        await apiRequest("/api/users/me", { method: "DELETE" });
+                        showToast("Account deleted.", { variant: "info" });
+                        await logout();
+                        navigate("/signup");
+                      } catch (err) {
+                        setError(err.message || "Could not delete account.");
+                      }
+                    }}
+                  >
+                    Confirm Delete Account
+                  </Button>
+                  <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         )}
