@@ -587,6 +587,172 @@ print(response.status_code)  # Output: 200`,
                 },
             ],
         },
+        {
+            schemaVersion: 1,
+            id: "py-06-oop",
+            courseId: "python-fundamentals",
+            order: 6,
+            slug: "pylesson6",
+            title: "Lesson 6: Object-Oriented Programming",
+            estimatedMinutes: 18,
+            objectives: [
+                "Define classes with __init__ constructors and instance attributes.",
+                "Write instance methods that encapsulate behavior and state.",
+                "Prefer composition and clear interfaces over deep inheritance hierarchies.",
+            ],
+            prerequisites: ["py-05-libraries"],
+            quizId: "quiz-py-06",
+            nextSlug: "pylesson6quiz",
+            nextLabel: "Take Lesson 6 Quiz",
+            blocks: [
+                {
+                    type: "paragraph",
+                    text: "Object-Oriented Programming (OOP) groups related data (attributes) and behavior (methods) into reusable blueprints called classes.",
+                },
+                {
+                    type: "code",
+                    language: "python",
+                    caption: "Defining a class with __init__ and methods",
+                    code: `class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.balance += amount
+        return self.balance
+
+acct = BankAccount("Aaditya", 100)
+print(acct.deposit(50))  # 150`,
+                },
+                {
+                    type: "callout",
+                    variant: "tip",
+                    title: "Composition Over Inheritance",
+                    text: "When a class needs behavior from another class, prefer storing an instance of it (composition) rather than creating deep inheritance trees.",
+                },
+            ],
+        },
+        {
+            schemaVersion: 1,
+            id: "py-07-files-json",
+            courseId: "python-fundamentals",
+            order: 7,
+            slug: "pylesson7",
+            title: "Lesson 7: Files, Context Managers & JSON",
+            estimatedMinutes: 15,
+            objectives: [
+                "Use the with statement so files are always closed safely.",
+                "Serialize and deserialize Python dicts/lists with json.dumps and json.loads.",
+                "Handle missing files and malformed JSON gracefully.",
+            ],
+            prerequisites: ["py-06-oop"],
+            quizId: "quiz-py-07",
+            nextSlug: "pylesson7quiz",
+            nextLabel: "Take Lesson 7 Quiz",
+            blocks: [
+                {
+                    type: "paragraph",
+                    text: "Real applications persist and exchange structured data. Python's context manager (with) guarantees resources are cleaned up even if an error occurs.",
+                },
+                {
+                    type: "code",
+                    language: "python",
+                    caption: "Safe file handling and JSON serialization",
+                    code: `import json
+
+payload = {"user": "ada", "points": 120}
+raw = json.dumps(payload)
+parsed = json.loads(raw)
+print(parsed["user"], parsed["points"])`,
+                },
+            ],
+        },
+        {
+            schemaVersion: 1,
+            id: "py-08-async",
+            courseId: "python-fundamentals",
+            order: 8,
+            slug: "pylesson8",
+            title: "Lesson 8: Asynchronous Python",
+            estimatedMinutes: 16,
+            objectives: [
+                "Understand when to use async/await for I/O-bound workloads.",
+                "Define coroutines with async def and await them.",
+                "Run multiple coroutines concurrently using asyncio.gather.",
+            ],
+            prerequisites: ["py-07-files-json"],
+            quizId: "quiz-py-08",
+            nextSlug: "pylesson8quiz",
+            nextLabel: "Take Lesson 8 Quiz",
+            blocks: [
+                {
+                    type: "paragraph",
+                    text: "Asynchronous I/O lets a single Python thread switch between waiting tasks (like network requests or database queries) instead of blocking.",
+                },
+                {
+                    type: "code",
+                    language: "python",
+                    caption: "Concurrent coroutines with asyncio.gather",
+                    code: `import asyncio
+
+async def fetch_item(name):
+    await asyncio.sleep(0.05)
+    return f"loaded:{name}"
+
+async def main():
+    results = await asyncio.gather(fetch_item("a"), fetch_item("b"))
+    print(results)
+
+asyncio.run(main())`,
+                },
+            ],
+        },
+        {
+            schemaVersion: 1,
+            id: "py-09-testing",
+            courseId: "python-fundamentals",
+            order: 9,
+            slug: "pylesson9",
+            title: "Lesson 9: Unit Testing & Clean Code",
+            estimatedMinutes: 16,
+            objectives: [
+                "Write automated unit tests using Python's built-in unittest module.",
+                "Test normal cases, edge cases, and expected exceptions.",
+                "Keep functions small, pure, and easy to reason about.",
+            ],
+            prerequisites: ["py-08-async"],
+            quizId: "quiz-py-09",
+            nextSlug: "pylesson9quiz",
+            nextLabel: "Take Lesson 9 Quiz",
+            blocks: [
+                {
+                    type: "paragraph",
+                    text: "Automated tests verify that your code works today and continues working after future refactors.",
+                },
+                {
+                    type: "code",
+                    language: "python",
+                    caption: "Testing edge cases with unittest",
+                    code: `import unittest
+
+def divide(a, b):
+    if b == 0:
+        raise ValueError("Cannot divide by zero")
+    return a / b
+
+class TestMath(unittest.TestCase):
+    def test_divide(self):
+        self.assertEqual(divide(10, 2), 5)
+
+    def test_divide_by_zero(self):
+        with self.assertRaises(ValueError):
+            divide(10, 0)`,
+                },
+            ],
+        },
     ],
     quizzes: [
         {
@@ -1100,6 +1266,120 @@ except ZeroDivisionError:
                     ],
                     correctIndex: 1,
                     explanation: "from math import sqrt binds sqrt directly so you can call sqrt(25) without a math. prefix.",
+                },
+            ],
+        },
+        {
+            schemaVersion: 1,
+            id: "quiz-py-06",
+            courseId: "python-fundamentals",
+            lessonId: "py-06-oop",
+            slug: "pylesson6quiz",
+            title: "Lesson 6: Object-Oriented Programming Quiz",
+            passingScore: 70,
+            nextLessonSlug: "pylesson7",
+            nextLessonLabel: "Next: Files & JSON",
+            questions: [
+                {
+                    id: "q-06-1",
+                    prompt: "What is the purpose of `__init__` in a Python class?",
+                    options: [
+                        "It deletes an object from memory",
+                        "It initializes a newly created instance's attributes",
+                        "It converts a class into a module",
+                        "It imports parent classes automatically",
+                    ],
+                    correctIndex: 1,
+                    explanation: "__init__ runs when an instance is created and sets up its initial attributes.",
+                },
+                {
+                    id: "q-06-2",
+                    prompt: "What does `self` refer to inside an instance method?",
+                    options: [
+                        "The global module",
+                        "The current class definition only",
+                        "The specific instance on which the method was called",
+                        "The parent class",
+                    ],
+                    correctIndex: 2,
+                    explanation: "self binds to the specific object instance calling the method.",
+                },
+            ],
+        },
+        {
+            schemaVersion: 1,
+            id: "quiz-py-07",
+            courseId: "python-fundamentals",
+            lessonId: "py-07-files-json",
+            slug: "pylesson7quiz",
+            title: "Lesson 7: Files & JSON Quiz",
+            passingScore: 70,
+            nextLessonSlug: "pylesson8",
+            nextLessonLabel: "Next: Async Python",
+            questions: [
+                {
+                    id: "q-07-1",
+                    prompt: "Why should you open files using a `with` block?",
+                    options: [
+                        "It makes files read-only",
+                        "It guarantees the file is closed automatically even if an exception occurs",
+                        "It compresses the file automatically",
+                        "It skips encoding checks",
+                    ],
+                    correctIndex: 1,
+                    explanation: "The context manager protocol (__enter__/__exit__) closes the file when exiting the block.",
+                },
+                {
+                    id: "q-07-2",
+                    prompt: "Which function converts a Python dictionary into a JSON string?",
+                    options: ["json.loads()", "json.dumps()", "json.parse()", "json.decode()"],
+                    correctIndex: 1,
+                    explanation: "json.dumps() serializes a Python object into a JSON-formatted string.",
+                },
+            ],
+        },
+        {
+            schemaVersion: 1,
+            id: "quiz-py-08",
+            courseId: "python-fundamentals",
+            lessonId: "py-08-async",
+            slug: "pylesson8quiz",
+            title: "Lesson 8: Asynchronous Python Quiz",
+            passingScore: 70,
+            nextLessonSlug: "pylesson9",
+            nextLessonLabel: "Next: Unit Testing",
+            questions: [
+                {
+                    id: "q-08-1",
+                    prompt: "What does `await asyncio.gather(a(), b())` do?",
+                    options: [
+                        "Runs a() and b() concurrently and waits for both to finish",
+                        "Deletes both coroutines",
+                        "Runs them in separate OS processes",
+                        "Blocks the CPU without yielding",
+                    ],
+                    correctIndex: 0,
+                    explanation: "asyncio.gather schedules multiple awaitables concurrently on the event loop.",
+                },
+            ],
+        },
+        {
+            schemaVersion: 1,
+            id: "quiz-py-09",
+            courseId: "python-fundamentals",
+            lessonId: "py-09-testing",
+            slug: "pylesson9quiz",
+            title: "Lesson 9: Unit Testing & Clean Code Quiz",
+            passingScore: 70,
+            nextLessonSlug: null,
+            nextLessonLabel: null,
+            questions: [
+                {
+                    id: "q-09-1",
+                    prompt: "Which `unittest` helper verifies that a function raises a specific exception?",
+                    options: ["assertEqual", "assertTrue", "assertRaises", "assertIsNone"],
+                    correctIndex: 2,
+                    explanation: "with self.assertRaises(ValueError): verifies that the expected exception is raised.",
                 },
             ],
         },
