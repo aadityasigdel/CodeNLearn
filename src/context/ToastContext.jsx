@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { SuccessTick, ErrorBadge } from "../components/ui/StatusIcon";
 
 const ToastContext = createContext(null);
 
@@ -47,7 +48,11 @@ export function ToastProvider({ children }) {
                             role="status"
                             className={`pointer-events-auto flex items-center justify-between gap-3 rounded-card border-l-4 px-4 py-3 text-sm shadow-lg ${tone}`}
                         >
-                            <span>{toast.message}</span>
+                            <span className="flex items-center gap-2">
+                                {toast.variant === "success" && <SuccessTick size={20} className="shrink-0" />}
+                                {toast.variant === "error" && <ErrorBadge size={20} className="shrink-0" />}
+                                <span>{toast.message}</span>
+                            </span>
                             <button
                                 type="button"
                                 aria-label="Dismiss notification"

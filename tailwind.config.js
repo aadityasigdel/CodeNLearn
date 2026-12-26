@@ -58,11 +58,58 @@ module.exports = {
       },
       animation: {
         "fade-in": "fadeIn 0.5s ease-in-out",
+        "reveal-up": "revealUp 0.5s cubic-bezier(0.4,0,0.2,1) both",
+        drift: "drift 6s ease-in-out infinite",
+        twinkle: "twinkle 2.4s ease-in-out infinite",
+        "badge-pop": "badgePop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards",
+        ripple: "ripple 0.7s ease-out forwards",
+        "draw-check": "drawPath 0.35s ease-out forwards",
+        spark: "spark 0.5s ease-out forwards",
+        shake: "shake 0.4s ease-in-out",
+        shimmer: "shimmer 1.6s ease-in-out infinite",
       },
       keyframes: {
         fadeIn: {
           "0%": { opacity: 0, transform: "translateY(10px)" },
           "100%": { opacity: 1, transform: "translateY(0)" },
+        },
+        revealUp: {
+          "0%": { opacity: 0, transform: "translateY(16px)" },
+          "100%": { opacity: 1, transform: "translateY(0)" },
+        },
+        drift: {
+          "0%, 100%": { opacity: 0.35, transform: "translateX(0)" },
+          "50%": { opacity: 0.7, transform: "translateX(2px)" },
+        },
+        twinkle: {
+          "0%, 100%": { opacity: 0.25, transform: "scale(0.8)" },
+          "50%": { opacity: 1, transform: "scale(1.15)" },
+        },
+        badgePop: {
+          "0%": { opacity: 0, transform: "scale(0.5)" },
+          "60%": { opacity: 1, transform: "scale(1.08)" },
+          "100%": { opacity: 1, transform: "scale(1)" },
+        },
+        ripple: {
+          "0%": { opacity: 0.5, transform: "scale(0.6)" },
+          "100%": { opacity: 0, transform: "scale(1.5)" },
+        },
+        drawPath: {
+          to: { strokeDashoffset: 0 },
+        },
+        spark: {
+          "0%": { opacity: 1, transform: "scale(0.3) translateY(0)" },
+          "100%": { opacity: 0, transform: "scale(1) translateY(-6px)" },
+        },
+        shake: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "20%": { transform: "translateX(-4px)" },
+          "40%": { transform: "translateX(4px)" },
+          "60%": { transform: "translateX(-2px)" },
+          "80%": { transform: "translateX(2px)" },
+        },
+        shimmer: {
+          to: { transform: "translateX(100%)" },
         },
       },
     },
