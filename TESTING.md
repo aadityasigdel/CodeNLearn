@@ -17,6 +17,8 @@
 
 The curriculum and Study Space tests derive expected lesson counts from the bundled course data, so adding approved lessons does not create stale fixed-count assertions.
 
+Playwright retries browser scenarios twice in CI because the Python and TypeScript practice runtimes are intentionally loaded from pinned external CDN assets. The tests still assert successful runtime responses and visible execution results; retries only absorb transient CDN startup failures.
+
 ---
 
 ## 2. Testing Philosophy & Pyramid

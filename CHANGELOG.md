@@ -30,6 +30,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added CI container-image builds for pull requests and `main` pushes without publishing credentials or images.
 - Added a backend operations runbook covering container startup, health/readiness, metrics, observability, and production prerequisites.
 - Documented the protected `/metrics` endpoint in the OpenAPI contract.
+- Hardened CI browser verification with bounded retries and runtime startup budgets for pinned Python/TypeScript CDN assets.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.
