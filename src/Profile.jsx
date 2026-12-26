@@ -10,8 +10,10 @@ import StatusBanner from "./components/ui/StatusBanner";
 import TextArea from "./components/ui/TextArea";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
+import { useStudySpace } from "./context/StudySpaceContext";
 import { useToast } from "./context/ToastContext";
 import { apiRequest } from "./services/apiClient";
+import { loadHintTokens } from "./services/hintTokens";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -28,7 +30,15 @@ export default function Profile() {
 
   const navigate = useNavigate();
   const { user: sessionUser, loading: authLoading, isBackendConnected, logout } = useAuth();
+  const { studySpace } = useStudySpace();
   const { showToast } = useToast();
+
+  const lessonsCompleted = Object.values(studySpace.lessonProgress || {}).filter((p) => p?.completed).length;
+  const quizzesCompleted = Object.keys(studySpace.quizResults || {}).length;
+  const challengesSolved = Object.values(studySpace.codingAttempts || {}).filter((a) => a?.lastStatus === "passed").length;
+  const bookmarksCount = (studySpace.bookmarks || []).length;
+  const notesCount = Object.keys(studySpace.notes || {}).length;
+  const hintTokens = loadHintTokens();
 
   useEffect(() => {
     if (!isBackendConnected) {
@@ -163,7 +173,7 @@ export default function Profile() {
 
   return (
     <Container as="main" className="py-8">
-      <header className="mb-10 flex flex-col items-center text-center">
+      <header className="mb-8 flex flex-col items-center text-center">
         <img
           src={user.profile_picture || defaultAvatar}
           alt={`${user.username}'s profile`}
@@ -173,7 +183,7 @@ export default function Profile() {
             e.currentTarget.onerror = null;
             e.currentTarget.src = defaultAvatar;
           }}
-          className="h-32 w-32 rounded-full border border-line object-cover"
+          className="h-32 w-32 rounded-full border border-line object-cover shadow-raised"
         />
         <h1 className="text-title mt-5">{user.username}</h1>
         <p className="mt-1 text-muted">{user.company || "No company specified"}</p>
@@ -181,6 +191,37 @@ export default function Profile() {
           Member since {user.created_at ? new Date(user.created_at).toLocaleDateString() : "unknown"}
         </p>
       </header>
+
+      <section aria-label="Learning progress" className="mx-auto mb-8 max-w-3xl">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
+          <Card className="p-4 text-center">
+            <p className="font-mono text-2xl font-bold text-ink">{lessonsCompleted}</p>
+            <p className="mt-1 text-xs text-muted">Lessons</p>
+          </Card>
+          <Card className="p-4 text-center">
+            <p className="font-mono text-2xl font-bold text-ink">{quizzesCompleted}</p>
+            <p className="mt-1 text-xs text-muted">Quizzes</p>
+          </Card>
+          <Card className="p-4 text-center">
+            <p className="font-mono text-2xl font-bold text-ok">{challengesSolved}</p>
+            <p className="mt-1 text-xs text-muted">Solved</p>
+          </Card>
+          <Card className="p-4 text-center">
+            <p className="font-mono text-2xl font-bold text-ink">{bookmarksCount}</p>
+            <p className="mt-1 text-xs text-muted">Bookmarks</p>
+          </Card>
+          <Card className="p-4 text-center">
+            <p className="font-mono text-2xl font-bold text-ink">{notesCount}</p>
+            <p className="mt-1 text-xs text-muted">Notes</p>
+          </Card>
+          <Card className="p-4 text-center">
+            <p className="font-mono text-2xl font-bold text-accent">
+              {hintTokens.remaining}/{hintTokens.max}
+            </p>
+            <p className="mt-1 text-xs text-muted">Hint Tokens</p>
+          </Card>
+        </div>
+      </section>
 
       <Card className="mx-auto max-w-3xl p-0">
         {error && (
