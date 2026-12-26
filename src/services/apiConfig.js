@@ -99,10 +99,18 @@ export async function probeBackendHealth(rawUrl) {
         throw new Error("Enter a valid http:// or https:// URL before testing.");
     }
 
-    const healthRes = await fetch(`${normalized}/health`, {
-        method: "GET",
-        headers: { Accept: "application/json" },
-    });
+    let healthRes;
+    try {
+        healthRes = await fetch(`${normalized}/health`, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+        });
+    } catch {
+        const originHint = globalThis.location?.origin ? ` and allows ${globalThis.location.origin} in CORS_ORIGIN` : "";
+        throw new Error(
+            `Could not reach ${normalized}. Ensure the Phase 7 backend server is running at that URL${originHint}.`,
+        );
+    }
     if (!healthRes.ok) {
         throw new Error(`Health check failed with HTTP ${healthRes.status}.`);
     }

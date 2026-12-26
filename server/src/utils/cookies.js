@@ -7,12 +7,12 @@ export const REFRESH_COOKIE_NAME = "refresh_token";
 const REFRESH_COOKIE_PATH = "/api/auth";
 
 function baseOptions() {
+    const sameSite = env.COOKIE_SAME_SITE ?? "strict";
     return {
         httpOnly: true,
-        // `Secure` cookies require HTTPS. Browsers exempt localhost, but Safari does not, so it is enforced
-        // in production and relaxed only for local development/test.
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
+        // `SameSite=None` always requires `Secure`; production enforces `Secure` over HTTPS.
+        secure: env.NODE_ENV === "production" || sameSite === "none",
+        sameSite,
         path: REFRESH_COOKIE_PATH,
         ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
     };

@@ -102,5 +102,7 @@ describe("security and HTTP cache middleware", () => {
         );
         expect(() => parseEnv({ ...valid, REDIS_URL: "http://not-redis" })).toThrow();
         expect(() => parseEnv({ ...valid, METRICS_TOKEN: "short" })).toThrow();
+        expect(parseEnv({ ...valid, NODE_ENV: "production", COOKIE_SAME_SITE: "none" }).COOKIE_SAME_SITE).toBe("none");
+        expect(() => parseEnv({ ...valid, NODE_ENV: "development", COOKIE_SAME_SITE: "none" })).toThrow();
     });
 });

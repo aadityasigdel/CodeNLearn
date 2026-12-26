@@ -52,6 +52,7 @@ const envSchema = z
             )
             .transform(parseOriginList),
         COOKIE_DOMAIN: optionalTrimmed,
+        COOKIE_SAME_SITE: z.enum(["strict", "lax", "none"]).default("strict"),
         TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
         REDIS_URL: optionalTrimmed.refine(
             (value) => !value || /^rediss?:\/\//.test(value),
@@ -73,6 +74,13 @@ const envSchema = z
                 code: z.ZodIssueCode.custom,
                 path: ["JWT_REFRESH_SECRET"],
                 message: "must differ from JWT_ACCESS_SECRET",
+            });
+        }
+        if (value.COOKIE_SAME_SITE === "none" && value.NODE_ENV !== "production") {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["COOKIE_SAME_SITE"],
+                message: "requires NODE_ENV=production so Secure cookies can be set",
             });
         }
     });

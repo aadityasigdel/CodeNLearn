@@ -80,5 +80,8 @@ describe("apiConfig", () => {
             cacheMode: "redis",
             dbLatencyMs: "1.20",
         });
+
+        vi.stubGlobal("fetch", vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")));
+        await expect(probeBackendHealth("https://offline.example.test")).rejects.toThrow(/Could not reach/);
     });
 });

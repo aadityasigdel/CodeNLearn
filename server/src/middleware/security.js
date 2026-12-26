@@ -29,7 +29,7 @@ export function buildHelmetMiddleware() {
                 formAction: ["'none'"],
             },
         },
-        crossOriginResourcePolicy: { policy: "same-site" },
+        crossOriginResourcePolicy: { policy: "cross-origin" },
         referrerPolicy: { policy: "no-referrer" },
         hsts: env.NODE_ENV === "production" ? { maxAge: 31_536_000, includeSubDomains: true } : false,
     });

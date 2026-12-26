@@ -15,7 +15,10 @@ import {
 // eslint-disable-next-line react/prop-types
 export default function BackendConnectionCard({ compact = false, onConnected }) {
     const currentUrl = getApiBaseUrl();
-    const [inputUrl, setInputUrl] = useState(currentUrl || "http://localhost:4000");
+    const isLocalHost =
+        typeof globalThis.location?.hostname === "string" &&
+        ["localhost", "127.0.0.1"].includes(globalThis.location.hostname);
+    const [inputUrl, setInputUrl] = useState(currentUrl || (isLocalHost ? "http://localhost:4000" : ""));
     const [testing, setTesting] = useState(false);
     const [probeResult, setProbeResult] = useState(null);
     const [error, setError] = useState("");
@@ -82,7 +85,7 @@ export default function BackendConnectionCard({ compact = false, onConnected }) 
                         type="url"
                         value={inputUrl}
                         onChange={(e) => setInputUrl(e.target.value)}
-                        placeholder="https://your-api.onrender.com or http://localhost:4000"
+                        placeholder="https://your-api.onrender.com"
                         required
                     />
                 </div>

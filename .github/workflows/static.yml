@@ -105,6 +105,8 @@ jobs:
         run: npm run lint
 
       - name: Build Vite site for GitHub Pages
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: npm run build -- --base "/${{ github.event.repository.name }}/"
 
       - name: Add SPA deep-link fallback

@@ -29,6 +29,8 @@ services:
         generateValue: true
       - key: CORS_ORIGIN
         value: https://aadityasigdel.github.io
+      - key: COOKIE_SAME_SITE
+        value: none
       - key: TRUST_PROXY
         value: "1"
       - key: ACCESS_TOKEN_TTL
