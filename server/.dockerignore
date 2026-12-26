@@ -1,8 +1,7 @@
 node_modules
 npm-debug.log*
 .env
-.env.test
-tests
-audit.json
-audit-server.json
+.env.*
+!.env.example
 coverage
+tests

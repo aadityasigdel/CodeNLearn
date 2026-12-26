@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { AppRoutes } from "../App";
+import { PYTHON_FUNDAMENTALS_COURSE } from "../data/courses/pythonFundamentals";
 import {
     APP_ID,
     saveCodingAttempt,
@@ -31,7 +32,7 @@ describe("My Study Space (/study)", () => {
         renderAt("/study");
 
         expect(await screen.findByRole("heading", { name: /My Study Space/i })).toBeInTheDocument();
-        expect(screen.getByText(/1\/6 lessons completed/i)).toBeInTheDocument();
+        expect(screen.getByText(new RegExp(`1/${PYTHON_FUNDAMENTALS_COURSE.lessons.length} lessons completed`, "i"))).toBeInTheDocument();
         expect(screen.getByText(/Bookmarks \(1\)/i)).toBeInTheDocument();
         expect(screen.getByText(/Personal Notes \(1\)/i)).toBeInTheDocument();
 

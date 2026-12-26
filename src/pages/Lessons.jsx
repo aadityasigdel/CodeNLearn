@@ -21,21 +21,36 @@ export default function Lessons() {
     return <LessonsCatalog />;
 }
 
+const COURSE_META = {
+    "python-fundamentals": { category: "Core & AI/ML", tags: ["Python Basics", "AI / ML", "Backend"] },
+    javascript: { category: "Frontend & Web", tags: ["Frontend", "Web", "Frameworks"] },
+    typescript: { category: "Frontend & Web", tags: ["Frontend", "Type Safety", "Frameworks"] },
+    sql: { category: "Backend & Data", tags: ["Backend", "Databases", "Data"] },
+    csharp: { category: "Backend & Data", tags: ["Backend", ".NET", "Enterprise"] },
+    cpp: { category: "Systems & Scripting", tags: ["Systems", "Memory", "Performance"] },
+    lua: { category: "Systems & Scripting", tags: ["Scripting", "Game Dev"] },
+};
+
+const CATEGORIES = ["All", "Core & AI/ML", "Frontend & Web", "Backend & Data", "Systems & Scripting"];
+
 function LessonsCatalog() {
     const { studySpace } = useStudySpace();
     const [search, setSearch] = useState("");
+    const [category, setCategory] = useState("All");
 
     const filteredCourses = useMemo(() => {
         const term = search.trim().toLowerCase();
-        if (!term) return COURSES;
-        return COURSES.filter((course) =>
-            [course.language, course.title, course.description, course.badge]
+        return COURSES.filter((course) => {
+            const meta = COURSE_META[course.id];
+            if (category !== "All" && meta?.category !== category) return false;
+            if (!term) return true;
+            return [course.language, course.title, course.description, course.badge, ...(meta?.tags || [])]
                 .filter(Boolean)
                 .join(" ")
                 .toLowerCase()
-                .includes(term),
-        );
-    }, [search]);
+                .includes(term);
+        });
+    }, [search, category]);
 
     const totalLessonsAll = useMemo(
         () => COURSES.reduce((sum, course) => sum + course.lessons.length, 0),
@@ -80,6 +95,23 @@ function LessonsCatalog() {
                 </div>
             </header>
 
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Course categories">
+                {CATEGORIES.map((cat) => (
+                    <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setCategory(cat)}
+                        className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                            category === cat
+                                ? "border-ink bg-ink text-paper"
+                                : "border-line bg-raised text-muted hover:bg-sunken hover:text-ink"
+                        }`}
+                    >
+                        {cat}
+                    </button>
+                ))}
+            </div>
+
             {filteredCourses.length === 0 ? (
                 <Card className="p-8 text-center">
                     <h2 className="text-xl font-semibold">No matching language tracks</h2>
@@ -97,6 +129,7 @@ function LessonsCatalog() {
                         const total = course.lessons.length;
                         const pct = Math.round((completed / Math.max(1, total)) * 100);
                         const coursePath = `/lessons/${course.slug || course.id}`;
+                        const meta = COURSE_META[course.id];
 
                         return (
                             <Card key={course.id} className="flex flex-col justify-between p-6">
@@ -112,6 +145,18 @@ function LessonsCatalog() {
                                     <h2 className="text-xl font-semibold">{course.language || course.title}</h2>
                                     <p className="mt-1 text-xs font-medium text-accent">{course.title}</p>
                                     <p className="mt-2 text-sm text-muted">{course.description}</p>
+                                    {meta?.tags?.length ? (
+                                        <div className="mt-3 flex flex-wrap gap-1.5">
+                                            {meta.tags.map((tag) => (
+                                                <span
+                                                    key={tag}
+                                                    className="rounded-full bg-sunken px-2 py-0.5 font-mono text-[11px] text-muted"
+                                                >
+                                                    {tag}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    ) : null}
                                 </div>
 
                                 <div className="mt-6 space-y-3 border-t border-line pt-4">

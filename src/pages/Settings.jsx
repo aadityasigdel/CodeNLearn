@@ -1,14 +1,15 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 import BackendConnectionCard from "../components/BackendConnectionCard";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import Container from "../components/ui/Container";
+import ThemeToggle from "../components/ui/ThemeToggle";
 import { useTheme } from "../context/ThemeContext";
 import { useToast } from "../context/ToastContext";
 
 export default function Settings() {
-    const { theme, toggleTheme } = useTheme();
+    const { theme } = useTheme();
     const { showToast } = useToast();
     const [confirmClear, setConfirmClear] = useState(false);
 
@@ -38,9 +39,7 @@ export default function Settings() {
                         Current theme: <span className="font-medium capitalize text-ink">{theme}</span>
                     </p>
                 </div>
-                <Button type="button" variant="secondary" onClick={toggleTheme}>
-                    Switch to {theme === "dark" ? "Light" : "Dark"} Mode
-                </Button>
+                <ThemeToggle />
             </Card>
 
             <BackendConnectionCard />

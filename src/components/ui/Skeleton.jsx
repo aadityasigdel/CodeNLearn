@@ -1,12 +1,19 @@
 // Accessible skeleton placeholders respecting prefers-reduced-motion.
+// Hardware-accelerated shimmer sweep (transform-only) with a reduced-motion fallback
+// to a plain static pulse, matching the rest of the app's motion-reduce handling.
 
 // eslint-disable-next-line react/prop-types
 export function Skeleton({ className = "" }) {
     return (
         <div
             aria-hidden="true"
-            className={`animate-pulse rounded-control bg-sunken motion-reduce:animate-none ${className}`}
-        />
+            className={`relative overflow-hidden rounded-control bg-sunken motion-reduce:animate-none motion-safe:animate-pulse ${className}`}
+        >
+            <span
+                aria-hidden="true"
+                className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-paper/40 to-transparent motion-safe:animate-shimmer motion-reduce:hidden"
+            />
+        </div>
     );
 }
 

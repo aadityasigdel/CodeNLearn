@@ -4,8 +4,8 @@ import defaultAvatar from "./assets/Userpic.svg";
 import { NAV_LINKS } from "./components/layout/navLinks";
 import BrandMark from "./components/ui/BrandMark";
 import Container from "./components/ui/Container";
+import ThemeToggle from "./components/ui/ThemeToggle";
 import { useAuth } from "./context/AuthContext";
-import { useTheme } from "./context/ThemeContext";
 
 const linkBase = "whitespace-nowrap rounded-control px-2.5 py-1.5 text-sm font-medium transition-colors";
 const linkState = ({ isActive }) =>
@@ -38,7 +38,6 @@ export default function Navigation() {
     const navRef = useRef(null);
     const location = useLocation();
     const { user, loading, logout } = useAuth();
-    const { theme, toggleTheme } = useTheme();
     const close = () => {
         setIsOpen(false);
         setOpenGroup(null);
@@ -201,14 +200,7 @@ export default function Navigation() {
                             <span>Search</span>
                             <kbd className="font-mono text-[11px]">Ctrl+K</kbd>
                         </button>
-                        <button
-                            type="button"
-                            onClick={toggleTheme}
-                            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-                            className="rounded-control border border-line bg-sunken px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-raised"
-                        >
-                            {theme === "dark" ? "Light" : "Dark"}
-                        </button>
+                        <ThemeToggle />
                         <div className="hidden md:block">{accountAction}</div>
                         <button
                             type="button"

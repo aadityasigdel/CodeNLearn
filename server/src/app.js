@@ -1,7 +1,7 @@
 import cookieParser from "cookie-parser";
-import { randomUUID } from "node:crypto";
 import cors from "cors";
 import express from "express";
+import { randomUUID } from "node:crypto";
 import pinoHttp from "pino-http";
 import { cache } from "./cache/index.js";
 import { env } from "./config/env.js";
