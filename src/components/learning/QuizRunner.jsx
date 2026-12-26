@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStudySpace } from "../../context/StudySpaceContext";
+import { useToast } from "../../context/ToastContext";
 import { getLessonById } from "../../data/courses/index";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
@@ -12,6 +13,7 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
     // eslint-disable-next-line react/prop-types
     const { id: quizId, lessonId, title, passingScore, questions, nextLessonSlug, nextLessonLabel } = quiz;
     const { studySpace, recordQuizScore, resetQuizScore, markLesson } = useStudySpace();
+    const { showToast } = useToast();
     const savedQuiz = studySpace.progress.quizzes[quizId];
 
     const [answers, setAnswers] = useState({});
@@ -58,6 +60,9 @@ export default function QuizRunner({ quiz, basePath = "/python" }) {
         if (calculatedScore >= passingScore && lessonId) {
             markLesson(lessonId, true);
         }
+        showToast(`Quiz submitted: ${calculatedScore}/${totalQuestions}`, {
+            variant: calculatedScore >= passingScore ? "success" : "info",
+        });
     };
 
     const handleRetake = () => {

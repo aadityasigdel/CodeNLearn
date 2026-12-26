@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useToast } from "../../context/ToastContext";
 
 const PYTHON_KEYWORDS = new Set([
     "False",
@@ -122,6 +123,7 @@ function highlightPythonLine(line) {
 export default function CodeBlock({ code, language = "python", caption = "" }) {
     const [copyState, setCopyState] = useState("idle");
     const timerRef = useRef(null);
+    const { showToast } = useToast();
 
     useEffect(() => {
         return () => {
@@ -134,11 +136,14 @@ export default function CodeBlock({ code, language = "python", caption = "" }) {
             if (navigator?.clipboard?.writeText) {
                 await navigator.clipboard.writeText(code);
                 setCopyState("copied");
+                showToast("Code copied to clipboard.", { variant: "success" });
             } else {
                 setCopyState("unavailable");
+                showToast("Clipboard is unavailable in this browser.", { variant: "warning" });
             }
         } catch {
             setCopyState("unavailable");
+            showToast("Could not copy code to clipboard.", { variant: "warning" });
         }
         if (timerRef.current) clearTimeout(timerRef.current);
         timerRef.current = setTimeout(() => setCopyState("idle"), 2000);

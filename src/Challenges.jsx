@@ -8,6 +8,7 @@ import { Skeleton } from "./components/ui/Skeleton";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextArea from "./components/ui/TextArea";
 import { useAuth } from "./context/AuthContext";
+import { useToast } from "./context/ToastContext";
 import { practiceChallenges } from "./data/practice";
 import { apiRequest } from "./services/apiClient";
 
@@ -24,6 +25,7 @@ function getIsoWeekNumber(date = new Date()) {
 export default function Challenges() {
     const navigate = useNavigate();
     const { user, isBackendConnected } = useAuth();
+    const { showToast } = useToast();
 
     const [remoteChallenges, setRemoteChallenges] = useState([]);
     const [responses, setResponses] = useState({});
@@ -107,6 +109,7 @@ export default function Challenges() {
                 type: "success",
                 text: "Solution submitted for human review. Browser-side tests are not server grading.",
             });
+            showToast("Solution submitted for review.", { variant: "success" });
         } catch (error) {
             setStatusMessage({
                 type: "error",

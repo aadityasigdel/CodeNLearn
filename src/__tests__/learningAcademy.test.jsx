@@ -36,7 +36,7 @@ describe("Learning Academy (LessonRenderer, CodeBlock, QuizRunner)", () => {
 
         await user.type(screen.getByLabelText(/Personal Study Notes/i), "Remember dynamic typing");
         await user.click(screen.getByRole("button", { name: /Save Note/i }));
-        expect(screen.getByText(/Note saved locally/i)).toBeInTheDocument();
+        expect(screen.getAllByText(/Note saved locally/i).length).toBeGreaterThan(0);
 
         const stored = loadStudySpace();
         expect(stored.data.bookmarks).toContain("py-01-basics");

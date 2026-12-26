@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../services/apiClient';
 import { isBackendConfigured } from '../services/apiConfig';
+import { useToast } from '../context/ToastContext';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Container from '../components/ui/Container';
@@ -18,6 +19,7 @@ export default function ManageUser() {
   const usersPerPage = 20;
   const [totalUsers, setTotalUsers] = useState(0);
   const isBackendAvailable = isBackendConfigured();
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (!isBackendAvailable) {
@@ -66,6 +68,7 @@ export default function ManageUser() {
       setTotalUsers((total) => Math.max(0, total - 1));
       setConfirmDeleteId(null);
       setStatusMessage({ variant: 'success', text: 'User account disabled.' });
+      showToast('User account disabled.', { variant: 'success' });
     } catch (err) {
       setStatusMessage({ variant: 'error', text: err.message || 'Failed to delete user. Please try again.' });
     }

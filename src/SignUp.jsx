@@ -7,6 +7,7 @@ import Button from "./components/ui/Button";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
+import { useToast } from "./context/ToastContext";
 
 export default function SignUp() {
     const [formData, setFormData] = useState({
@@ -21,6 +22,7 @@ export default function SignUp() {
 
     const nav = useNavigate();
     const { signup, isBackendConnected } = useAuth();
+    const { showToast } = useToast();
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -62,6 +64,7 @@ export default function SignUp() {
                 email: formData.email.trim().toLowerCase(),
                 password: formData.password,
             });
+            showToast("Account created! Sign in to continue.", { variant: "success" });
             nav("/login", { state: { message: "Account created. Sign in to continue." } });
         } catch (requestError) {
             setError(requestError.message || "Could not create your account. Please try again.");

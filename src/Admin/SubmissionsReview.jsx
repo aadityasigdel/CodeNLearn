@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../services/apiClient';
 import { isBackendConfigured } from '../services/apiConfig';
+import { useToast } from '../context/ToastContext';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import StatusBanner from '../components/ui/StatusBanner';
@@ -16,6 +17,7 @@ export default function SubmissionsReview() {
     const [totalCount, setTotalCount] = useState(0);
     const pageSize = 10;
     const isBackendAvailable = isBackendConfigured();
+    const { showToast } = useToast();
 
     const fetchSubmissions = async (targetPage = page) => {
         if (!isBackendAvailable) {
@@ -71,6 +73,9 @@ export default function SubmissionsReview() {
             });
 
             await fetchSubmissions(); // Refresh submissions after approval
+            showToast(approved ? 'Submission approved.' : 'Submission rejected.', {
+                variant: approved ? 'success' : 'info',
+            });
         } catch (error) {
             setError(`Failed to submit review: ${error.message}`);
         }

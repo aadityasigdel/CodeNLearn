@@ -7,6 +7,7 @@ import Button from "./components/ui/Button";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
+import { useToast } from "./context/ToastContext";
 import { apiRequest } from "./services/apiClient";
 
 export default function Login() {
@@ -26,6 +27,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isBackendConnected } = useAuth();
+  const { showToast } = useToast();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -43,6 +45,7 @@ export default function Login() {
     setIsLoading(true);
     try {
       await login(formData);
+      showToast("Signed in successfully.", { variant: "success" });
       navigate("/home");
     } catch (requestError) {
       setError(requestError.message || "Could not sign in. Please try again.");

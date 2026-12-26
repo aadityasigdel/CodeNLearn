@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStudySpace } from "../../context/StudySpaceContext";
+import { useToast } from "../../context/ToastContext";
 import { getCourseById, getLessonById } from "../../data/courses/index";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
@@ -22,6 +23,7 @@ export default function LessonRenderer({ lesson, basePath = "/python" }) {
     // eslint-disable-next-line react/prop-types
     const { id: lessonId, courseId, title, estimatedMinutes, objectives, prerequisites, blocks, nextSlug, nextLabel } = lesson;
     const { studySpace, markLesson, upsertNote, removeNote, toggleSavedBookmark } = useStudySpace();
+    const { showToast } = useToast();
     const [showHintMap, setShowHintMap] = useState({});
     const existingNote = studySpace.notes[lessonId]?.content || "";
     const [noteDraft, setNoteDraft] = useState(existingNote);
@@ -40,13 +42,16 @@ export default function LessonRenderer({ lesson, basePath = "/python" }) {
     const handleSaveNote = (e) => {
         e.preventDefault();
         upsertNote(lessonId, noteDraft);
-        setNoteStatus(noteDraft.trim() ? "Note saved locally." : "Note cleared.");
+        const msg = noteDraft.trim() ? "Note saved locally." : "Note cleared.";
+        setNoteStatus(msg);
+        showToast(msg, { variant: "success" });
     };
 
     const handleDeleteNote = () => {
         removeNote(lessonId);
         setNoteDraft("");
         setNoteStatus("Note deleted.");
+        showToast("Note deleted.");
     };
 
     const course = getCourseById(courseId);
@@ -65,7 +70,10 @@ export default function LessonRenderer({ lesson, basePath = "/python" }) {
                     <div className="flex flex-wrap gap-2">
                         <button
                             type="button"
-                            onClick={() => toggleSavedBookmark(lessonId)}
+                            onClick={() => {
+                                toggleSavedBookmark(lessonId);
+                                showToast(isBookmarked ? "Bookmark removed." : "Lesson bookmarked.", { variant: "success" });
+                            }}
                             aria-pressed={isBookmarked}
                             className={`min-h-11 rounded-control border px-4 py-2 text-sm font-medium text-ink transition-colors ${
                                 isBookmarked
@@ -77,7 +85,12 @@ export default function LessonRenderer({ lesson, basePath = "/python" }) {
                         </button>
                         <button
                             type="button"
-                            onClick={() => markLesson(lessonId, !isCompleted)}
+                            onClick={() => {
+                                markLesson(lessonId, !isCompleted);
+                                showToast(isCompleted ? "Lesson marked incomplete." : "Lesson marked complete!", {
+                                    variant: "success",
+                                });
+                            }}
                             aria-pressed={isCompleted}
                             className={`min-h-11 rounded-control px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-90 ${
                                 isCompleted ? "bg-ok" : "bg-ink"

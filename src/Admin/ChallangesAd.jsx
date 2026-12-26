@@ -7,8 +7,10 @@ import Select from "../components/ui/Select";
 import StatusBanner from "../components/ui/StatusBanner";
 import TextArea from "../components/ui/TextArea";
 import TextField from "../components/ui/TextField";
+import { useToast } from "../context/ToastContext";
 
 export default function ChallengesAD() {
+    const { showToast } = useToast();
     const [challenge, setChallenge] = useState({
         title: "",
         description: "",
@@ -69,11 +71,15 @@ export default function ChallengesAD() {
             setChallenges(await apiRequest("/api/challenges"));
 
             // Reset form
+            const wasEditing = Boolean(editingId);
             setChallenge({ title: "", description: "", difficulty: "Beginner" });
             setEditingId(null);
             setStatusMessage({ variant: "success", text: "Challenge saved." });
+            showToast(wasEditing ? "Challenge updated." : "Challenge created.", { variant: "success" });
         } catch (error) {
-            setStatusMessage({ variant: "error", text: error.message || "Could not save this challenge." });
+            const msg = error.message || "Could not save this challenge.";
+            setStatusMessage({ variant: "error", text: msg });
+            showToast(msg, { variant: "error" });
         }
     };
 
@@ -100,8 +106,11 @@ export default function ChallengesAD() {
             setChallenges((current) => current.filter((ch) => ch.id !== challengeId));
             setConfirmDeleteId(null);
             setStatusMessage({ variant: "success", text: "Challenge deleted." });
+            showToast("Challenge deleted.", { variant: "info" });
         } catch (error) {
-            setStatusMessage({ variant: "error", text: error.message || "Could not delete this challenge." });
+            const msg = error.message || "Could not delete this challenge.";
+            setStatusMessage({ variant: "error", text: msg });
+            showToast(msg, { variant: "error" });
         }
     };
 

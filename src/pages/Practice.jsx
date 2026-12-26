@@ -148,11 +148,18 @@ export default function Practice({ runners: injectedRunners }) {
         setPhase("idle");
         setResult(outcome);
         if (outcome.status !== RUN_STATUS.CANCELLED) {
+            const passedCount = outcome.tests.filter((test) => test.passed).length;
             recordCodingAttempt(challenge.id, {
                 status: outcome.status,
-                passed: outcome.tests.filter((test) => test.passed).length,
+                passed: passedCount,
                 total: outcome.tests.length,
             });
+            showToast(
+                outcome.status === RUN_STATUS.PASSED
+                    ? `All ${outcome.tests.length} tests passed!`
+                    : `${STATUS_LABEL[outcome.status] || outcome.status} (${passedCount}/${outcome.tests.length})`,
+                { variant: outcome.status === RUN_STATUS.PASSED ? "success" : "warning" },
+            );
         }
     };
 
@@ -164,6 +171,7 @@ export default function Practice({ runners: injectedRunners }) {
                 setHintTokens(nextState);
                 setHintNotice("");
                 setHintsShown((count) => Math.min(count + 1, challenge.hints.length));
+                showToast(`Hint revealed (${nextState.remaining}/${nextState.max} tokens left).`);
             } catch (err) {
                 if (err.status === 429) {
                     setHintTokens((prev) => ({ ...prev, remaining: 0 }));
@@ -183,6 +191,7 @@ export default function Practice({ runners: injectedRunners }) {
         }
         setHintNotice("");
         setHintsShown((count) => Math.min(count + 1, challenge.hints.length));
+        showToast(`Hint revealed (${state.remaining}/${state.max} tokens left).`);
     };
 
     const handleReset = () => {
