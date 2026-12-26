@@ -40,6 +40,18 @@ export function createApp({ rateLimits = {} } = {}) {
 
     app.use(buildHelmetMiddleware());
     app.use(extraSecurityHeaders);
+    // Allow Chrome Private Network Access (loopback testing) strictly for allowlisted CORS origins.
+    app.use((req, res, next) => {
+        const origin = req.get("origin");
+        if (
+            req.get("access-control-request-private-network") === "true" &&
+            origin &&
+            env.CORS_ORIGIN.includes(origin)
+        ) {
+            res.setHeader("Access-Control-Allow-Private-Network", "true");
+        }
+        next();
+    });
     app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
     app.use(createRequestTimeout());
     app.use(["/api/study-space", "/api/v1/study-space"], express.json({ limit: "2mb" }));

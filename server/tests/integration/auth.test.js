@@ -393,6 +393,20 @@ describe("app-wide behaviour", () => {
         expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
         expect(allowed.headers["access-control-allow-credentials"]).toBe("true");
         expect(foreign.headers["access-control-allow-origin"]).toBeUndefined();
+
+        const pnaAllowed = await request(app)
+            .options("/api/auth/signup")
+            .set("Origin", "http://localhost:5173")
+            .set("Access-Control-Request-Method", "POST")
+            .set("Access-Control-Request-Private-Network", "true");
+        expect(pnaAllowed.headers["access-control-allow-private-network"]).toBe("true");
+
+        const pnaForeign = await request(app)
+            .options("/api/auth/signup")
+            .set("Origin", "https://evil.example")
+            .set("Access-Control-Request-Method", "POST")
+            .set("Access-Control-Request-Private-Network", "true");
+        expect(pnaForeign.headers["access-control-allow-private-network"]).toBeUndefined();
     });
 
     it("sets security headers via helmet", async () => {
