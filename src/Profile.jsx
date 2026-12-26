@@ -110,7 +110,14 @@ export default function Profile() {
         throw new Error(data.error?.message || "Cloudinary upload failed.");
       }
       setFormData((prev) => ({ ...prev, profile_picture: data.secure_url }));
-      showToast("Image uploaded! Click Save Changes to update your profile.", { variant: "success" });
+      const updated = await apiRequest("/api/users/me", {
+        method: "PUT",
+        body: { profile_picture: data.secure_url },
+      });
+      if (updated?.user) {
+        setUser(updated.user);
+      }
+      showToast("Profile picture updated!", { variant: "success" });
     } catch (err) {
       showToast(err.message || "Could not upload image.", { variant: "error" });
     } finally {

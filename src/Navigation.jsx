@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import logo from "./assets/CodeNLearnLogo.jpeg";
 import { NAV_LINKS } from "./components/layout/navLinks";
 import Container from "./components/ui/Container";
@@ -10,31 +10,77 @@ const linkBase = "whitespace-nowrap rounded-control px-2.5 py-1.5 text-sm font-m
 const linkState = ({ isActive }) =>
     isActive ? "bg-sunken text-ink underline decoration-accent decoration-2 underline-offset-8" : "text-muted hover:bg-sunken hover:text-ink";
 
+const NAV_GROUPS = [
+    {
+        id: "learn",
+        label: "Learn",
+        items: [
+            { to: "/lessons", label: "Lessons" },
+            { to: "/study", label: "Study Space" },
+        ],
+    },
+    {
+        id: "compete",
+        label: "Compete",
+        items: [
+            { to: "/practice", label: "Practice" },
+            { to: "/challenges", label: "Challenges" },
+            { to: "/leaderboard", label: "Leaderboard" },
+        ],
+    },
+];
+
 export default function Navigation() {
     const [isOpen, setIsOpen] = useState(false);
+    const [openGroup, setOpenGroup] = useState(null);
+    const navRef = useRef(null);
+    const location = useLocation();
     const { user, loading, logout } = useAuth();
     const { theme, toggleTheme } = useTheme();
+    const close = () => {
+        setIsOpen(false);
+        setOpenGroup(null);
+    };
     const openPalette = () => window.dispatchEvent(new CustomEvent("cnl:open-command-palette"));
-    const close = () => setIsOpen(false);
     const handleLogout = () => {
         close();
         void logout();
     };
 
+    useEffect(() => {
+        setOpenGroup(null);
+        setIsOpen(false);
+    }, [location.pathname]);
+
+    useEffect(() => {
+        const onPointerDown = (e) => {
+            if (navRef.current && !navRef.current.contains(e.target)) {
+                setOpenGroup(null);
+            }
+        };
+        document.addEventListener("mousedown", onPointerDown);
+        return () => document.removeEventListener("mousedown", onPointerDown);
+    }, []);
+
     const accountAction = loading ? (
         <span className={linkBase} role="status">Checking session…</span>
     ) : user ? (
-        <button type="button" className={linkBase} onClick={handleLogout}>
-            Sign out
-        </button>
+        <div className="flex items-center gap-1">
+            <NavLink to="/profile" onClick={close} className={(state) => `${linkBase} ${linkState(state)}`}>
+                Profile
+            </NavLink>
+            <button type="button" className={`${linkBase} text-muted hover:bg-sunken hover:text-ink`} onClick={handleLogout}>
+                Sign out
+            </button>
+        </div>
     ) : (
-        <Link to="/login" className={linkBase} onClick={close}>
+        <Link to="/login" className={`${linkBase} text-muted hover:bg-sunken hover:text-ink`} onClick={close}>
             Sign in
         </Link>
     );
 
     return (
-        <header className="sticky top-0 z-40 w-full border-b border-line bg-paper/95 text-ink backdrop-blur-sm">
+        <header ref={navRef} className="sticky top-0 z-40 w-full border-b border-line bg-paper/95 text-ink backdrop-blur-sm">
             <Container>
                 <div className="flex h-16 items-center justify-between gap-4">
                     <Link to="/home" className="flex shrink-0 items-center gap-2.5">
@@ -42,12 +88,56 @@ export default function Navigation() {
                         <span className="whitespace-nowrap font-display text-lg font-bold">Code n Learn</span>
                     </Link>
 
-                    <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-                        {NAV_LINKS.map(({ to, label }) => (
-                            <NavLink key={to} to={to} className={(state) => `${linkBase} ${linkState(state)}`}>
-                                {label}
-                            </NavLink>
-                        ))}
+                    <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+                        <NavLink to="/home" className={(state) => `${linkBase} ${linkState(state)}`}>
+                            Home
+                        </NavLink>
+
+                        {NAV_GROUPS.map((group) => {
+                            const isGroupActive = group.items.some((item) => location.pathname.startsWith(item.to));
+                            const expanded = openGroup === group.id;
+                            return (
+                                <div key={group.id} className="relative">
+                                    <button
+                                        type="button"
+                                        aria-expanded={expanded}
+                                        onClick={() => setOpenGroup((prev) => (prev === group.id ? null : group.id))}
+                                        className={`${linkBase} inline-flex items-center gap-1 ${
+                                            isGroupActive
+                                                ? "bg-sunken text-ink underline decoration-accent decoration-2 underline-offset-8"
+                                                : "text-muted hover:bg-sunken hover:text-ink"
+                                        }`}
+                                    >
+                                        <span>{group.label}</span>
+                                        <span aria-hidden="true" className="text-[10px]">
+                                            ▾
+                                        </span>
+                                    </button>
+                                    {expanded && (
+                                        <div className="absolute left-0 top-full z-50 mt-1.5 min-w-44 rounded-card border border-line bg-raised p-1.5 shadow-raised">
+                                            {group.items.map((item) => (
+                                                <NavLink
+                                                    key={item.to}
+                                                    to={item.to}
+                                                    onClick={() => setOpenGroup(null)}
+                                                    className={({ isActive }) =>
+                                                        `block rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+                                                            isActive ? "bg-sunken text-ink" : "text-muted hover:bg-sunken hover:text-ink"
+                                                        }`
+                                                    }
+                                                >
+                                                    {item.label}
+                                                </NavLink>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+
+                        <NavLink to="/interview" className={(state) => `${linkBase} ${linkState(state)}`}>
+                            Interview
+                        </NavLink>
                     </nav>
 
                     <div className="flex shrink-0 items-center gap-2">
@@ -68,13 +158,13 @@ export default function Navigation() {
                         >
                             {theme === "dark" ? "Light" : "Dark"}
                         </button>
-                        <div className="hidden lg:block">{accountAction}</div>
+                        <div className="hidden md:block">{accountAction}</div>
                         <button
                             type="button"
                             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
                             aria-expanded={isOpen}
                             aria-controls="mobile-navigation-menu"
-                            className="flex h-11 w-11 items-center justify-center rounded-control hover:bg-sunken lg:hidden"
+                            className="flex h-11 w-11 items-center justify-center rounded-control hover:bg-sunken md:hidden"
                             onClick={() => setIsOpen(!isOpen)}
                         >
                             <span className="flex w-6 flex-col gap-1" aria-hidden="true">
@@ -89,7 +179,7 @@ export default function Navigation() {
 
             <div
                 id="mobile-navigation-menu"
-                className={`overflow-hidden border-t border-line bg-raised transition-[max-height] duration-300 ease-in-out lg:hidden ${
+                className={`overflow-hidden border-t border-line bg-raised transition-[max-height] duration-300 ease-in-out md:hidden ${
                     isOpen ? "visible max-h-screen" : "invisible max-h-0"
                 }`}
             >
