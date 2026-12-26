@@ -1,5 +1,5 @@
-const CACHE_NAME = "cnl-shell-v1";
-const SHELL_URLS = ["/CodeNLearn/", "/CodeNLearn/index.html", "/CodeNLearn/favicon.svg", "/CodeNLearn/manifest.webmanifest"];
+const CACHE_NAME = "cnl-shell-v2";
+const SHELL_URLS = ["/CodeNLearn/favicon.svg", "/CodeNLearn/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
     event.waitUntil(
@@ -23,14 +23,6 @@ self.addEventListener("fetch", (event) => {
     if (url.origin !== self.location.origin) return;
 
     event.respondWith(
-        fetch(event.request)
-            .then((response) => {
-                if (response.ok && response.type === "basic") {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-                }
-                return response;
-            })
-            .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/CodeNLearn/index.html"))),
+        fetch(event.request).catch(() => caches.match(event.request)),
     );
 });

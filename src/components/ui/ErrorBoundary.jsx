@@ -10,9 +10,24 @@ export default class ErrorBoundary extends Component {
     }
 
     static getDerivedStateFromError(error) {
+        const message = error?.message || "An unexpected error occurred.";
+        if (
+            typeof window !== "undefined" &&
+            (/Failed to fetch dynamically imported module/i.test(message) ||
+                /Importing a module script failed/i.test(message))
+        ) {
+            try {
+                if (!window.sessionStorage.getItem("cnl:chunk-reload")) {
+                    window.sessionStorage.setItem("cnl:chunk-reload", "1");
+                    window.location.reload();
+                }
+            } catch {
+                // ignore sessionStorage errors
+            }
+        }
         return {
             hasError: true,
-            errorMessage: error?.message || "An unexpected error occurred.",
+            errorMessage: message,
         };
     }
 
