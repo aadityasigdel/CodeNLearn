@@ -8,6 +8,11 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 
 ## [Unreleased]
 
+- Added global toast notifications (`ToastContext`) across all interactive actions (lessons, quizzes, code copy, practice, challenges, auth, and admin), and removed duplicate inline auth banners in `Login.jsx` and `SignUp.jsx`.
+- Added GitHub Pages SPA routing fallback (`public/404.html` + `index.html` restore script) so deep links and page reloads under `/CodeNLearn/` resolve cleanly.
+- Added a distinct Weekly Hard Challenge mode banner (`+50 pts`) in `Practice.jsx` when launched from `/challenges`.
+- Enhanced `Profile.jsx` with a 6-card Learning Progress stats grid and signed Cloudinary avatar upload (`POST /api/users/me/avatar-signature`).
+- Added modern UX & PWA features: `Ctrl+K` / `Cmd+K` `CommandPalette`, system-synced dark mode (`ThemeContext` + navbar toggle), live inline form validation in `SignUp.jsx`, `Breadcrumbs`, `public/manifest.webmanifest`, `public/sw.js`, and `/privacy` + `/terms` pages.
 - Replaced dead standalone notices on `/profile`, `/challenges`, `/leaderboard`, `/login`, `/signup`, `/study`, and `/admin` with dynamic Study Space-driven metrics, interactive local challenge browsing, local mastery scoring, and a reactive runtime `BackendConnectionCard` (`/health` + `/ready` probe); added `server/Dockerfile`, `server/railway.json`, and `render.yaml` deployment blueprints.
 - Added all 12 remaining unique backend/JS interview PDFs from `docs/resources/interview/` to `public/interview-resources/` and `src/data/interviews/studyMaterials.js` (`24` unique PDFs total across 5 sections; skipped the 3 duplicate `(1).pdf` copies).
 - Upgraded Phase 7 (`server/`) backend to master-level hardening (`feat/backend-master-hardening`):
