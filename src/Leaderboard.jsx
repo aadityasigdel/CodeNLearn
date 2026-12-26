@@ -4,6 +4,7 @@ import BackendConnectionCard from "./components/BackendConnectionCard";
 import Button from "./components/ui/Button";
 import Card from "./components/ui/Card";
 import Container from "./components/ui/Container";
+import { Skeleton } from "./components/ui/Skeleton";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
@@ -90,12 +91,10 @@ export default function Leaderboard() {
                     </div>
 
                     {loading && (
-                        <div className="flex justify-center py-12">
-                            <div
-                                className="h-12 w-12 animate-spin rounded-full border-4 border-accent border-t-transparent motion-reduce:animate-none"
-                                role="status"
-                                aria-label="Loading leaderboard"
-                            />
+                        <div className="space-y-3" role="status" aria-label="Loading leaderboard">
+                            <Skeleton className="h-12 w-full rounded-card" />
+                            <Skeleton className="h-12 w-full rounded-card" />
+                            <Skeleton className="h-12 w-full rounded-card" />
                         </div>
                     )}
 

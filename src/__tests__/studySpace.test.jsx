@@ -30,7 +30,7 @@ describe("My Study Space (/study)", () => {
 
         renderAt("/study");
 
-        expect(screen.getByRole("heading", { name: /My Study Space/i })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: /My Study Space/i })).toBeInTheDocument();
         expect(screen.getByText(/1\/6 lessons completed/i)).toBeInTheDocument();
         expect(screen.getByText(/Bookmarks \(1\)/i)).toBeInTheDocument();
         expect(screen.getByText(/Personal Notes \(1\)/i)).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe("My Study Space (/study)", () => {
         const user = userEvent.setup();
         renderAt("/study");
 
-        await user.click(screen.getByRole("button", { name: /Export Study Backup/i }));
+        await user.click(await screen.findByRole("button", { name: /Export Study Backup/i }));
         expect(screen.getByText(/Exported Study Space backup/i)).toBeInTheDocument();
 
         const validBackup = new File(
@@ -87,7 +87,7 @@ describe("My Study Space (/study)", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent(/not valid json/i);
     });
 
-    it("shows separate topic evidence including latest and best practice results", () => {
+    it("shows separate topic evidence including latest and best practice results", async () => {
         setLessonCompleted("py-03-functions");
         saveQuizProgress("quiz-py-03", { score: 6, total: 10 });
         saveCodingAttempt("js-sum-array", { status: "passed", passed: 3, total: 3 });
@@ -103,7 +103,7 @@ describe("My Study Space (/study)", () => {
 
         renderAt("/study");
 
-        const evidence = screen.getByRole("region", { name: /Topic evidence/i });
+        const evidence = await screen.findByRole("region", { name: /Topic evidence/i });
         expect(within(evidence).getByRole("heading", { name: /Functions/i })).toBeInTheDocument();
         expect(within(evidence).getByRole("heading", { name: "Learned" })).toBeInTheDocument();
         expect(within(evidence).getByText(/Lesson 3: Functions.*Completed/i)).toBeInTheDocument();

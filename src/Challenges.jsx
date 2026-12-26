@@ -4,6 +4,7 @@ import BackendConnectionCard from "./components/BackendConnectionCard";
 import Button from "./components/ui/Button";
 import Card from "./components/ui/Card";
 import Container from "./components/ui/Container";
+import { Skeleton } from "./components/ui/Skeleton";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextArea from "./components/ui/TextArea";
 import { useAuth } from "./context/AuthContext";
@@ -223,12 +224,10 @@ export default function Challenges() {
                     </div>
 
                     {isLoading ? (
-                        <div className="flex justify-center py-20">
-                            <div
-                                className="h-12 w-12 animate-spin rounded-full border-4 border-accent border-t-transparent motion-reduce:animate-none"
-                                role="status"
-                                aria-label="Loading challenges"
-                            />
+                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading challenges">
+                            <Skeleton className="h-56 w-full rounded-card" />
+                            <Skeleton className="h-56 w-full rounded-card" />
+                            <Skeleton className="h-56 w-full rounded-card" />
                         </div>
                     ) : visibleChallenges.length === 0 ? (
                         <Card className="p-8 text-center">

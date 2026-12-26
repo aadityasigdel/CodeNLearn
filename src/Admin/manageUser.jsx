@@ -25,23 +25,32 @@ export default function ManageUser() {
       return;
     }
 
-    const fetchUsers = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
       try {
         setLoading(true);
         setError(null);
         const data = await apiRequest(
           `/api/users?search=${encodeURIComponent(searchTerm)}&page=${currentPage}&pageSize=${usersPerPage}`,
+          { signal: controller.signal },
         );
         setUsers(data.users);
         setTotalUsers(data.total);
       } catch (err) {
-        setError(err.message || 'Failed to fetch users');
+        if (err.name !== 'AbortError') {
+          setError(err.message || 'Failed to fetch users');
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    };
+    }, 300);
 
-    fetchUsers();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [isBackendAvailable, searchTerm, currentPage]);
 
   const handleDelete = async (userId) => {

@@ -5,10 +5,12 @@ import BackendConnectionCard from "./components/BackendConnectionCard";
 import Button from "./components/ui/Button";
 import Card from "./components/ui/Card";
 import Container from "./components/ui/Container";
+import { PageSkeleton } from "./components/ui/Skeleton";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextArea from "./components/ui/TextArea";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
+import { useToast } from "./context/ToastContext";
 import { apiRequest } from "./services/apiClient";
 
 export default function Profile() {
@@ -25,6 +27,7 @@ export default function Profile() {
 
   const navigate = useNavigate();
   const { user: sessionUser, loading: authLoading, isBackendConnected, logout } = useAuth();
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (!isBackendConnected) {
@@ -66,17 +69,50 @@ export default function Profile() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const company = formData.company.trim();
+    const phone = formData.phone.trim();
+    const bio = formData.bio.trim();
+    const picture = formData.profile_picture.trim();
+
+    if (company.length > 120) {
+      setError("Company must be at most 120 characters.");
+      return;
+    }
+    if (phone.length > 40) {
+      setError("Phone must be at most 40 characters.");
+      return;
+    }
+    if (bio.length > 2000) {
+      setError("Bio must be at most 2000 characters.");
+      return;
+    }
+    if (picture) {
+      try {
+        const parsed = new URL(picture);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          setError("Profile picture URL must use http:// or https://.");
+          return;
+        }
+      } catch {
+        setError("Profile picture must be a valid http:// or https:// URL.");
+        return;
+      }
+    }
+
     try {
       setError(null);
       const { user: updatedUser } = await apiRequest("/api/users/me", {
         method: "PUT",
         body: {
-          ...formData,
-          profile_picture: formData.profile_picture || null,
+          company: company || null,
+          phone: phone || null,
+          bio: bio || null,
+          profile_picture: picture || null,
         },
       });
       setUser(updatedUser);
       setEditMode(false);
+      showToast("Profile updated.", { variant: "success" });
     } catch (requestError) {
       setError(requestError.message || "Could not update your profile.");
     }
@@ -108,15 +144,7 @@ export default function Profile() {
   }
 
   if (loading || !user) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <div
-          className="h-12 w-12 animate-spin rounded-full border-4 border-accent border-t-transparent motion-reduce:animate-none"
-          role="status"
-          aria-label="Loading profile"
-        />
-      </div>
-    );
+    return <PageSkeleton label="Loading profile" />;
   }
 
   if (error && !user) {

@@ -7,6 +7,7 @@ import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import { useAuth } from "../context/AuthContext";
 import { useStudySpace } from "../context/StudySpaceContext";
+import { useToast } from "../context/ToastContext";
 import { getChallengesByLanguage, PRACTICE_LANGUAGES, practiceChallenges } from "../data/practice/index";
 import { apiRequest } from "../services/apiClient";
 import { RUN_STATUS } from "../services/execution/contract";
@@ -59,6 +60,7 @@ export default function Practice({ runners: injectedRunners }) {
 
     const { studySpace, recordCodingAttempt } = useStudySpace();
     const { user, isBackendConnected } = useAuth();
+    const { showToast } = useToast();
 
     const [language, setLanguage] = useState(
         requestedChallenge?.language || PRACTICE_LANGUAGES[0].id,
@@ -186,6 +188,7 @@ export default function Practice({ runners: injectedRunners }) {
     const handleReset = () => {
         setCodes((previous) => ({ ...previous, [challenge.id]: challenge.starterCode }));
         setResult(null);
+        showToast("Starter code restored.");
     };
 
     const prevChallenge = activeIndex > 0 ? challenges[activeIndex - 1] : null;

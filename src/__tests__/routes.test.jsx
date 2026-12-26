@@ -53,7 +53,7 @@ describe("Standalone routing and layout smoke tests", () => {
         expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it("renders dynamic local pages and runtime server connection controls without calling fetch", () => {
+    it("renders dynamic local pages and runtime server connection controls without calling fetch", async () => {
         const fetchSpy = vi.spyOn(globalThis, "fetch");
 
         const checks = [
@@ -67,7 +67,7 @@ describe("Standalone routing and layout smoke tests", () => {
 
         for (const [route, expectedText] of checks) {
             const { unmount } = renderAt(route);
-            expect(screen.getAllByText(expectedText).length).toBeGreaterThan(0);
+            expect((await screen.findAllByText(expectedText)).length).toBeGreaterThan(0);
             unmount();
         }
 
@@ -138,7 +138,7 @@ describe("Standalone routing and layout smoke tests", () => {
         const user = userEvent.setup();
         renderAt("/lessons");
 
-        expect(screen.getByRole("heading", { name: /Programming Lessons/i })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: /Programming Lessons/i })).toBeInTheDocument();
         for (const lang of ["Python", "JavaScript", "C#", "Lua", "C++", "TypeScript", "SQL"]) {
             expect(screen.getByRole("heading", { name: lang })).toBeInTheDocument();
         }

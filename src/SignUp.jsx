@@ -27,6 +27,21 @@ export default function SignUp() {
         setError("");
     };
 
+    const validateSignupForm = ({ username, email, password }) => {
+        const trimmedUser = username.trim();
+        if (trimmedUser.length < 3 || trimmedUser.length > 32 || !/^[A-Za-z0-9_.-]+$/.test(trimmedUser)) {
+            return "Username must be 3–32 characters using only letters, numbers, dots, underscores, or hyphens.";
+        }
+        const trimmedEmail = email.trim();
+        if (!trimmedEmail || trimmedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+            return "Please enter a valid email address.";
+        }
+        if (password.length < 10 || password.length > 128 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+            return "Password must be 10–128 characters with at least one letter and one number.";
+        }
+        return "";
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!isBackendConnected) {
@@ -34,10 +49,19 @@ export default function SignUp() {
             setError("Connect a backend server URL below before registering.");
             return;
         }
+        const validationError = validateSignupForm(formData);
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
         setIsLoading(true);
 
         try {
-            await signup(formData);
+            await signup({
+                username: formData.username.trim(),
+                email: formData.email.trim().toLowerCase(),
+                password: formData.password,
+            });
             nav("/login", { state: { message: "Account created. Sign in to continue." } });
         } catch (requestError) {
             setError(requestError.message || "Could not create your account. Please try again.");
