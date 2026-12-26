@@ -2,11 +2,13 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import Challenges from "./Challenges";
+import CommandPalette from "./components/CommandPalette";
 import AppLayout from "./components/layout/AppLayout";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { PageSkeleton } from "./components/ui/Skeleton";
 import { AuthProvider } from "./context/AuthContext";
 import { StudySpaceProvider } from "./context/StudySpaceContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import Home from "./Home";
 import Landing from "./Landing";
@@ -37,10 +39,12 @@ export function AppRoutes() {
     );
 
     return (
-        <ToastProvider>
-            <AuthProvider>
-                <StudySpaceProvider>
-                    <Routes>
+        <ThemeProvider>
+            <ToastProvider>
+                <AuthProvider>
+                    <StudySpaceProvider>
+                        <CommandPalette />
+                        <Routes>
                         <Route path="/" element={<Landing />} />
                         <Route path="/login" element={<Login />} />
                         <Route path="/signup" element={<SignUp />} />
@@ -85,6 +89,7 @@ export function AppRoutes() {
                 </StudySpaceProvider>
             </AuthProvider>
         </ToastProvider>
+        </ThemeProvider>
     );
 }
 

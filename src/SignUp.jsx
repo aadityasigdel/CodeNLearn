@@ -108,6 +108,13 @@ export default function SignUp() {
                     placeholder="Enter your username"
                     required
                 />
+                {formData.username && (
+                    <p className={`-mt-3 text-xs ${formData.username.trim().length >= 3 && /^[A-Za-z0-9_.-]+$/.test(formData.username.trim()) ? "text-ok" : "text-danger"}`}>
+                        {formData.username.trim().length >= 3 && /^[A-Za-z0-9_.-]+$/.test(formData.username.trim())
+                            ? "Username looks good."
+                            : "3–32 characters: letters, numbers, dots, underscores, or hyphens."}
+                    </p>
+                )}
                 <TextField
                     id="email"
                     name="email"
@@ -119,6 +126,13 @@ export default function SignUp() {
                     placeholder="Enter your email"
                     required
                 />
+                {formData.email && (
+                    <p className={`-mt-3 text-xs ${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) ? "text-ok" : "text-danger"}`}>
+                        {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+                            ? "Valid email format."
+                            : "Enter a valid email address."}
+                    </p>
+                )}
                 <TextField
                     id="password"
                     name="password"
@@ -130,8 +144,18 @@ export default function SignUp() {
                     placeholder="Enter your password"
                     required
                 />
-                <p className="-mt-3 text-xs text-muted">
-                    Use 10–128 characters with at least one letter and one number.
+                <p className={`-mt-3 text-xs ${
+                    !formData.password
+                        ? "text-muted"
+                        : formData.password.length >= 10 && /[A-Za-z]/.test(formData.password) && /\d/.test(formData.password)
+                        ? "text-ok"
+                        : "text-warn"
+                }`}>
+                    {!formData.password
+                        ? "Use 10–128 characters with at least one letter and one number."
+                        : formData.password.length >= 10 && /[A-Za-z]/.test(formData.password) && /\d/.test(formData.password)
+                        ? "Strong password."
+                        : "Needs 10+ characters, a letter, and a number."}
                 </p>
                 <Button type="submit" className="w-full" disabled={isLoading || !isBackendConnected}>
                     {isLoading ? "Creating account…" : isBackendConnected ? "Sign Up" : "Connect Server to Sign Up"}

@@ -4,6 +4,7 @@ import logo from "./assets/CodeNLearnLogo.jpeg";
 import { NAV_LINKS } from "./components/layout/navLinks";
 import Container from "./components/ui/Container";
 import { useAuth } from "./context/AuthContext";
+import { useTheme } from "./context/ThemeContext";
 
 const linkBase = "rounded-control px-3 py-2 text-sm font-medium transition-colors";
 const linkState = ({ isActive }) =>
@@ -12,6 +13,8 @@ const linkState = ({ isActive }) =>
 export default function Navigation() {
     const [isOpen, setIsOpen] = useState(false);
     const { user, loading, logout } = useAuth();
+    const { theme, toggleTheme } = useTheme();
+    const openPalette = () => window.dispatchEvent(new CustomEvent("cnl:open-command-palette"));
     const close = () => setIsOpen(false);
     const handleLogout = () => {
         close();
@@ -37,6 +40,23 @@ export default function Navigation() {
                     <div className="flex items-center gap-3">
                         <img src={logo} alt="Code n Learn Logo" width="40" height="40" className="h-10 w-10 rounded-full" />
                         <span className="font-display text-lg font-bold">Code n Learn</span>
+                        <button
+                            type="button"
+                            onClick={openPalette}
+                            aria-label="Open command palette"
+                            className="hidden items-center gap-1.5 rounded-control border border-line bg-sunken px-2.5 py-1 text-xs text-muted transition-colors hover:text-ink sm:inline-flex"
+                        >
+                            <span>Search</span>
+                            <kbd className="font-mono text-[11px]">Ctrl+K</kbd>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                            className="rounded-control border border-line bg-sunken px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-raised"
+                        >
+                            {theme === "dark" ? "Light" : "Dark"}
+                        </button>
                     </div>
 
                     <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
