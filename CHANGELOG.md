@@ -28,6 +28,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added the initial machine-readable OpenAPI contract for the optional backend and documented the synchronization rule for API changes.
 - Added a secret-free backend Dockerfile and local PostgreSQL/API Docker Compose setup for reproducible development verification.
 - Added CI container-image builds for pull requests and `main` pushes without publishing credentials or images.
+- Added a backend operations runbook covering container startup, health/readiness, metrics, observability, and production prerequisites.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.
