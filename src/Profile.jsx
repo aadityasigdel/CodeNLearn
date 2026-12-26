@@ -305,8 +305,6 @@ export default function Profile() {
               {uploadingAvatar && <p className="text-xs text-muted">Uploading image to Cloudinary…</p>}
             </div>
 
-            <TextField id="profile_picture" name="profile_picture" label="Or Profile Picture URL" type="url" value={formData.profile_picture} onChange={handleChange} placeholder="Paste https:// image URL" />
-
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="secondary" onClick={() => setEditMode(false)}>
                 Cancel
