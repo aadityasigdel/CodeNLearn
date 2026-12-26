@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import BackendConnectionCard from "./components/BackendConnectionCard";
 import GuestStudyWarning from "./components/GuestStudyWarning";
 import AuthLayout from "./components/layout/AuthLayout";
@@ -15,7 +15,6 @@ export default function Login() {
     email: "",
     password: "",
   });
-  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showConnector, setShowConnector] = useState(false);
   const [showGuestWarning, setShowGuestWarning] = useState(false);
@@ -25,20 +24,18 @@ export default function Login() {
   const [resetPassword, setResetPassword] = useState("");
   const [resetStatus, setResetStatus] = useState("");
   const navigate = useNavigate();
-  const location = useLocation();
   const { login, isBackendConnected } = useAuth();
   const { showToast } = useToast();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-    setError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isBackendConnected) {
       setShowConnector(true);
-      setError("Connect a backend server URL below before signing in.");
+      showToast("Connect a backend server URL below before signing in.", { variant: "warning" });
       return;
     }
 
@@ -48,7 +45,7 @@ export default function Login() {
       showToast("Signed in successfully.", { variant: "success" });
       navigate("/home");
     } catch (requestError) {
-      setError(requestError.message || "Could not sign in. Please try again.");
+      showToast(requestError.message || "Could not sign in. Please try again.", { variant: "error" });
     } finally {
       setIsLoading(false);
     }
@@ -69,17 +66,6 @@ export default function Login() {
           </Button>
           {showConnector && <BackendConnectionCard compact />}
         </div>
-      )}
-
-      {location.state?.message && (
-        <StatusBanner variant="success" className="mb-4">
-          {location.state.message}
-        </StatusBanner>
-      )}
-      {error && (
-        <StatusBanner variant="error" className="mb-4">
-          {error}
-        </StatusBanner>
       )}
 
       <form className="space-y-5" onSubmit={handleSubmit}>

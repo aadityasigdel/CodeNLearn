@@ -15,7 +15,6 @@ export default function SignUp() {
         email: "",
         password: "",
     });
-    const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [showConnector, setShowConnector] = useState(false);
     const [showGuestWarning, setShowGuestWarning] = useState(false);
@@ -26,7 +25,6 @@ export default function SignUp() {
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
-        setError("");
     };
 
     const validateSignupForm = ({ username, email, password }) => {
@@ -48,12 +46,12 @@ export default function SignUp() {
         e.preventDefault();
         if (!isBackendConnected) {
             setShowConnector(true);
-            setError("Connect a backend server URL below before registering.");
+            showToast("Connect a backend server URL below before registering.", { variant: "warning" });
             return;
         }
         const validationError = validateSignupForm(formData);
         if (validationError) {
-            setError(validationError);
+            showToast(validationError, { variant: "error" });
             return;
         }
         setIsLoading(true);
@@ -65,9 +63,9 @@ export default function SignUp() {
                 password: formData.password,
             });
             showToast("Account created! Sign in to continue.", { variant: "success" });
-            nav("/login", { state: { message: "Account created. Sign in to continue." } });
+            nav("/login");
         } catch (requestError) {
-            setError(requestError.message || "Could not create your account. Please try again.");
+            showToast(requestError.message || "Could not create your account. Please try again.", { variant: "error" });
         } finally {
             setIsLoading(false);
         }
@@ -96,11 +94,6 @@ export default function SignUp() {
                     </Button>
                     {showConnector && <BackendConnectionCard compact />}
                 </div>
-            )}
-            {error && (
-                <StatusBanner variant="error" className="mb-4">
-                    {error}
-                </StatusBanner>
             )}
 
             <form className="space-y-5" onSubmit={handleSubmit}>
