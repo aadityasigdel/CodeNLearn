@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: Code N Learn API
+  version: 1.0.0
+  description: |
+    Public contract for the optional Code N Learn backend. The same routes are
+    available under /api and /api/v1; clients should prefer /api/v1.
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local development
+tags:
+  - name: Health
+  - name: Authentication
+  - name: Users
+  - name: Challenges
+  - name: Submissions
+  - name: Study Space
+  - name: Leaderboard
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Liveness probe
+      responses:
+        '200':
+          description: Process is running
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+  /ready:
+    get:
+      tags: [Health]
+      summary: Database readiness probe
+      responses:
+        '200': { description: API and database are ready }
+        '503': { description: Database is unavailable }
+  /auth/signup:
+    post:
+      tags: [Authentication]
+      summary: Create a learner account
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SignupRequest' } } } }
+      responses:
+        '201': { description: Account created }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { description: Account already exists }
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Sign in and issue an access token
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
+      responses:
+        '200': { description: Signed in; refresh token is issued as an HttpOnly cookie }
+        '401': { description: Invalid credentials }
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Rotate the refresh token
+      security: [{ refreshCookie: [] }]
+      responses:
+        '200': { description: Access token refreshed }
+        '401': { description: Invalid or expired refresh token }
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Revoke the current refresh token
+      security: [{ refreshCookie: [] }]
+      responses:
+        '204': { description: Signed out }
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Read the authenticated profile
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Profile returned }, '401': { description: Authentication required } }
+    put:
+      tags: [Users]
+      summary: Update the authenticated profile
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses: { '200': { description: Profile updated }, '400': { $ref: '#/components/responses/ValidationError' } }
+    delete:
+      tags: [Users]
+      summary: Delete the authenticated account
+      security: [{ bearerAuth: [] }]
+      responses: { '204': { description: Account deleted } }
+  /challenges:
+    get:
+      tags: [Challenges]
+      summary: List challenges with optional filters and pagination
+      parameters:
+        - { name: language, in: query, schema: { type: string } }
+        - { name: difficulty, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses: { '200': { description: Challenge list returned } }
+    post:
+      tags: [Challenges]
+      summary: Create a challenge
+      security: [{ bearerAuth: [] }]
+      responses: { '201': { description: Challenge created }, '403': { description: Administrator role required } }
+  /challenges/{id}/submissions:
+    post:
+      tags: [Submissions]
+      summary: Submit a challenge solution for review
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/UuidId' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses: { '201': { description: Submission accepted }, '401': { description: Authentication required } }
+  /submissions:
+    get:
+      tags: [Submissions]
+      summary: List pending submissions for administrators
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Pending submissions returned }, '403': { description: Administrator role required } }
+  /study-space:
+    get:
+      tags: [Study Space]
+      summary: Read the authenticated learner snapshot
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Snapshot returned } }
+    put:
+      tags: [Study Space]
+      summary: Save a versioned learner snapshot
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: If-Match, in: header, schema: { type: string }, description: Expected snapshot revision }]
+      responses: { '200': { description: Snapshot saved }, '409': { description: Revision conflict } }
+    delete:
+      tags: [Study Space]
+      summary: Delete the authenticated learner snapshot
+      security: [{ bearerAuth: [] }]
+      responses: { '204': { description: Snapshot deleted } }
+  /leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: List approved challenge results
+      responses: { '200': { description: Leaderboard returned } }
+components:
+  parameters:
+    UuidId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    refreshCookie: { type: apiKey, in: cookie, name: refreshToken }
+  responses:
+    ValidationError:
+      description: Request failed server-side schema validation
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, example: ok }
+    SignupRequest:
+      type: object
+      required: [username, email, password]
+      additionalProperties: false
+      properties:
+        username: { type: string, minLength: 3 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 10 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1 }

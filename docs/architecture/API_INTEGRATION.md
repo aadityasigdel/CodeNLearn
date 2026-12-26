@@ -60,3 +60,6 @@ Optional Study Space cloud synchronization is implemented through authenticated 
 ### API route versioning
 
 The Phase 7 server exposes the current contract under both `/api/*` and `/api/v1/*`. The unversioned routes remain for backward compatibility with the existing frontend. New consumers should use `/api/v1/*` so future breaking response changes can be introduced without silently changing the legacy contract.
+# OpenAPI contract
+
+The machine-readable API contract is maintained at [`docs/api/openapi.yaml`](../api/openapi.yaml). It documents the supported `/api/v1` surface; `/api` remains a backward-compatible alias. Update the contract in the same batch as route or schema changes.
