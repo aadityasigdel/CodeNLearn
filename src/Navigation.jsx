@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import logo from "./assets/CodeNLearnLogo.jpeg";
 import { NAV_LINKS } from "./components/layout/navLinks";
+import BrandMark from "./components/ui/BrandMark";
 import Container from "./components/ui/Container";
 import { useAuth } from "./context/AuthContext";
 import { useTheme } from "./context/ThemeContext";
@@ -84,7 +84,7 @@ export default function Navigation() {
             <Container>
                 <div className="flex h-16 items-center justify-between gap-4">
                     <Link to="/home" className="flex shrink-0 items-center gap-2.5">
-                        <img src={logo} alt="Code n Learn Logo" width="36" height="36" className="h-9 w-9 rounded-full" />
+                        <BrandMark className="h-9 w-9" />
                         <span className="whitespace-nowrap font-display text-lg font-bold">Code n Learn</span>
                     </Link>
 
