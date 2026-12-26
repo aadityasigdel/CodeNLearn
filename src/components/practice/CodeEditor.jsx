@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 const editorTheme = EditorView.theme({
     "&": {
-        minHeight: "14rem",
+        minHeight: "18rem",
         fontSize: "14px",
         color: "rgb(var(--color-ink))",
         backgroundColor: "rgb(var(--color-raised))",

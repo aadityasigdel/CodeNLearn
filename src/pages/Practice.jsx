@@ -1,10 +1,10 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import CodeEditor from "../components/practice/CodeEditor";
 import LearningTopicLinks from "../components/learning/LearningTopicLinks";
+import CodeEditor from "../components/practice/CodeEditor";
 import Button from "../components/ui/Button";
-import Container from "../components/ui/Container";
+import Card from "../components/ui/Card";
 import { useStudySpace } from "../context/StudySpaceContext";
 import { getChallengesByLanguage, PRACTICE_LANGUAGES, practiceChallenges } from "../data/practice/index";
 import { RUN_STATUS } from "../services/execution/contract";
@@ -25,12 +25,26 @@ const LOADING_MESSAGE = {
     typescript: "Loading the TypeScript compiler. The first run downloads it, then it is cached.",
 };
 
+const FILE_EXT = {
+    javascript: "js",
+    python: "py",
+    typescript: "ts",
+};
+
 function initialCodes() {
     return Object.fromEntries(practiceChallenges.map((challenge) => [challenge.id, challenge.starterCode]));
 }
 
 function createDefaultRunners() {
     return { javascript: createJsRunner(), python: createPythonRunner(), typescript: createTypeScriptRunner() };
+}
+
+function statusPillClasses(status) {
+    if (status === RUN_STATUS.PASSED) return "bg-ok/15 text-ok";
+    if (status === RUN_STATUS.FAILED || status === RUN_STATUS.ERROR || status === RUN_STATUS.TIMEOUT) {
+        return "bg-danger/15 text-danger";
+    }
+    return "bg-sunken text-muted";
 }
 
 // `runners` can be injected (tests) as { javascript, python, typescript }.
@@ -53,12 +67,14 @@ export default function Practice({ runners: injectedRunners }) {
     const [result, setResult] = useState(null);
     const [hintsShown, setHintsShown] = useState(0);
     const [showExplanation, setShowExplanation] = useState(false);
+    const [showSidebar, setShowSidebar] = useState(true);
 
     const running = phase !== "idle";
     const challenges = getChallengesByLanguage(language);
-    const challenge = practiceChallenges.find((item) => item.id === challengeId);
-    const code = codes[challengeId];
-    const saved = studySpace.codingAttempts?.[challengeId];
+    const currentIndex = challenges.findIndex((item) => item.id === challengeId);
+    const challenge = practiceChallenges.find((item) => item.id === challengeId) || challenges[0];
+    const code = codes[challenge.id];
+    const saved = studySpace.codingAttempts?.[challenge.id];
     const savedHistory = Array.isArray(saved?.history) ? saved.history : [];
 
     useEffect(() => {
@@ -95,7 +111,7 @@ export default function Practice({ runners: injectedRunners }) {
         setPhase("idle");
         setResult(outcome);
         if (outcome.status !== RUN_STATUS.CANCELLED) {
-            recordCodingAttempt(challengeId, {
+            recordCodingAttempt(challenge.id, {
                 status: outcome.status,
                 passed: outcome.tests.filter((test) => test.passed).length,
                 total: outcome.tests.length,
@@ -104,163 +120,333 @@ export default function Practice({ runners: injectedRunners }) {
     };
 
     const handleReset = () => {
-        setCodes((previous) => ({ ...previous, [challengeId]: challenge.starterCode }));
+        setCodes((previous) => ({ ...previous, [challenge.id]: challenge.starterCode }));
         setResult(null);
     };
 
+    const prevChallenge = currentIndex > 0 ? challenges[currentIndex - 1] : null;
+    const nextChallenge = currentIndex >= 0 && currentIndex < challenges.length - 1 ? challenges[currentIndex + 1] : null;
+
     return (
-        <Container as="main" className="py-8">
-            <h1 className="text-title mb-2">Coding Practice</h1>
-            <p className="mb-6 max-w-prose text-sm text-muted">
-                Challenges run in your browser in a separate worker. The tests are visible to you and are a
-                practice aid, not a secure grader.
-            </p>
+        <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+            {/* Top Workspace Header & Language Bar */}
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+                <div>
+                    <h1 className="text-title">Coding Practice</h1>
+                    <p className="mt-1 text-xs text-muted">
+                        Runs isolated in a browser worker. Visible tests are a practice aid, not a secure grader.
+                    </p>
+                </div>
 
-            <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Language">
-                {PRACTICE_LANGUAGES.map((item) => (
-                    <Button
-                        key={item.id}
-                        disabled={running}
-                        aria-pressed={item.id === language}
-                        variant={item.id === language ? "primary" : "secondary"}
-                        onClick={() => selectLanguage(item.id)}
-                    >
-                        {item.label}
-                    </Button>
-                ))}
-            </div>
-
-            <div className="flex flex-col gap-6 md:flex-row">
-                <nav aria-label="Challenges" className="md:w-60 md:shrink-0">
-                    <ul className="space-y-1">
-                        {challenges.map((item) => (
-                            <li key={item.id}>
-                                <button
-                                    type="button"
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap gap-1.5 rounded-card border border-line bg-sunken p-1" role="group" aria-label="Language">
+                        {PRACTICE_LANGUAGES.map((item) => {
+                            const langList = getChallengesByLanguage(item.id);
+                            const passedCount = langList.filter(
+                                (c) => studySpace.codingAttempts?.[c.id]?.lastStatus === "passed",
+                            ).length;
+                            return (
+                                <Button
+                                    key={item.id}
+                                    size="sm"
                                     disabled={running}
-                                    aria-current={item.id === challengeId ? "true" : undefined}
-                                    onClick={() => selectChallenge(item.id)}
-                                    className={`min-h-11 w-full rounded-control border px-3 py-2 text-left text-sm transition-colors disabled:opacity-60 ${
-                                        item.id === challengeId
-                                            ? "border-ink bg-ink text-paper"
-                                            : "border-line bg-raised hover:bg-sunken"
-                                    }`}
+                                    aria-pressed={item.id === language}
+                                    variant={item.id === language ? "primary" : "ghost"}
+                                    onClick={() => selectLanguage(item.id)}
                                 >
-                                    {item.title}
-                                    <span className="block text-xs opacity-80">{item.difficulty}</span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
-
-                <section className="min-w-0 flex-1" aria-labelledby="challenge-title">
-                    <h2 id="challenge-title" className="text-xl font-semibold">
-                        {challenge.title}
-                    </h2>
-                    <p className="mb-3 text-muted">{challenge.description}</p>
-                    <LearningTopicLinks contentType="challenge" contentId={challenge.id} />
-
-                    <CodeEditor
-                        value={code}
-                        language={language}
-                        onChange={(next) => setCodes((previous) => ({ ...previous, [challengeId]: next }))}
-                        ariaLabel={`Code editor for ${challenge.title}`}
-                        readOnly={running}
-                    />
-
-                    <div className="mt-3 flex flex-wrap gap-2">
-                        <Button onClick={handleRun} disabled={running}>
-                            {running ? "Running..." : "Run tests"}
-                        </Button>
-                        <Button variant="danger" onClick={() => runnersRef.current[language].cancel()} disabled={!running}>
-                            Cancel
-                        </Button>
-                        <Button variant="secondary" onClick={handleReset} disabled={running}>
-                            Reset code
-                        </Button>
-                        <Button
-                            variant="secondary"
-                            onClick={() => setHintsShown((count) => Math.min(count + 1, challenge.hints.length))}
-                            disabled={hintsShown >= challenge.hints.length}
-                        >
-                            Show hint
-                        </Button>
-                        <Button variant="secondary" onClick={() => setShowExplanation((shown) => !shown)}>
-                            {showExplanation ? "Hide explanation" : "Show explanation"}
-                        </Button>
+                                    <span>{item.label}</span>
+                                    <span aria-hidden="true" className="ml-1.5 font-mono text-[11px] opacity-80">
+                                        {passedCount}/{langList.length}
+                                    </span>
+                                </Button>
+                            );
+                        })}
                     </div>
 
-                    <div aria-live="polite" className="mt-2 text-sm text-muted">
-                        {phase === "loading" && <p>{LOADING_MESSAGE[language]}</p>}
-                    </div>
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setShowSidebar((prev) => !prev)}
+                        className="hidden lg:inline-flex"
+                    >
+                        {showSidebar ? "Hide list" : "Show list"}
+                    </Button>
+                </div>
+            </header>
 
-                    {hintsShown > 0 && (
-                        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
-                            {challenge.hints.slice(0, hintsShown).map((hint) => (
-                                <li key={hint}>{hint}</li>
-                            ))}
-                        </ol>
-                    )}
-                    {showExplanation && (
-                        <p className="mt-3 rounded-control border-l-4 border-warn bg-warn/10 p-3 text-sm">
-                            {challenge.explanation}
+            <div className={`grid gap-5 ${showSidebar ? "lg:grid-cols-[240px_1fr]" : "lg:grid-cols-1"}`}>
+                {/* Challenge Navigator Rail */}
+                {showSidebar && (
+                    <nav aria-label="Challenges" className="rounded-card border border-line bg-raised p-3">
+                        <p className="mb-2 px-2 font-mono text-xs font-semibold uppercase tracking-wide text-muted">
+                            {PRACTICE_LANGUAGES.find((l) => l.id === language)?.label} Challenges ({challenges.length})
                         </p>
-                    )}
+                        <ul className="grid gap-1.5 sm:grid-cols-3 lg:grid-cols-1">
+                            {challenges.map((item, idx) => {
+                                const attempt = studySpace.codingAttempts?.[item.id];
+                                const passed = attempt?.lastStatus === RUN_STATUS.PASSED;
+                                const active = item.id === challenge.id;
+                                return (
+                                    <li key={item.id}>
+                                        <button
+                                            type="button"
+                                            disabled={running}
+                                            aria-current={active ? "true" : undefined}
+                                            onClick={() => selectChallenge(item.id)}
+                                            className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-control border px-3 py-2 text-left text-sm transition-colors disabled:opacity-60 ${
+                                                active
+                                                    ? "border-ink bg-ink text-paper"
+                                                    : "border-transparent hover:bg-sunken"
+                                            }`}
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="truncate font-medium">
+                                                    {idx + 1}. {item.title}
+                                                </p>
+                                                <p className={`text-xs ${active ? "text-paper/80" : "text-muted"}`}>
+                                                    {item.difficulty}
+                                                </p>
+                                            </div>
+                                            {passed && (
+                                                <span
+                                                    aria-label="Solved"
+                                                    className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-xs font-bold ${
+                                                        active ? "bg-paper/20 text-paper" : "bg-ok/15 text-ok"
+                                                    }`}
+                                                >
+                                                    ✓
+                                                </span>
+                                            )}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </nav>
+                )}
 
-                    <div aria-live="polite" className="mt-4">
-                        {result && (
-                            <div>
-                                <h3 className="font-semibold">
-                                    <span>{STATUS_LABEL[result.status] || result.status}</span>
-                                    <span className="ml-2 text-sm font-normal text-muted">{result.durationMs} ms</span>
-                                </h3>
-                                {result.tests.length > 0 && (
-                                    <ul className="mt-2 space-y-1 text-sm">
-                                        {result.tests.map((test) => (
-                                            <li key={test.name} className={test.passed ? "text-ok" : "text-danger"}>
-                                                {test.passed ? "Passed" : "Failed"}: {test.name}
-                                                {!test.passed && (
-                                                    <span className="block pl-4 text-ink">
-                                                        Expected {test.expected}, got {test.error || test.actual}
-                                                    </span>
-                                                )}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                                {result.stdout.length > 0 && (
-                                    <pre className="mt-2 overflow-x-auto rounded-control bg-sunken p-2 text-sm">
-                                        {result.stdout.join("\n")}
-                                    </pre>
-                                )}
-                                {result.stderr.length > 0 && (
-                                    <pre className="mt-2 overflow-x-auto rounded-control bg-danger/10 p-2 text-sm text-danger">
-                                        {result.stderr.join("\n")}
-                                    </pre>
-                                )}
+                {/* Main Two-Pane IDE Split: Problem Statement (Left) + Editor & Console (Right) */}
+                <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(300px,0.92fr)_minmax(380px,1.28fr)] xl:items-start">
+                    {/* Left Pane: Problem Details, Visible Tests, Hints, Attempt History */}
+                    <Card as="section" aria-labelledby="challenge-title" className="space-y-5 p-5">
+                        <div className="border-b border-line pb-4">
+                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                <span className="rounded-full bg-sunken px-2.5 py-0.5 font-mono text-xs font-medium text-muted">
+                                    {challenge.difficulty}
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                    <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        disabled={running || !prevChallenge}
+                                        onClick={() => prevChallenge && selectChallenge(prevChallenge.id)}
+                                    >
+                                        ← Prev
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        disabled={running || !nextChallenge}
+                                        onClick={() => nextChallenge && selectChallenge(nextChallenge.id)}
+                                    >
+                                        Next →
+                                    </Button>
+                                </div>
                             </div>
-                        )}
-                    </div>
+                            <h2 id="challenge-title" className="text-xl font-bold">
+                                {challenge.title}
+                            </h2>
+                            <p className="mt-2 leading-relaxed text-muted">{challenge.description}</p>
+                        </div>
 
-                    {savedHistory.length > 0 && (
-                        <section className="mt-6" aria-label="Attempt history">
-                            <h3 className="font-semibold">Attempt history</h3>
-                            <p className="text-sm text-muted">
-                                {saved.attempts} attempt{saved.attempts === 1 ? "" : "s"}, best {saved.bestPassed}/{saved.total} tests passed
-                            </p>
-                            <ul className="mt-1 space-y-1 text-sm">
-                                {savedHistory.map((attempt) => (
-                                    <li key={attempt.at}>
-                                        {new Date(attempt.at).toLocaleString()}: {STATUS_LABEL[attempt.status] || attempt.status}
-                                        {attempt.total > 0 && ` (${attempt.passed}/${attempt.total})`}
+                        <div>
+                            <h3 className="mb-2 font-mono text-xs font-semibold uppercase tracking-wide text-muted">
+                                Visible Test Cases ({challenge.tests.length})
+                            </h3>
+                            <ul className="space-y-1.5 rounded-control border border-line bg-sunken/60 p-3 text-xs">
+                                {challenge.tests.map((test) => (
+                                    <li key={test.name} className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="font-medium text-ink">{test.name}</span>
+                                        <code className="rounded bg-raised px-1.5 py-0.5 font-mono text-muted">
+                                            {challenge.functionName}({(test.args || []).map((a) => JSON.stringify(a)).join(", ")}) → {JSON.stringify(test.expected)}
+                                        </code>
                                     </li>
                                 ))}
                             </ul>
-                        </section>
-                    )}
-                </section>
+                        </div>
+
+                        <LearningTopicLinks contentType="challenge" contentId={challenge.id} />
+
+                        {/* Hints & Explanation */}
+                        <div className="space-y-3 border-t border-line pt-4">
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() => setHintsShown((count) => Math.min(count + 1, challenge.hints.length))}
+                                    disabled={hintsShown >= challenge.hints.length}
+                                >
+                                    Show hint
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() => setShowExplanation((shown) => !shown)}
+                                >
+                                    {showExplanation ? "Hide explanation" : "Show explanation"}
+                                </Button>
+                                {challenge.hints.length > 0 && (
+                                    <span className="self-center font-mono text-xs text-muted">
+                                        Hints {hintsShown}/{challenge.hints.length}
+                                    </span>
+                                )}
+                            </div>
+
+                            {hintsShown > 0 && (
+                                <ol className="list-decimal space-y-1 rounded-control bg-sunken p-3 pl-7 text-sm">
+                                    {challenge.hints.slice(0, hintsShown).map((hint) => (
+                                        <li key={hint}>{hint}</li>
+                                    ))}
+                                </ol>
+                            )}
+                            {showExplanation && (
+                                <p className="rounded-control border-l-4 border-warn bg-warn/10 p-3 text-sm">
+                                    {challenge.explanation}
+                                </p>
+                            )}
+                        </div>
+
+                        {savedHistory.length > 0 && (
+                            <section className="border-t border-line pt-4" aria-label="Attempt history">
+                                <h3 className="font-mono text-xs font-semibold uppercase tracking-wide text-muted">
+                                    Attempt history
+                                </h3>
+                                <p className="mt-1 text-xs text-muted">
+                                    {saved.attempts} attempt{saved.attempts === 1 ? "" : "s"}, best {saved.bestPassed}/{saved.total} tests passed
+                                </p>
+                                <ul className="mt-2 space-y-1 text-xs">
+                                    {savedHistory.map((attempt) => (
+                                        <li key={attempt.at} className="text-muted">
+                                            {new Date(attempt.at).toLocaleString()}:{" "}
+                                            {STATUS_LABEL[attempt.status] || attempt.status}
+                                            {attempt.total > 0 && ` (${attempt.passed}/${attempt.total})`}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
+                    </Card>
+
+                    {/* Right Pane: Code Editor Toolbar + Editor + Test Output Console */}
+                    <div className="min-w-0 space-y-4">
+                        <Card className="overflow-hidden p-0">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-sunken px-4 py-2.5">
+                                <span className="font-mono text-xs font-medium text-muted">
+                                    {challenge.functionName}.{FILE_EXT[language] || "txt"}
+                                </span>
+                                <div className="flex flex-wrap gap-2">
+                                    <Button size="sm" variant="secondary" onClick={handleReset} disabled={running}>
+                                        Reset code
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="danger"
+                                        onClick={() => runnersRef.current[language].cancel()}
+                                        disabled={!running}
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button size="sm" onClick={handleRun} disabled={running}>
+                                        {running ? "Running..." : "Run tests"}
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <div className="p-3">
+                                <CodeEditor
+                                    value={code}
+                                    language={language}
+                                    onChange={(next) => setCodes((previous) => ({ ...previous, [challenge.id]: next }))}
+                                    ariaLabel={`Code editor for ${challenge.title}`}
+                                    readOnly={running}
+                                />
+                            </div>
+                        </Card>
+
+                        <Card as="section" aria-label="Execution output" className="p-4">
+                            <div aria-live="polite" className="space-y-3">
+                                {phase === "loading" && (
+                                    <p className="rounded-control bg-sunken p-3 text-sm text-muted">
+                                        {LOADING_MESSAGE[language]}
+                                    </p>
+                                )}
+
+                                {!result && phase !== "loading" && (
+                                    <p className="text-sm text-muted">
+                                        Click <strong className="text-ink">Run tests</strong> to execute your solution against visible test cases.
+                                    </p>
+                                )}
+
+                                {result && (
+                                    <div className="space-y-3">
+                                        <h3 className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                                            <span className={`rounded-full px-3 py-0.5 text-sm ${statusPillClasses(result.status)}`}>
+                                                {STATUS_LABEL[result.status] || result.status}
+                                            </span>
+                                            <span className="font-mono text-xs font-normal text-muted">
+                                                {result.durationMs} ms
+                                            </span>
+                                        </h3>
+
+                                        {result.tests.length > 0 && (
+                                            <ul className="space-y-1.5 text-sm">
+                                                {result.tests.map((test) => (
+                                                    <li
+                                                        key={test.name}
+                                                        className={`rounded-control border border-line px-3 py-2 ${
+                                                            test.passed ? "text-ok" : "text-danger"
+                                                        }`}
+                                                    >
+                                                        {test.passed ? "Passed" : "Failed"}: {test.name}
+                                                        {!test.passed && (
+                                                            <span className="block pl-2 text-xs text-ink">
+                                                                Expected {test.expected}, got {test.error || test.actual}
+                                                            </span>
+                                                        )}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+
+                                        {result.stdout.length > 0 && (
+                                            <div>
+                                                <p className="mb-1 font-mono text-xs font-semibold uppercase text-muted">
+                                                    Console output
+                                                </p>
+                                                <pre className="overflow-x-auto rounded-control bg-sunken p-3 text-sm">
+                                                    {result.stdout.join("\n")}
+                                                </pre>
+                                            </div>
+                                        )}
+
+                                        {result.stderr.length > 0 && (
+                                            <div>
+                                                <p className="mb-1 font-mono text-xs font-semibold uppercase text-danger">
+                                                    Errors
+                                                </p>
+                                                <pre className="overflow-x-auto rounded-control bg-danger/10 p-3 text-sm text-danger">
+                                                    {result.stderr.join("\n")}
+                                                </pre>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </Card>
+                    </div>
+                </div>
             </div>
-        </Container>
+        </main>
     );
 }

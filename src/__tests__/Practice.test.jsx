@@ -166,4 +166,22 @@ describe("Practice page", () => {
         fireEvent.click(screen.getByRole("button", { name: /Sum an Array/ }));
         expect(screen.getByLabelText(/Code editor for Sum an Array/).value).toBe("mine");
     });
+
+    it("supports Prev/Next challenge navigation and collapsing the challenge list", () => {
+        renderPractice({ javascript: createFakeRunner({}), python: createFakeRunner({}) });
+
+        const prev = screen.getByRole("button", { name: /Prev/i });
+        const next = screen.getByRole("button", { name: /Next/i });
+        expect(prev).toBeDisabled();
+        expect(next).toBeEnabled();
+
+        fireEvent.click(next);
+        expect(screen.getByRole("heading", { name: "Reverse a String" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Prev/i })).toBeEnabled();
+
+        fireEvent.click(screen.getByRole("button", { name: "Hide list" }));
+        expect(screen.queryByRole("navigation", { name: "Challenges" })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Show list" }));
+        expect(screen.getByRole("navigation", { name: "Challenges" })).toBeInTheDocument();
+    });
 });
