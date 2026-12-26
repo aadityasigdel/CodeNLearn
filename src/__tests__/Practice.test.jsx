@@ -5,7 +5,7 @@ import { AuthProvider } from "../context/AuthContext";
 import { StudySpaceProvider } from "../context/StudySpaceContext";
 import Practice from "../pages/Practice";
 import { RUN_STATUS } from "../services/execution/contract";
-import { loadStudySpace } from "../services/storage";
+import { loadStudySpace, saveCodingAttempt } from "../services/storage";
 
 // CodeMirror needs real layout APIs that jsdom lacks, so the editor is replaced by a textarea.
 vi.mock("../components/practice/CodeEditor", () => ({
@@ -48,7 +48,8 @@ describe("Practice page", () => {
         expect(screen.getByText(/not a secure grader/i)).toBeInTheDocument();
     });
 
-    it("opens the challenge selected from learning search results", () => {
+    it("opens the challenge selected from learning search results once unlocked", () => {
+        saveCodingAttempt("js-sum-array", { status: "passed", passed: 3, total: 3 });
         renderPractice(
             { javascript: createFakeRunner({}), python: createFakeRunner({}), typescript: createFakeRunner({}) },
             "/practice?challenge=js-reverse-string",
@@ -156,7 +157,8 @@ describe("Practice page", () => {
         expect(editor.value).toContain("function sumArray");
     });
 
-    it("keeps separate code for each challenge", () => {
+    it("keeps separate code for each unlocked challenge", () => {
+        saveCodingAttempt("js-sum-array", { status: "passed", passed: 3, total: 3 });
         renderPractice({ javascript: createFakeRunner({}), python: createFakeRunner({}) });
         fireEvent.change(screen.getByLabelText(/Code editor for Sum an Array/), { target: { value: "mine" } });
 
@@ -167,17 +169,22 @@ describe("Practice page", () => {
         expect(screen.getByLabelText(/Code editor for Sum an Array/).value).toBe("mine");
     });
 
-    it("supports Prev/Next challenge navigation and collapsing the challenge list", () => {
-        renderPractice({ javascript: createFakeRunner({}), python: createFakeRunner({}) });
+    it("locks subsequent challenges until the previous challenge is passed", () => {
+        const firstRender = renderPractice({ javascript: createFakeRunner({}), python: createFakeRunner({}) });
 
-        const prev = screen.getByRole("button", { name: /Prev/i });
-        const next = screen.getByRole("button", { name: /Next/i });
+        const prev = screen.getByRole("button", { name: "← Prev" });
+        const next = screen.getByRole("button", { name: "Next →" });
         expect(prev).toBeDisabled();
-        expect(next).toBeEnabled();
+        expect(next).toBeDisabled();
+        expect(screen.getByRole("button", { name: /Reverse a String/ })).toBeDisabled();
+        firstRender.unmount();
 
-        fireEvent.click(next);
+        saveCodingAttempt("js-sum-array", { status: "passed", passed: 3, total: 3 });
+        renderPractice({ javascript: createFakeRunner({}), python: createFakeRunner({}) });
+        const nextButton = screen.getByRole("button", { name: "Next →" });
+        expect(nextButton).toBeEnabled();
+        fireEvent.click(nextButton);
         expect(screen.getByRole("heading", { name: "Reverse a String" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /Prev/i })).toBeEnabled();
 
         fireEvent.click(screen.getByRole("button", { name: "Hide list" }));
         expect(screen.queryByRole("navigation", { name: "Challenges" })).not.toBeInTheDocument();

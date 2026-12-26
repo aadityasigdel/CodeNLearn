@@ -74,8 +74,16 @@ export default function Practice({ runners: injectedRunners }) {
 
     const running = phase !== "idle";
     const challenges = getChallengesByLanguage(language);
-    const currentIndex = challenges.findIndex((item) => item.id === challengeId);
-    const challenge = practiceChallenges.find((item) => item.id === challengeId) || challenges[0];
+    const isChallengeUnlocked = (index) => {
+        if (index <= 0) return true;
+        const prev = challenges[index - 1];
+        return studySpace.codingAttempts?.[prev.id]?.lastStatus === RUN_STATUS.PASSED;
+    };
+
+    const requestedIndex = challenges.findIndex((item) => item.id === challengeId);
+    const activeIndex =
+        requestedIndex >= 0 && isChallengeUnlocked(requestedIndex) ? requestedIndex : 0;
+    const challenge = challenges[activeIndex] || challenges[0];
     const code = codes[challenge.id];
     const saved = studySpace.codingAttempts?.[challenge.id];
     const savedHistory = Array.isArray(saved?.history) ? saved.history : [];
@@ -140,8 +148,9 @@ export default function Practice({ runners: injectedRunners }) {
         setResult(null);
     };
 
-    const prevChallenge = currentIndex > 0 ? challenges[currentIndex - 1] : null;
-    const nextChallenge = currentIndex >= 0 && currentIndex < challenges.length - 1 ? challenges[currentIndex + 1] : null;
+    const prevChallenge = activeIndex > 0 ? challenges[activeIndex - 1] : null;
+    const nextChallenge = activeIndex >= 0 && activeIndex < challenges.length - 1 ? challenges[activeIndex + 1] : null;
+    const nextUnlocked = nextChallenge ? isChallengeUnlocked(activeIndex + 1) : false;
 
     return (
         <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -202,15 +211,16 @@ export default function Practice({ runners: injectedRunners }) {
                             {challenges.map((item, idx) => {
                                 const attempt = studySpace.codingAttempts?.[item.id];
                                 const passed = attempt?.lastStatus === RUN_STATUS.PASSED;
+                                const unlocked = isChallengeUnlocked(idx);
                                 const active = item.id === challenge.id;
                                 return (
                                     <li key={item.id}>
                                         <button
                                             type="button"
-                                            disabled={running}
+                                            disabled={running || !unlocked}
                                             aria-current={active ? "true" : undefined}
                                             onClick={() => selectChallenge(item.id)}
-                                            className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-control border px-3 py-2 text-left text-sm transition-colors disabled:opacity-60 ${
+                                            className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-control border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50 ${
                                                 active
                                                     ? "border-ink bg-ink text-paper"
                                                     : "border-transparent hover:bg-sunken"
@@ -221,10 +231,10 @@ export default function Practice({ runners: injectedRunners }) {
                                                     {idx + 1}. {item.title}
                                                 </p>
                                                 <p className={`text-xs ${active ? "text-paper/80" : "text-muted"}`}>
-                                                    {item.difficulty}
+                                                    {unlocked ? item.difficulty : "Locked · Pass previous"}
                                                 </p>
                                             </div>
-                                            {passed && (
+                                            {passed ? (
                                                 <span
                                                     aria-label="Solved"
                                                     className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-xs font-bold ${
@@ -233,7 +243,11 @@ export default function Practice({ runners: injectedRunners }) {
                                                 >
                                                     ✓
                                                 </span>
-                                            )}
+                                            ) : !unlocked ? (
+                                                <span aria-label="Locked" className="shrink-0 font-mono text-xs text-muted">
+                                                    Locked
+                                                </span>
+                                            ) : null}
                                         </button>
                                     </li>
                                 );
@@ -263,7 +277,7 @@ export default function Practice({ runners: injectedRunners }) {
                                     <Button
                                         size="sm"
                                         variant="secondary"
-                                        disabled={running || !nextChallenge}
+                                        disabled={running || !nextChallenge || !nextUnlocked}
                                         onClick={() => nextChallenge && selectChallenge(nextChallenge.id)}
                                     >
                                         Next →
