@@ -454,4 +454,38 @@ describe("submission lifecycle and leaderboard", () => {
             ]),
         );
     });
+
+    it("enforces server-side 3/3 daily hint tokens with atomic decrement and daily reset", async () => {
+        const learner = await createUser();
+        const token = await tokenFor(learner.email);
+
+        expect((await request(app).get("/api/hints")).status).toBe(401);
+
+        const initial = await request(app).get("/api/hints").set("Authorization", `Bearer ${token}`);
+        expect(initial.status).toBe(200);
+        expect(initial.body).toMatchObject({ remaining: 3, max: 3 });
+
+        for (const expectedRemaining of [2, 1, 0]) {
+            const consumed = await request(app)
+                .post("/api/hints/consume")
+                .set("Authorization", `Bearer ${token}`);
+            expect(consumed.status).toBe(200);
+            expect(consumed.body.remaining).toBe(expectedRemaining);
+        }
+
+        const exhausted = await request(app)
+            .post("/api/hints/consume")
+            .set("Authorization", `Bearer ${token}`);
+        expect(exhausted.status).toBe(429);
+        expect(exhausted.body.error.code).toBe("HINT_TOKENS_EXHAUSTED");
+
+        // Simulate yesterday's reset date so the next GET refreshes back to 3/3.
+        await prisma.user.update({
+            where: { id: learner.id },
+            data: { hintTokensResetDate: "2020-01-01" },
+        });
+        const refreshed = await request(app).get("/api/hints").set("Authorization", `Bearer ${token}`);
+        expect(refreshed.status).toBe(200);
+        expect(refreshed.body.remaining).toBe(3);
+    });
 });

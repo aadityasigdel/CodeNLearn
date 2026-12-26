@@ -5,8 +5,10 @@ import LearningTopicLinks from "../components/learning/LearningTopicLinks";
 import CodeEditor from "../components/practice/CodeEditor";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
+import { useAuth } from "../context/AuthContext";
 import { useStudySpace } from "../context/StudySpaceContext";
 import { getChallengesByLanguage, PRACTICE_LANGUAGES, practiceChallenges } from "../data/practice/index";
+import { apiRequest } from "../services/apiClient";
 import { RUN_STATUS } from "../services/execution/contract";
 import { createJsRunner } from "../services/execution/jsRunner";
 import { createPythonRunner } from "../services/execution/pythonRunner";
@@ -56,6 +58,7 @@ export default function Practice({ runners: injectedRunners }) {
     if (!runnersRef.current) runnersRef.current = createDefaultRunners();
 
     const { studySpace, recordCodingAttempt } = useStudySpace();
+    const { user, isBackendConnected } = useAuth();
 
     const [language, setLanguage] = useState(
         requestedChallenge?.language || PRACTICE_LANGUAGES[0].id,
@@ -92,6 +95,26 @@ export default function Practice({ runners: injectedRunners }) {
         const runners = runnersRef.current;
         return () => Object.values(runners).forEach((runner) => runner.cancel());
     }, []);
+
+    useEffect(() => {
+        if (!isBackendConnected || !user) {
+            setHintTokens(loadHintTokens());
+            return;
+        }
+        let active = true;
+        apiRequest("/api/hints")
+            .then((state) => {
+                if (active && state && typeof state.remaining === "number") {
+                    setHintTokens(state);
+                }
+            })
+            .catch(() => {
+                // Keep current display if server is temporarily unreachable.
+            });
+        return () => {
+            active = false;
+        };
+    }, [isBackendConnected, user]);
 
     const resetPanel = () => {
         setResult(null);
@@ -131,8 +154,25 @@ export default function Practice({ runners: injectedRunners }) {
         }
     };
 
-    const handleShowHint = () => {
+    const handleShowHint = async () => {
         if (hintsShown >= challenge.hints.length) return;
+        if (isBackendConnected && user) {
+            try {
+                const nextState = await apiRequest("/api/hints/consume", { method: "POST" });
+                setHintTokens(nextState);
+                setHintNotice("");
+                setHintsShown((count) => Math.min(count + 1, challenge.hints.length));
+            } catch (err) {
+                if (err.status === 429) {
+                    setHintTokens((prev) => ({ ...prev, remaining: 0 }));
+                    setHintNotice(err.message || "No hint tokens left today (0/3). Tokens refresh daily.");
+                } else {
+                    setHintNotice(err.message || "Could not verify hint token.");
+                }
+            }
+            return;
+        }
+
         const { ok, state } = consumeHintToken();
         setHintTokens(state);
         if (!ok) {

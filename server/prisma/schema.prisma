@@ -42,8 +42,10 @@ model User {
   bio            String?
   profilePicture String?   @map("profile_picture")
   phone          String?
-  score          Int       @default(0)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  score               Int       @default(0)
+  hintTokensRemaining Int       @default(3) @map("hint_tokens_remaining")
+  hintTokensResetDate String?   @map("hint_tokens_reset_date")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
 
