@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import BackendConnectionCard from "./components/BackendConnectionCard";
 import Button from "./components/ui/Button";
@@ -11,6 +11,8 @@ import { useAuth } from "./context/AuthContext";
 import { useToast } from "./context/ToastContext";
 import { practiceChallenges } from "./data/practice";
 import { apiRequest } from "./services/apiClient";
+
+const WeeklyRunner = lazy(() => import("./pages/Practice"));
 
 const DIFFICULTY_TABS = ["all", "beginner", "intermediate", "advanced"];
 
@@ -34,6 +36,7 @@ export default function Challenges() {
     const [activeTab, setActiveTab] = useState("all");
     const [isLoading, setIsLoading] = useState(isBackendConnected);
     const [statusMessage, setStatusMessage] = useState(null);
+    const [activeWeeklyId, setActiveWeeklyId] = useState(null);
 
     const weeklyHardChallenges = useMemo(() => {
         const hardPool = practiceChallenges.filter((c) => c.difficulty === "Advanced" || c.difficulty === "Intermediate");
@@ -162,16 +165,32 @@ export default function Challenges() {
                                 <p className="mt-1.5 text-sm text-muted">{item.description}</p>
                             </div>
                             <Button
-                                as={Link}
-                                to={`/practice?challenge=${encodeURIComponent(item.id)}&mode=weekly`}
+                                type="button"
                                 size="sm"
                                 className="mt-4 w-full"
+                                onClick={() => setActiveWeeklyId(item.id)}
                             >
-                                Run Weekly Challenge
+                                {activeWeeklyId === item.id ? "Running Below" : "Run Weekly Challenge"}
                             </Button>
                         </Card>
                     ))}
                 </div>
+
+                {activeWeeklyId && (
+                    <div className="mt-6 rounded-card border border-line bg-raised p-4 shadow-raised">
+                        <div className="mb-3 flex items-center justify-between border-b border-line pb-3">
+                            <span className="font-mono text-xs font-semibold uppercase tracking-wide text-danger">
+                                Weekly Challenge Runner
+                            </span>
+                            <Button type="button" variant="secondary" size="sm" onClick={() => setActiveWeeklyId(null)}>
+                                Close Runner
+                            </Button>
+                        </div>
+                        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+                            <WeeklyRunner key={activeWeeklyId} challengeIdOverride={activeWeeklyId} />
+                        </Suspense>
+                    </div>
+                )}
             </section>
 
             {!isBackendConnected ? (

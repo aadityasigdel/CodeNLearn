@@ -53,10 +53,12 @@ function statusPillClasses(status) {
 }
 
 // `runners` can be injected (tests) as { javascript, python, typescript }.
-export default function Practice({ runners: injectedRunners }) {
+export default function Practice({ runners: injectedRunners, challengeIdOverride = null }) {
     const [searchParams] = useSearchParams();
-    const isWeeklyMode = searchParams.get("mode") === "weekly";
-    const requestedChallenge = practiceChallenges.find((item) => item.id === searchParams.get("challenge"));
+    const isWeeklyMode = Boolean(challengeIdOverride) || searchParams.get("mode") === "weekly";
+    const requestedChallenge = practiceChallenges.find(
+        (item) => item.id === (challengeIdOverride || searchParams.get("challenge")),
+    );
     const runnersRef = useRef(injectedRunners || null);
     if (!runnersRef.current) runnersRef.current = createDefaultRunners();
 
