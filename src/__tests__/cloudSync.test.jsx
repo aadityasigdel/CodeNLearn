@@ -13,7 +13,12 @@ const { MockApiError } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock("../services/apiConfig", () => ({ isBackendConfigured: () => true }));
+vi.mock("../services/apiConfig", () => ({
+    getApiBaseUrl: () => "https://api.example.test",
+    isBackendConfigured: () => true,
+    isRuntimeApiOverride: () => false,
+    subscribeBackendConfig: () => () => {},
+}));
 vi.mock("../services/apiClient", () => ({
     ApiError: MockApiError,
     apiRequest: vi.fn(),

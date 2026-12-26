@@ -47,7 +47,7 @@ export default function SubmissionsReview() {
 
     const handleApprove = async (submissionId, approved) => {
         if (!isBackendAvailable) {
-            setError("Submission review is deferred in standalone mode (Phase 7 / R6).");
+            setError("Connect a backend server URL to review submitted solutions.");
             return;
         }
 

@@ -1,20 +1,20 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import BackendConnectionCard from "../components/BackendConnectionCard";
 import StatusBanner from "../components/ui/StatusBanner";
 import { useAuth } from "../context/AuthContext";
-import { isBackendConfigured } from "../services/apiConfig";
 import AdminNav from "./AdminNav";
 import ChallengesAD from "./ChallangesAd";
 import ManageUser from "./manageUser";
 import SubmissionsReview from "./SubmissionsReview";
 
 const Admin = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, isBackendConnected } = useAuth();
 
-  if (isBackendConfigured() && loading) {
+  if (isBackendConnected && loading) {
     return <div className="p-8" role="status">Checking administrator access…</div>;
   }
-  if (isBackendConfigured() && !user) return <Navigate to="/login" replace />;
-  if (isBackendConfigured() && user.role !== "admin") {
+  if (isBackendConnected && !user) return <Navigate to="/login" replace />;
+  if (isBackendConnected && user.role !== "admin") {
     return (
       <main className="mx-auto max-w-2xl p-8">
         <StatusBanner variant="error" title="Administrator access required">
@@ -25,28 +25,29 @@ const Admin = () => {
   }
 
   return (
-    <>
-      <div className="flex min-h-screen w-full bg-paper text-ink">
-        <AdminNav />
+    <div className="flex min-h-screen w-full bg-paper text-ink">
+      <AdminNav />
 
-        <main className="flex-1 overflow-y-auto">
-          {!isBackendConfigured() && (
-            <StatusBanner variant="warning" className="rounded-none border-l-0 border-b">
-              <strong>Standalone Mode:</strong> Admin management requires the Phase 7 backend. When connected, the server enforces authorization on every administrative request.
+      <main className="flex-1 overflow-y-auto">
+        {!isBackendConnected && (
+          <div className="space-y-4 border-b border-line p-4 md:p-8">
+            <StatusBanner variant="info" title="Connect Backend Server for Live Administration">
+              Admin mutations and authorization are strictly enforced on the server. Connect a running backend URL below and sign in with an administrator account.
             </StatusBanner>
-          )}
-          <div className="p-4 md:p-8">
-            <Routes>
-              <Route index element={<Navigate to="challanges" replace />} />
-              <Route path="challanges" element={<ChallengesAD />} />
-              <Route path="manageuser" element={<ManageUser />} />
-              <Route path="submissions" element={<SubmissionsReview />} />
-              <Route path="*" element={<Navigate to="challanges" replace />} />
-            </Routes>
+            <BackendConnectionCard compact />
           </div>
-        </main>
-      </div>
-    </>
+        )}
+        <div className="p-4 md:p-8">
+          <Routes>
+            <Route index element={<Navigate to="challanges" replace />} />
+            <Route path="challanges" element={<ChallengesAD />} />
+            <Route path="manageuser" element={<ManageUser />} />
+            <Route path="submissions" element={<SubmissionsReview />} />
+            <Route path="*" element={<Navigate to="challanges" replace />} />
+          </Routes>
+        </div>
+      </main>
+    </div>
   );
 };
 

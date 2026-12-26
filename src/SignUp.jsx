@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import BackendConnectionCard from "./components/BackendConnectionCard";
 import AuthLayout from "./components/layout/AuthLayout";
 import Button from "./components/ui/Button";
 import StatusBanner from "./components/ui/StatusBanner";
 import TextField from "./components/ui/TextField";
 import { useAuth } from "./context/AuthContext";
-import { isBackendConfigured } from "./services/apiConfig";
 
 export default function SignUp() {
     const [formData, setFormData] = useState({
@@ -13,25 +13,26 @@ export default function SignUp() {
         email: "",
         password: "",
     });
-
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [showConnector, setShowConnector] = useState(false);
 
     const nav = useNavigate();
-    const { signup } = useAuth();
-    const isBackendAvailable = isBackendConfigured();
+    const { signup, isBackendConnected } = useAuth();
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+        setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!isBackendAvailable) {
-            setError("Account creation is unavailable because the backend is not connected. You can still use the learning content without an account.");
+        if (!isBackendConnected) {
+            setShowConnector(true);
+            setError("Connect a backend server URL below before registering.");
             return;
         }
-        setIsLoading(true); // Show loading indicator
+        setIsLoading(true);
 
         try {
             await signup(formData);
@@ -39,20 +40,29 @@ export default function SignUp() {
         } catch (requestError) {
             setError(requestError.message || "Could not create your account. Please try again.");
         } finally {
-            setIsLoading(false); // Hide loading indicator
+            setIsLoading(false);
         }
     };
 
     return (
-        <AuthLayout title="Sign Up" aside="Create an account to submit work for human review and manage your profile. Lessons and practice work without an account.">
-            {!isBackendAvailable && (
-                <StatusBanner variant="warning" title="Standalone Mode" className="mb-4">
-                    Account registration is unavailable because the backend is not connected.{" "}
-                    <Link to="/python" className="font-medium underline">
-                        Start learning without an account
-                    </Link>
-                    .
-                </StatusBanner>
+        <AuthLayout
+            title="Sign Up"
+            aside="Create a cloud account to sync Study Space, earn verified leaderboard points, and submit work for review."
+        >
+            {!isBackendConnected && (
+                <div className="mb-4 space-y-3">
+                    <StatusBanner variant="info" title="No Backend Server Linked">
+                        You can learn and practice without an account. Connect your backend server below to register, or{" "}
+                        <Link to="/python" className="font-medium underline">
+                            start learning locally
+                        </Link>
+                        .
+                    </StatusBanner>
+                    <Button type="button" variant="secondary" className="w-full" onClick={() => setShowConnector((prev) => !prev)}>
+                        {showConnector ? "Hide Server Connection" : "Connect Backend Server URL"}
+                    </Button>
+                    {showConnector && <BackendConnectionCard compact />}
+                </div>
             )}
             {error && (
                 <StatusBanner variant="error" className="mb-4">
@@ -97,8 +107,8 @@ export default function SignUp() {
                 <p className="-mt-3 text-xs text-muted">
                     Use 10–128 characters with at least one letter and one number.
                 </p>
-                <Button type="submit" className="w-full" disabled={isLoading || !isBackendAvailable}>
-                    {isLoading ? "Signing Up..." : "Sign Up"}
+                <Button type="submit" className="w-full" disabled={isLoading || !isBackendConnected}>
+                    {isLoading ? "Creating account…" : isBackendConnected ? "Sign Up" : "Connect Server to Sign Up"}
                 </Button>
             </form>
 
