@@ -147,6 +147,10 @@ Managed via `prisma migrate dev` (local) / `prisma migrate deploy` (CI/productio
 Each migration file is committed to version control under `server/prisma/migrations/`, reviewable in the same way application code is reviewed — this is the concrete fix for the legacy backend's complete absence of migration files (`API_INTEGRATION.md §2`, finding 1).
 All six migrations, including the Study Space snapshot migration, have been applied and verified against disposable `codenlearn_test`. `prisma/seed.js` is separate development-only seed data, not a migration.
 
+## Course catalog and enrollment (Milestone A)
+
+Migration `0010_courses_enrollments` adds published/draft/archived courses, ordered modules and lessons, and unique learner enrollments. Course publication is admin-controlled; learners can list published courses, enroll once, and list their own enrollments. Content payloads remain JSON at this boundary so the existing frontend curriculum can be migrated deliberately rather than duplicated implicitly.
+
 ---
 
 ## 6. Data Integrity & Security Notes

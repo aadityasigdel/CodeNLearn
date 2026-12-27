@@ -16,6 +16,14 @@ enum UserRole {
   @@map("user_role")
 }
 
+enum CourseStatus {
+  draft
+  published
+  archived
+
+  @@map("course_status")
+}
+
 enum ChallengeDifficulty {
   Beginner
   Intermediate
@@ -56,9 +64,79 @@ model User {
   studySpaceSnapshot  StudySpaceSnapshot?
   auditLogs           AuditLog[]     @relation("AuditActor")
   passwordResetTokens PasswordResetToken[]
+  coursesCreated    Course[] @relation("CourseCreator")
+  enrollments       Enrollment[]
 
   @@index([deletedAt], map: "users_deleted_at_idx")
   @@map("users")
+}
+
+model Course {
+  id          String       @id(map: "courses_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String       @unique(map: "courses_slug_key")
+  title       String
+  description String
+  status      CourseStatus @default(draft)
+  createdBy   String       @map("created_by") @db.Uuid
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  creator     User         @relation("CourseCreator", fields: [createdBy], references: [id], onDelete: Restrict, map: "courses_created_by_fkey")
+  modules     CourseModule[]
+  enrollments Enrollment[]
+
+  @@index([status, updatedAt(sort: Desc), id(sort: Asc)], map: "courses_status_updated_idx")
+  @@index([createdBy], map: "courses_created_by_idx")
+  @@map("courses")
+}
+
+model CourseModule {
+  id        String   @id(map: "course_modules_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId  String   @map("course_id") @db.Uuid
+  slug      String
+  title     String
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "course_modules_course_id_fkey")
+  lessons Lesson[]
+
+  @@unique([courseId, slug], map: "course_modules_course_id_slug_key")
+  @@unique([courseId, position], map: "course_modules_course_id_position_key")
+  @@index([courseId, position], map: "course_modules_course_position_idx")
+  @@map("course_modules")
+}
+
+model Lesson {
+  id        String   @id(map: "lessons_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  moduleId  String   @map("module_id") @db.Uuid
+  slug      String
+  title     String
+  summary   String
+  content   Json
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  module CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade, map: "lessons_module_id_fkey")
+
+  @@unique([moduleId, slug], map: "lessons_module_id_slug_key")
+  @@unique([moduleId, position], map: "lessons_module_id_position_key")
+  @@index([moduleId, position], map: "lessons_module_position_idx")
+  @@map("lessons")
+}
+
+model Enrollment {
+  id         String   @id(map: "enrollments_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId   String   @map("course_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  enrolledAt DateTime @default(now()) @map("enrolled_at") @db.Timestamptz(3)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "enrollments_course_id_fkey")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, map: "enrollments_user_id_fkey")
+
+  @@unique([courseId, userId], map: "enrollments_course_id_user_id_key")
+  @@index([userId, enrolledAt(sort: Desc)], map: "enrollments_user_enrolled_idx")
+  @@map("enrollments")
 }
 
 model RefreshToken {

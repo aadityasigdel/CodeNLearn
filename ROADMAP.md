@@ -143,3 +143,7 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 - Merged PR #4 CI confirmation: `build`, `browser`, and `backend` jobs completed successfully for commit `ef8af3495375592e086f90f4a04fc0894f7498f3`.
 - GitHub Pages deployment run #13 completed successfully for merge commit `2876cbed8834d79fc826b75dc0636efdc553d954`; `build`, `backend`, `browser`, and `deploy` jobs all passed.
 - Remaining items requiring external execution or owner decision are recorded in [ENGINEERING_REMEDIATION_TRACKER.md](quality/ENGINEERING_REMEDIATION_TRACKER.md).
+
+### Portfolio backend expansion
+
+Milestone A is implemented: server-managed courses, ordered modules/lessons, publication status, admin course creation, learner enrollment, and ownership-safe enrollment listing. Assessment attempts and progress aggregation are the next backend milestones; isolated code execution remains a separate security-reviewed project.

@@ -31,6 +31,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added a backend operations runbook covering container startup, health/readiness, metrics, observability, and production prerequisites.
 - Documented the protected `/metrics` endpoint in the OpenAPI contract.
 - Hardened CI browser verification with bounded retries and runtime startup budgets for pinned Python/TypeScript CDN assets.
+- Added Milestone A course catalog and enrollment models/API with publication status, ordered modules/lessons, unique enrollments, and admin/learner access boundaries.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.

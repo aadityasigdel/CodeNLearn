@@ -23,6 +23,7 @@ import {
 import { createAuditLogsRouter } from "./routes/auditLogs.routes.js";
 import { createAuthRouter } from "./routes/auth.routes.js";
 import { createChallengesRouter } from "./routes/challenges.routes.js";
+import { createCoursesRouter } from "./routes/courses.routes.js";
 import { createHintsRouter } from "./routes/hints.routes.js";
 import { createLeaderboardRouter } from "./routes/leaderboard.routes.js";
 import { createStudySpaceRouter } from "./routes/studySpace.routes.js";
@@ -107,6 +108,7 @@ export function createApp({ rateLimits = {} } = {}) {
         );
         app.use(`${prefix}/users`, createUsersRouter());
         app.use(`${prefix}/challenges`, createChallengesRouter());
+        app.use(`${prefix}/courses`, createCoursesRouter());
         app.use(`${prefix}/hints`, createHintsRouter());
         app.use(`${prefix}/submissions`, createSubmissionsRouter());
         app.use(`${prefix}/study-space`, createStudySpaceRouter());
