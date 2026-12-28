@@ -143,4 +143,34 @@ export const INTERVIEW_STUDY_MATERIALS = [
         title: "Master Backend Interview Code Lab",
         href: "/interview-resources/master_backend_interview_code_lab.pdf",
     },
+    {
+        id: "project-resolvenow-guide",
+        batch: "Project-Specific Interview Guides",
+        title: "ResolveNow Frontend & Backend Interview Guide",
+        href: "/interview-resources/ResolveNow_Frontend_Backend_Interview_Guide.pdf",
+    },
+    {
+        id: "project-codenlearn-guide",
+        batch: "Project-Specific Interview Guides",
+        title: "CodeNLearn Project Interview Guide",
+        href: "/interview-resources/CodeNLearn_Project_Interview_Guide.pdf",
+    },
+    {
+        id: "project-aceultimatetools-guide",
+        batch: "Project-Specific Interview Guides",
+        title: "AceUltimateTools Interview Guide",
+        href: "/interview-resources/AceUltimateTools_Interview_Guide.pdf",
+    },
+    {
+        id: "project-ultimumai-guide",
+        batch: "Project-Specific Interview Guides",
+        title: "UltimumAI Electron Interview Guide",
+        href: "/interview-resources/UltimumAI_Electron_Interview_Guide.pdf",
+    },
+    {
+        id: "internship-behavioral-guide",
+        batch: "Project-Specific Interview Guides",
+        title: "Internship, Behavioral & Interview Playbook",
+        href: "/interview-resources/Internship_Behavioral_and_Interview_Playbook.pdf",
+    },
 ];

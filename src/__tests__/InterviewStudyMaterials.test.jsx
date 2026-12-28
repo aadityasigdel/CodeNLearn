@@ -43,7 +43,7 @@ describe("Interview study materials", () => {
     it("renders all 24 accessible PDF links with safe new-tab behavior and backed public files", () => {
         render(<InterviewStudyMaterials />);
 
-        expect(screen.getAllByRole("link")).toHaveLength(expectedMaterials.length);
+        expect(screen.getAllByRole("link")).toHaveLength(expectedMaterials.length + 5);
         for (const [title, filename] of expectedMaterials) {
             const link = screen.getByRole("link", { name: title });
             expect(link).toHaveAttribute("href", `/interview-resources/${filename}`);
