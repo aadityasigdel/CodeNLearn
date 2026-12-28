@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import Challenges from "./Challenges";
@@ -22,11 +22,10 @@ import Profile from "./Profile";
 import Python from "./Python/Python";
 import SignUp from "./SignUp";
 import Interview from "./pages/Interview";
-
-const Admin = lazy(() => import("./Admin/admin"));
-const Lessons = lazy(() => import("./pages/Lessons"));
-const Practice = lazy(() => import("./pages/Practice"));
-const StudySpace = lazy(() => import("./pages/StudySpace"));
+import Lessons from "./pages/Lessons";
+import Practice from "./pages/Practice";
+import StudySpace from "./pages/StudySpace";
+import Admin from "./Admin/admin";
 
 export function AppRoutes() {
     const interviewPage = <Interview />;

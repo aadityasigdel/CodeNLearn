@@ -43,6 +43,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added CI verification for the worker image and production-shaped Compose services for API, worker, PostgreSQL, and Redis.
 - Added mobile-friendly PWA offline mode with service-worker navigation fallback, cached study-material PDFs/assets, and an offline capability banner.
 - Fixed offline Interview navigation by bundling the Interview Academy route into the installable app shell instead of requiring an uncached lazy chunk.
+- Bundled all core offline pages eagerly so Lessons, Practice, Study Space, and Interview cannot fail on uncached dynamic imports.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.

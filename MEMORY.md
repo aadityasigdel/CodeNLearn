@@ -73,6 +73,7 @@
 - **Operations packaging:** Added CI worker-image build verification and a production-shaped Compose topology with PostgreSQL, Redis, API, and hardened worker settings. Local Docker image execution remains unverified because Docker Desktop's Linux engine was unavailable.
 - **Offline mobile mode:** The PWA service worker now caches visited app routes, assets, and interview PDFs and falls back to the cached app shell offline. `OfflineStatus` explains that lessons, PDFs, quizzes, notes, and bookmarks remain available while backend features still require connectivity.
 - **Offline route fix:** Interview Academy is eagerly bundled so an installed app can open `/interview` offline even when the user did not previously load its lazy chunk.
+- **Offline route coverage:** Lessons, Practice, Study Space, Interview, and Admin are now eagerly bundled; installed offline navigation no longer depends on dynamic route chunks.
 
 ---
 
