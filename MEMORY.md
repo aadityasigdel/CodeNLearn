@@ -71,6 +71,7 @@
 - **Execution integration milestone:** Connected Practice's JavaScript-only server submission UI to `/api/v1/execution-jobs` with queued/running polling and explicit output, error, timeout, and failure rendering. Added PostgreSQL integration coverage for instructor courses, enrollment/learning summaries, assessment scoring/retry limits, execution-job ownership, and migrations `0010`–`0014`.
 - **Operations/quality milestone:** Added the production operations runbook, fixed the two motion-component lint errors, made CDN-backed Python/TypeScript Playwright suites opt-in for deterministic default CI, and formally accepted the Prisma 7 audit findings until a compatible atomic Prisma 8 upgrade is available.
 - **Operations packaging:** Added CI worker-image build verification and a production-shaped Compose topology with PostgreSQL, Redis, API, and hardened worker settings. Local Docker image execution remains unverified because Docker Desktop's Linux engine was unavailable.
+- **Offline mobile mode:** The PWA service worker now caches visited app routes, assets, and interview PDFs and falls back to the cached app shell offline. `OfflineStatus` explains that lessons, PDFs, quizzes, notes, and bookmarks remain available while backend features still require connectivity.
 
 ---
 

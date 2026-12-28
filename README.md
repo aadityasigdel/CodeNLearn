@@ -16,6 +16,8 @@ Code N Learn is being modernized into a **frontend-first, local-first** educatio
 4. **My Study Space (Implemented — Phases 2–3 / 6):** Browser-local progress, notes, bookmarks, coding summaries, spaced review, mock interviews, and versioned JSON export/import.
 5. **Public Platform & Multi-User Features (Partial — Phase 7):** Optional backend accounts, admin management, human-reviewed submissions, shared leaderboards, and explicit opt-in cloud sync. PostgreSQL tests pass against a disposable database; authoritative server-side grading and backend hosting are deferred.
 
+The frontend is installable as a PWA. After one online visit and installation, cached routes, lessons, interview PDFs, and local Study Space data remain available offline. Backend-connected features and first-time Python/TypeScript runtime downloads still require connectivity.
+
 ---
 
 ## Verified Technology Stack
