@@ -35,6 +35,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added Milestone B assessment engine with multiple-choice questions, retry-limited attempts, answer submission, scoring, pass/fail results, and learner-owned history.
 - Added Milestone C server-side progress tracking with lesson completion, activity history, assessment/challenge aggregation, and learning-summary API.
 - Added Milestone D instructor workflow with instructor role, course ownership, draft editing, publish validation, and immutable course versions.
+- Added ADR-012 and a repository-grounded threat model for the secure JavaScript execution worker design.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.
