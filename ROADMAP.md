@@ -155,3 +155,5 @@ Execution job contract is implemented: authenticated learners can enqueue JavaSc
 The worker security harness is now present: fixed execution policy, fail-closed job claiming, worker container image, and policy regression tests. The worker intentionally marks jobs as sandbox-not-configured until a verified rootless/no-network executor is available; this is a safety gate, not a completed grading implementation.
 
 Frontend integration and database-backed verification are implemented: connected JavaScript Practice can submit jobs, poll queued/running state, and display bounded terminal results or fail-closed errors. PostgreSQL integration coverage now exercises instructor-owned courses, learner enrollment/progress summaries, assessment scoring/retry limits, execution-job ownership, and migrations 0010–0014.
+
+Production operations artifacts are documented in [docs/operations/PRODUCTION_OPERATIONS.md](docs/operations/PRODUCTION_OPERATIONS.md). Motion lint errors are fixed, external CDN runtime browser checks are opt-in for deterministic CI, and the Prisma 7 toolchain findings are formally accepted pending a compatible atomic Prisma 8 upgrade.

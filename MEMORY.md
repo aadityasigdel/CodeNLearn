@@ -69,6 +69,7 @@
 - **Deferred / Open:** Automated server-side grading, account recovery, and backend/database production hosting are deferred. Static frontend GitHub Pages deployment is authorized; verify the remote workflow after merge. The current signup password policy (10–128 characters, at least one letter and number) still needs owner confirmation.
 - **Execution worker milestone:** Added a fail-closed worker scaffold with a fixed JavaScript resource policy, non-root worker image, queued-job claim path, and policy regression tests. Learner source is not executed until a verified rootless/no-network sandbox runtime is supplied; see ADR-012 and the execution threat model.
 - **Execution integration milestone:** Connected Practice's JavaScript-only server submission UI to `/api/v1/execution-jobs` with queued/running polling and explicit output, error, timeout, and failure rendering. Added PostgreSQL integration coverage for instructor courses, enrollment/learning summaries, assessment scoring/retry limits, execution-job ownership, and migrations `0010`–`0014`.
+- **Operations/quality milestone:** Added the production operations runbook, fixed the two motion-component lint errors, made CDN-backed Python/TypeScript Playwright suites opt-in for deterministic default CI, and formally accepted the Prisma 7 audit findings until a compatible atomic Prisma 8 upgrade is available.
 
 ---
 

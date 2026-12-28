@@ -47,11 +47,11 @@ This document defines the security posture, trust boundaries, threat model, and 
 ### 3.4 Legacy & Phase 7 API Auth Risks
 - **Legacy weaknesses:** The recovered legacy backend/UI had unauthenticated admin routes, access tokens in `localStorage`, mixed auth transports, and embedded credentials. Do not copy those patterns or any secrets.
 - **Current Phase 7 controls:** The new server implements auth, RBAC, profile/resource/cloud-sync APIs, refresh-token rotation, environment-based secrets, `/health` and database-backed `/ready` probes, versioned `/api/v1` routes, and correlated `X-Request-Id` logging. Cloud sync is opt-in, uses per-user versioned snapshots and strict allowlist validation, and keeps access tokens and submitted source code out of the snapshot. The frontend keeps access tokens in memory and refresh tokens in an HttpOnly cookie. The integration suite passes against disposable PostgreSQL locally and in CI configuration.
-- **Remaining risks:** Deployment retention/encryption controls need review; server-side grading is deferred; the signup password policy needs owner confirmation; Prisma-toolchain audit findings remain deferred because matching Prisma 8 client/adapter packages are unavailable.
+- **Remaining risks:** Deployment retention/encryption controls need review; server-side grading is deferred; the signup password policy needs owner confirmation. Prisma-toolchain audit findings are formally accepted as a temporary risk: the project remains pinned to the compatible Prisma 7.10.1 client/adapter/CLI set, Prisma 8 is not installed alongside Prisma 7, and the upgrade is tracked as a dedicated breaking-change task.
 
 ### 3.5 Dependency Security
 - The frontend production dependency audit is currently clean.
-- The server remains on the compatible Prisma 7.10.1 client/adapter/CLI set. Four Prisma-toolchain findings remain deferred because the registry does not provide matching Prisma 8 client and PostgreSQL adapter packages. Do not install a Prisma 8 CLI alongside Prisma 7 client packages.
+- The server remains on the compatible Prisma 7.10.1 client/adapter/CLI set. The current Prisma-toolchain findings are formally risk-accepted until a compatible Prisma 8 client/adapter/CLI migration can be tested as one atomic upgrade. Do not install a Prisma 8 CLI alongside Prisma 7 client packages.
 
 ---
 

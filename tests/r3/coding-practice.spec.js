@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import process from "node:process";
 
 const referenceSolution =
     "function sumArray(numbers) { return numbers.reduce((total, number) => total + number, 0); }";
@@ -150,8 +151,11 @@ test.describe("JavaScript real-browser coding practice", () => {
     });
 });
 
+// CDN-backed runtimes are opt-in because external startup is not deterministic in CI.
+// Python/TypeScript runner behavior is covered by local unit tests; run the real CDN smoke
+// tests explicitly with RUN_EXTERNAL_RUNTIME_TESTS=1 when network verification is desired.
 test.describe("Python real-browser coding practice", () => {
-    test.describe.configure({ mode: "serial", timeout: 90000 });
+    test.describe.configure({ mode: "serial", timeout: 90000, skip: !process.env.RUN_EXTERNAL_RUNTIME_TESTS });
 
     test("Python reference solution passes visible tests", async ({ page }) => {
         await openPythonPractice(page);
@@ -228,7 +232,7 @@ async function replaceTypeScriptEditorCode(page, code) {
 }
 
 test.describe("TypeScript real-browser coding practice", () => {
-    test.describe.configure({ mode: "serial", timeout: 90000 });
+    test.describe.configure({ mode: "serial", timeout: 90000, skip: !process.env.RUN_EXTERNAL_RUNTIME_TESTS });
 
     test("TypeScript reference pass exercises the real CDN compiler and JS runner", async ({ page }) => {
         const compilerRequests = [];
