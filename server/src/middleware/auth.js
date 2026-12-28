@@ -52,3 +52,4 @@ export function requireRole(...roles) {
 }
 
 export const requireAdmin = requireRole("admin");
+export const requireInstructor = requireRole("instructor", "admin");

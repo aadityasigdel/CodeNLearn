@@ -48,6 +48,8 @@ For local container development, copy `server/.env.example` to `server/.env`, pr
 
 The `Verify backend container` workflow builds `server/Dockerfile` on pull requests and pushes to `main`; it validates the image without publishing it.
 
+The backend supports instructor-owned course drafts, publish validation, immutable course versions, and instructor/admin content permissions.
+
 Operational procedures and production prerequisites are documented in [`docs/operations/BACKEND_RUNBOOK.md`](docs/operations/BACKEND_RUNBOOK.md).
 
 ```bash

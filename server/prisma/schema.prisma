@@ -11,6 +11,7 @@ datasource db {
 
 enum UserRole {
   learner
+  instructor
   admin
 
   @@map("user_role")
@@ -73,6 +74,7 @@ model User {
   auditLogs           AuditLog[]     @relation("AuditActor")
   passwordResetTokens PasswordResetToken[]
   coursesCreated    Course[] @relation("CourseCreator")
+  courseVersions    CourseVersion[] @relation("CourseVersionAuthor")
   enrollments       Enrollment[]
   assessmentAttempts AssessmentAttempt[]
   assessmentsCreated Assessment[]
@@ -96,6 +98,7 @@ model Course {
   creator     User         @relation("CourseCreator", fields: [createdBy], references: [id], onDelete: Restrict, map: "courses_created_by_fkey")
   modules     CourseModule[]
   enrollments Enrollment[]
+  versions    CourseVersion[]
 
   @@index([status, updatedAt(sort: Desc), id(sort: Asc)], map: "courses_status_updated_idx")
   @@index([createdBy], map: "courses_created_by_idx")
@@ -150,6 +153,20 @@ model Enrollment {
   @@unique([courseId, userId], map: "enrollments_course_id_user_id_key")
   @@index([userId, enrolledAt(sort: Desc)], map: "enrollments_user_enrolled_idx")
   @@map("enrollments")
+}
+
+model CourseVersion {
+  id String @id(map: "course_versions_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId String @map("course_id") @db.Uuid
+  version Int
+  snapshot Json
+  createdBy String @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "course_versions_course_id_fkey")
+  author User @relation("CourseVersionAuthor", fields: [createdBy], references: [id], onDelete: Restrict, map: "course_versions_created_by_fkey")
+  @@unique([courseId, version], map: "course_versions_course_version_key")
+  @@index([courseId, createdAt(sort: Desc)], map: "course_versions_course_created_idx")
+  @@map("course_versions")
 }
 
 model Assessment {

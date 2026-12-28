@@ -1,5 +1,6 @@
 import { prisma } from "../db/client.js";
-import { conflict, notFound } from "../utils/errors.js";
+import { conflict, forbidden, notFound } from "../utils/errors.js";
+import { recordAuditEvent } from "./audit.service.js";
 
 function includeTree() { return { modules: { orderBy: { position: "asc" }, include: { lessons: { orderBy: { position: "asc" } } } } }; }
 
@@ -19,7 +20,27 @@ export async function getCourse(id) {
 }
 
 export async function createCourse(input, userId) {
-    return prisma.course.create({ data: { slug: input.slug, title: input.title, description: input.description, status: input.status, createdBy: userId, modules: { create: input.modules.map((module) => ({ slug: module.slug, title: module.title, position: module.position, lessons: { create: module.lessons } })) } }, include: includeTree() });
+    const created = await prisma.$transaction(async (tx) => {
+        const course = await tx.course.create({ data: { slug: input.slug, title: input.title, description: input.description, status: input.status, createdBy: userId, modules: { create: input.modules.map((module) => ({ slug: module.slug, title: module.title, position: module.position, lessons: { create: module.lessons } })) } }, include: includeTree() });
+        await tx.courseVersion.create({ data: { courseId: course.id, version: 1, snapshot: course, createdBy: userId } });
+        return course;
+    });
+    await recordAuditEvent({ eventType: "COURSE_CREATED", actorId: userId, targetType: "course", targetId: created.id });
+    return created;
+}
+
+export async function updateCourse(id, input, userId) {
+    const updated = await prisma.$transaction(async (tx) => {
+        const existing = await tx.course.findUnique({ where: { id }, include: includeTree() });
+        if (!existing) throw notFound("Course not found");
+        if (existing.createdBy !== userId) throw forbidden("Only the course owner can edit this course");
+        const next = await tx.course.update({ where: { id }, data: { title: input.title, description: input.description, status: input.status, modules: { deleteMany: {}, create: input.modules.map((module) => ({ slug: module.slug, title: module.title, position: module.position, lessons: { create: module.lessons } })) } }, include: includeTree() });
+        const latest = await tx.courseVersion.findFirst({ where: { courseId: id }, orderBy: { version: "desc" }, select: { version: true } });
+        await tx.courseVersion.create({ data: { courseId: id, version: (latest?.version ?? 0) + 1, snapshot: next, createdBy: userId } });
+        return next;
+    });
+    await recordAuditEvent({ eventType: "COURSE_UPDATED", actorId: userId, targetType: "course", targetId: updated.id });
+    return updated;
 }
 
 export async function enroll(courseId, userId) {
