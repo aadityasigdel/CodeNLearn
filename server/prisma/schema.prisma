@@ -49,6 +49,16 @@ enum AssessmentAttemptStatus {
   @@map("assessment_attempt_status")
 }
 
+enum ExecutionJobStatus {
+  queued
+  running
+  completed
+  failed
+  timed_out
+
+  @@map("execution_job_status")
+}
+
 model User {
   id             String    @id(map: "users_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   username       String    @unique(map: "users_username_key")
@@ -80,6 +90,7 @@ model User {
   assessmentsCreated Assessment[]
   lessonProgress LessonProgress[]
   learningActivities LearningActivity[]
+  executionJobs ExecutionJob[]
 
   @@index([deletedAt], map: "users_deleted_at_idx")
   @@map("users")
@@ -262,6 +273,27 @@ model LearningActivity {
 
   @@index([userId, createdAt(sort: Desc), id(sort: Asc)], map: "learning_activities_user_created_idx")
   @@map("learning_activities")
+}
+
+model ExecutionJob {
+  id          String            @id(map: "execution_jobs_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String            @map("user_id") @db.Uuid
+  language    String
+  source      String
+  status      ExecutionJobStatus @default(queued)
+  stdout      String?
+  stderr      String?
+  exitCode    Int?              @map("exit_code")
+  errorCode   String?           @map("error_code")
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt   DateTime?         @map("started_at") @db.Timestamptz(3)
+  finishedAt  DateTime?         @map("finished_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "execution_jobs_user_id_fkey")
+
+  @@index([userId, createdAt(sort: Desc), id(sort: Asc)], map: "execution_jobs_user_created_idx")
+  @@index([status, createdAt(sort: Asc), id(sort: Asc)], map: "execution_jobs_status_created_idx")
+  @@map("execution_jobs")
 }
 
 model RefreshToken {

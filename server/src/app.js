@@ -24,6 +24,7 @@ import { createAuditLogsRouter } from "./routes/auditLogs.routes.js";
 import { createAuthRouter } from "./routes/auth.routes.js";
 import { createChallengesRouter } from "./routes/challenges.routes.js";
 import { createCoursesRouter } from "./routes/courses.routes.js";
+import { createExecutionRouter } from "./routes/execution.routes.js";
 import { createAssessmentsRouter } from "./routes/assessments.routes.js";
 import { createHintsRouter } from "./routes/hints.routes.js";
 import { createLeaderboardRouter } from "./routes/leaderboard.routes.js";
@@ -110,6 +111,7 @@ export function createApp({ rateLimits = {} } = {}) {
         app.use(`${prefix}/users`, createUsersRouter());
         app.use(`${prefix}/challenges`, createChallengesRouter());
         app.use(`${prefix}/courses`, createCoursesRouter());
+        app.use(`${prefix}/execution-jobs`, createExecutionRouter());
         app.use(`${prefix}/assessments`, createAssessmentsRouter());
         app.use(`${prefix}/hints`, createHintsRouter());
         app.use(`${prefix}/submissions`, createSubmissionsRouter());
