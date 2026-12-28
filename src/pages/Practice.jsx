@@ -80,6 +80,8 @@ export default function Practice({ runners: injectedRunners, challengeIdOverride
     const [hintNotice, setHintNotice] = useState("");
     const [showExplanation, setShowExplanation] = useState(false);
     const [showSidebar, setShowSidebar] = useState(true);
+    const [serverJob, setServerJob] = useState(null);
+    const [serverJobError, setServerJobError] = useState("");
 
     const running = phase !== "idle";
     const challenges = getChallengesByLanguage(language);
@@ -121,6 +123,22 @@ export default function Practice({ runners: injectedRunners, challengeIdOverride
             active = false;
         };
     }, [isBackendConnected, user]);
+
+    useEffect(() => {
+        if (!serverJob?.id || !["queued", "running"].includes(serverJob.status)) return undefined;
+        let active = true;
+        const poll = async () => {
+            try {
+                const response = await apiRequest(`/api/v1/execution-jobs/${serverJob.id}`);
+                if (active) setServerJob(response.job);
+            } catch (error) {
+                if (active) setServerJobError(error.message || "Unable to read execution status.");
+            }
+        };
+        const timer = window.setInterval(poll, 800);
+        poll();
+        return () => { active = false; window.clearInterval(timer); };
+    }, [serverJob]);
 
     const resetPanel = () => {
         setResult(null);
@@ -164,6 +182,21 @@ export default function Practice({ runners: injectedRunners, challengeIdOverride
                     : `${STATUS_LABEL[outcome.status] || outcome.status} (${passedCount}/${outcome.tests.length})`,
                 { variant: outcome.status === RUN_STATUS.PASSED ? "success" : "warning" },
             );
+        }
+    };
+
+    const handleServerSubmit = async () => {
+        setServerJobError("");
+        setServerJob({ status: "submitting" });
+        try {
+            const response = await apiRequest("/api/v1/execution-jobs", {
+                method: "POST",
+                body: { language: "javascript", source: code },
+            });
+            setServerJob(response.job);
+        } catch (error) {
+            setServerJob(null);
+            setServerJobError(error.message || "Could not submit code to the secure worker.");
         }
     };
 
@@ -481,6 +514,11 @@ export default function Practice({ runners: injectedRunners, challengeIdOverride
                                     <Button size="sm" onClick={handleRun} disabled={running}>
                                         {running ? "Running..." : "Run tests"}
                                     </Button>
+                                    {language === "javascript" && isBackendConnected && user && (
+                                        <Button size="sm" variant="secondary" onClick={handleServerSubmit} disabled={serverJob?.status === "queued" || serverJob?.status === "running"}>
+                                            Submit to server grader
+                                        </Button>
+                                    )}
                                 </div>
                             </div>
 
@@ -507,6 +545,19 @@ export default function Practice({ runners: injectedRunners, challengeIdOverride
                                     <p className="text-sm text-muted">
                                         Click <strong className="text-ink">Run tests</strong> to execute your solution against visible test cases.
                                     </p>
+                                )}
+
+                                {(serverJob || serverJobError) && (
+                                    <div className="mt-3 rounded-control border border-line bg-sunken p-3 text-sm" role="status">
+                                        <p className="font-medium text-ink">Server execution: {serverJob?.status || "failed"}</p>
+                                        {serverJob?.status === "queued" || serverJob?.status === "running" ? (
+                                            <p className="mt-1 text-muted">Your job is {serverJob.status}. Waiting for the isolated worker...</p>
+                                        ) : null}
+                                        {serverJob?.stdout ? <pre className="mt-2 whitespace-pre-wrap">{serverJob.stdout}</pre> : null}
+                                        {serverJob?.stderr ? <pre className="mt-2 whitespace-pre-wrap text-danger">{serverJob.stderr}</pre> : null}
+                                        {serverJob?.errorCode ? <p className="mt-1 text-danger">{serverJob.errorCode}</p> : null}
+                                        {serverJobError ? <p className="mt-1 text-danger">{serverJobError}</p> : null}
+                                    </div>
                                 )}
 
                                 {result && (

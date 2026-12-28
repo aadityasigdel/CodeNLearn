@@ -38,6 +38,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added ADR-012 and a repository-grounded threat model for the secure JavaScript execution worker design.
 - Added the authenticated execution-job contract and ownership-scoped queued job API; worker execution remains intentionally disabled pending sandbox implementation.
 - Added the fail-closed execution worker scaffold, fixed resource policy, worker image, and sandbox-policy regression tests.
+- Added connected Practice UI submission to `/api/v1/execution-jobs`, status polling, terminal output/error states, and database-backed portfolio workflow tests.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.
