@@ -146,4 +146,4 @@ This document defines the **approved eight-phase roadmap** for modernizing **Cod
 
 ### Portfolio backend expansion
 
-Milestone A is implemented: server-managed courses, ordered modules/lessons, publication status, admin course creation, learner enrollment, and ownership-safe enrollment listing. Milestone B is implemented: multiple-choice assessments, retry-limited attempts, answer submission, scoring, pass/fail results, history, and ownership checks. Progress aggregation is next; isolated code execution remains a separate security-reviewed project.
+Milestone A is implemented: server-managed courses, ordered modules/lessons, publication status, admin course creation, learner enrollment, and ownership-safe enrollment listing. Milestone B is implemented: multiple-choice assessments, retry-limited attempts, answer submission, scoring, pass/fail results, history, and ownership checks. Milestone C is implemented: server-side lesson completion, activity history, assessment/challenge aggregation, and learner learning-summary API. Isolated code execution remains a separate security-reviewed project.

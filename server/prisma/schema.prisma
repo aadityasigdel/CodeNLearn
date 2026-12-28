@@ -76,6 +76,8 @@ model User {
   enrollments       Enrollment[]
   assessmentAttempts AssessmentAttempt[]
   assessmentsCreated Assessment[]
+  lessonProgress LessonProgress[]
+  learningActivities LearningActivity[]
 
   @@index([deletedAt], map: "users_deleted_at_idx")
   @@map("users")
@@ -128,6 +130,7 @@ model Lesson {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   module CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade, map: "lessons_module_id_fkey")
+  progress LessonProgress[]
 
   @@unique([moduleId, slug], map: "lessons_module_id_slug_key")
   @@unique([moduleId, position], map: "lessons_module_id_position_key")
@@ -214,6 +217,34 @@ model AssessmentAnswer {
 
   @@unique([attemptId, questionId], map: "assessment_answers_attempt_question_key")
   @@map("assessment_answers")
+}
+
+model LessonProgress {
+  id          String   @id(map: "lesson_progress_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  lessonId    String   @map("lesson_id") @db.Uuid
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "lesson_progress_user_id_fkey")
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade, map: "lesson_progress_lesson_id_fkey")
+
+  @@unique([userId, lessonId], map: "lesson_progress_user_lesson_key")
+  @@index([userId, updatedAt(sort: Desc)], map: "lesson_progress_user_updated_idx")
+  @@map("lesson_progress")
+}
+
+model LearningActivity {
+  id        String   @id(map: "learning_activities_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  type      String
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "learning_activities_user_id_fkey")
+
+  @@index([userId, createdAt(sort: Desc), id(sort: Asc)], map: "learning_activities_user_created_idx")
+  @@map("learning_activities")
 }
 
 model RefreshToken {
