@@ -42,6 +42,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Fixed motion-component ESLint prop validation, made external Python/TypeScript CDN browser tests opt-in, and formally documented the Prisma 7 toolchain audit-risk acceptance.
 - Added CI verification for the worker image and production-shaped Compose services for API, worker, PostgreSQL, and Redis.
 - Added mobile-friendly PWA offline mode with service-worker navigation fallback, cached study-material PDFs/assets, and an offline capability banner.
+- Fixed offline Interview navigation by bundling the Interview Academy route into the installable app shell instead of requiring an uncached lazy chunk.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.

@@ -72,6 +72,7 @@
 - **Operations/quality milestone:** Added the production operations runbook, fixed the two motion-component lint errors, made CDN-backed Python/TypeScript Playwright suites opt-in for deterministic default CI, and formally accepted the Prisma 7 audit findings until a compatible atomic Prisma 8 upgrade is available.
 - **Operations packaging:** Added CI worker-image build verification and a production-shaped Compose topology with PostgreSQL, Redis, API, and hardened worker settings. Local Docker image execution remains unverified because Docker Desktop's Linux engine was unavailable.
 - **Offline mobile mode:** The PWA service worker now caches visited app routes, assets, and interview PDFs and falls back to the cached app shell offline. `OfflineStatus` explains that lessons, PDFs, quizzes, notes, and bookmarks remain available while backend features still require connectivity.
+- **Offline route fix:** Interview Academy is eagerly bundled so an installed app can open `/interview` offline even when the user did not previously load its lazy chunk.
 
 ---
 

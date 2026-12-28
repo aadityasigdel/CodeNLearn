@@ -21,19 +21,15 @@ import Terms from "./pages/Terms";
 import Profile from "./Profile";
 import Python from "./Python/Python";
 import SignUp from "./SignUp";
+import Interview from "./pages/Interview";
 
 const Admin = lazy(() => import("./Admin/admin"));
-const Interview = lazy(() => import("./pages/Interview"));
 const Lessons = lazy(() => import("./pages/Lessons"));
 const Practice = lazy(() => import("./pages/Practice"));
 const StudySpace = lazy(() => import("./pages/StudySpace"));
 
 export function AppRoutes() {
-    const interviewPage = (
-        <Suspense fallback={<PageSkeleton label="Loading Interview Academy" />}>
-            <Interview />
-        </Suspense>
-    );
+    const interviewPage = <Interview />;
 
     const lessonsPage = (
         <Suspense fallback={<PageSkeleton label="Loading Lessons" />}>
