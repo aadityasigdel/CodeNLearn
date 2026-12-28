@@ -173,4 +173,10 @@ export const INTERVIEW_STUDY_MATERIALS = [
         title: "Internship, Behavioral & Interview Playbook",
         href: "/interview-resources/Internship_Behavioral_and_Interview_Playbook.pdf",
     },
+    {
+        id: "job-readiness-system-design-guide",
+        batch: "Project-Specific Interview Guides",
+        title: "Job Readiness, System Design & Live Demo Guide",
+        href: "/interview-resources/Job_Readiness_System_Design_and_Live_Demo_Guide.pdf",
+    },
 ];

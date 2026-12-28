@@ -1,6 +1,6 @@
 # Interview Study-Material Coverage Report
 
-Reviewed the 24 PDFs under `public/interview-resources/` against the supplied interview question list.
+Reviewed the 29 PDFs under `public/interview-resources/` against the supplied interview question list. Added a job-readiness guide after the review to cover system design, live demonstration, evidence, algorithms, debugging, and hiring-process preparation.
 
 ## Verdict
 
@@ -46,6 +46,11 @@ These are not adequately covered by the current PDFs and require custom preparat
 4. Prepare a one-page CodeNLearn architecture sheet from `ARCHITECTURE.md`, `SECURITY.md`, ADR-012, and the actual test suite.
 5. Create separate project sheets for AceUltimateTools and UltimumAI.
 6. Write five STAR stories and rehearse the “Problem → Decision → Implementation → Trade-off → Result” format.
+7. Use the Job Readiness guide to prepare a live demo, architecture diagram, evidence pack, data-structures practice, debugging practice, and system-design practice.
+
+## Strict hiring assessment
+
+The materials can make you substantially better prepared, but they cannot guarantee employment. The likely deciding factors are whether you can explain your own code without exaggeration, solve an unfamiliar problem, debug methodically, communicate trade-offs, demonstrate the project reliably, and show evidence of ownership. The current project still has external gaps: the backend is not production-deployed, Docker image execution was not locally verified because Docker Desktop was unavailable, and secure server-side grading remains fail-closed.
 
 ## Honesty rule
 

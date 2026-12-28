@@ -42,6 +42,14 @@ GUIDES = {
         ("Technical discussion", ["For every project answer: Problem -> Decision -> Implementation -> Trade-off -> Result. If asked about an unimplemented feature, say what exists, what is missing, and the safe next step. Never convert a design document into a claim of production behavior."]),
         ("Questions to ask", ["Ask about architecture boundaries, API documentation/testing, authorization, deployment and migration practice, monitoring/logging, code review, first-three-month success, current technical problems, ownership of decisions, and feature work versus technical debt."]),
     ]),
+    "Job_Readiness_System_Design_and_Live_Demo_Guide.pdf": ("Job Readiness, System Design, and Live Demo Guide", [
+        ("What hiring managers still evaluate", ["Technical fundamentals, code ownership, debugging method, communication, product understanding, trade-off judgment, testing discipline, security awareness, collaboration, and the ability to finish and explain a feature. A large project does not compensate for vague or exaggerated answers."]),
+        ("System design checklist", ["Define users and top flows; write functional and non-functional requirements; sketch clients, API, services, database, cache, queue, workers, and observability; identify trust boundaries; choose indexes and transaction boundaries; estimate traffic and storage; explain failure modes, retries, idempotency, consistency, and a staged deployment plan."]),
+        ("CodeNLearn live demo", ["Demo the local-first course flow, a browser coding challenge with timeout/cancel, interview materials, Study Space export/import, connected API authentication, an instructor course workflow, an assessment attempt, learning summary, and an execution job that visibly fails closed. Keep a recorded fallback and a clean disposable database. Do not demo unverified production claims."]),
+        ("Evidence pack", ["Prepare a one-page architecture diagram, 90-second project pitch, five STAR stories, three bug write-ups, a test pyramid summary, a security threat model summary, a deployment runbook, and links to the most important files. For each feature record: implemented, tested, deployed, or planned."]),
+        ("Missing preparation to finish", ["Practice data structures and algorithms: arrays/strings, hash maps, stacks/queues, trees, graphs, sorting/search, recursion, complexity, and SQL exercises. Practice a 30-minute debugging session and a 45-minute system design session. Rehearse explaining code without reading from slides. Prepare salary, availability, location, and questions for the interviewer."]),
+        ("Pass/fail honesty test", ["If asked whether the backend is production-deployed, say no. If asked whether browser workers are secure grading, say no. If asked whether the worker executes code, explain the fail-closed state. Then describe the concrete next design and verification steps."]),
+    ]),
 }
 
 def footer(canvas, doc):
