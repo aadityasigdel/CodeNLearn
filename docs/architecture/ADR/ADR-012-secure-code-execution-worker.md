@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for design; implementation pending security-gate verification.
+Accepted for design; fail-closed worker scaffold implemented; real sandbox executor pending runtime verification.
 
 ## Context
 

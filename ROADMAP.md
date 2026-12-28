@@ -151,3 +151,5 @@ Milestone A is implemented: server-managed courses, ordered modules/lessons, pub
 The secure execution design gate is complete: [ADR-012](docs/architecture/ADR/ADR-012-secure-code-execution-worker.md) and the repository-grounded [threat model](docs/security/CODE_EXECUTION_THREAT_MODEL.md) define authenticated JavaScript-only execution, queue/worker boundaries, isolation controls, abuse limits, and non-goals. Worker implementation begins only after these controls are testable.
 
 Execution job contract is implemented: authenticated learners can enqueue JavaScript jobs and read only their own bounded job metadata/results. Jobs remain queued until the isolated worker is implemented; the API does not execute source code.
+
+The worker security harness is now present: fixed execution policy, fail-closed job claiming, worker container image, and policy regression tests. The worker intentionally marks jobs as sandbox-not-configured until a verified rootless/no-network executor is available; this is a safety gate, not a completed grading implementation.

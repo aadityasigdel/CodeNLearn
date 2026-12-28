@@ -37,6 +37,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added Milestone D instructor workflow with instructor role, course ownership, draft editing, publish validation, and immutable course versions.
 - Added ADR-012 and a repository-grounded threat model for the secure JavaScript execution worker design.
 - Added the authenticated execution-job contract and ownership-scoped queued job API; worker execution remains intentionally disabled pending sandbox implementation.
+- Added the fail-closed execution worker scaffold, fixed resource policy, worker image, and sandbox-policy regression tests.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.
