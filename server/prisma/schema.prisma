@@ -40,6 +40,14 @@ enum SubmissionStatus {
   @@map("submission_status")
 }
 
+enum AssessmentAttemptStatus {
+  in_progress
+  submitted
+  abandoned
+
+  @@map("assessment_attempt_status")
+}
+
 model User {
   id             String    @id(map: "users_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   username       String    @unique(map: "users_username_key")
@@ -66,6 +74,8 @@ model User {
   passwordResetTokens PasswordResetToken[]
   coursesCreated    Course[] @relation("CourseCreator")
   enrollments       Enrollment[]
+  assessmentAttempts AssessmentAttempt[]
+  assessmentsCreated Assessment[]
 
   @@index([deletedAt], map: "users_deleted_at_idx")
   @@map("users")
@@ -137,6 +147,73 @@ model Enrollment {
   @@unique([courseId, userId], map: "enrollments_course_id_user_id_key")
   @@index([userId, enrolledAt(sort: Desc)], map: "enrollments_user_enrolled_idx")
   @@map("enrollments")
+}
+
+model Assessment {
+  id          String   @id(map: "assessments_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  description String
+  passingScore Int     @map("passing_score")
+  retryLimit  Int      @default(3) @map("retry_limit")
+  createdBy   String   @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  creator User @relation(fields: [createdBy], references: [id], onDelete: Restrict, map: "assessments_created_by_fkey")
+  questions AssessmentQuestion[]
+  attempts AssessmentAttempt[]
+
+  @@index([createdBy], map: "assessments_created_by_idx")
+  @@map("assessments")
+}
+
+model AssessmentQuestion {
+  id           String   @id(map: "assessment_questions_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assessmentId String   @map("assessment_id") @db.Uuid
+  prompt       String
+  options      Json
+  correctIndex Int      @map("correct_index")
+  explanation  String
+  position     Int
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade, map: "assessment_questions_assessment_id_fkey")
+  answers AssessmentAnswer[]
+
+  @@unique([assessmentId, position], map: "assessment_questions_assessment_position_key")
+  @@index([assessmentId, position], map: "assessment_questions_assessment_position_idx")
+  @@map("assessment_questions")
+}
+
+model AssessmentAttempt {
+  id           String                  @id(map: "assessment_attempts_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assessmentId String                  @map("assessment_id") @db.Uuid
+  userId       String                  @map("user_id") @db.Uuid
+  status       AssessmentAttemptStatus @default(in_progress)
+  score        Int?
+  passed       Boolean?
+  startedAt    DateTime                @default(now()) @map("started_at") @db.Timestamptz(3)
+  submittedAt  DateTime?               @map("submitted_at") @db.Timestamptz(3)
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade, map: "assessment_attempts_assessment_id_fkey")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "assessment_attempts_user_id_fkey")
+  answers AssessmentAnswer[]
+
+  @@index([userId, assessmentId, startedAt(sort: Desc)], map: "assessment_attempts_user_assessment_idx")
+  @@map("assessment_attempts")
+}
+
+model AssessmentAnswer {
+  id         String @id(map: "assessment_answers_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attemptId  String @map("attempt_id") @db.Uuid
+  questionId String @map("question_id") @db.Uuid
+  selectedIndex Int @map("selected_index")
+  isCorrect Boolean @map("is_correct")
+
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade, map: "assessment_answers_attempt_id_fkey")
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "assessment_answers_question_id_fkey")
+
+  @@unique([attemptId, questionId], map: "assessment_answers_attempt_question_key")
+  @@map("assessment_answers")
 }
 
 model RefreshToken {

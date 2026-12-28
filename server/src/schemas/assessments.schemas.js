@@ -1,0 +1,6 @@
+import { z } from "zod";
+const id = z.string().uuid();
+export const assessmentIdParams = z.object({ id }).strict();
+export const attemptIdParams = z.object({ attemptId: id }).strict();
+export const assessmentBody = z.object({ title: z.string().trim().min(2).max(160), description: z.string().trim().min(1).max(1000), passingScore: z.number().int().min(1), retryLimit: z.number().int().min(1).max(20).default(3), questions: z.array(z.object({ prompt: z.string().trim().min(1).max(2000), options: z.array(z.string().trim().min(1).max(500)).min(2).max(10), correctIndex: z.number().int().min(0), explanation: z.string().trim().min(1).max(2000), position: z.number().int().min(1) })).min(1).max(100) }).strict().superRefine((value, ctx) => { if (value.passingScore > value.questions.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["passingScore"], message: "cannot exceed question count" }); value.questions.forEach((q, i) => { if (q.correctIndex >= q.options.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["questions", i, "correctIndex"], message: "must reference an option" }); }); });
+export const answersBody = z.object({ answers: z.array(z.object({ questionId: id, selectedIndex: z.number().int().min(0) })).min(1).max(100) }).strict();

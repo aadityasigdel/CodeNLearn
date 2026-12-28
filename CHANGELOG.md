@@ -32,6 +32,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Documented the protected `/metrics` endpoint in the OpenAPI contract.
 - Hardened CI browser verification with bounded retries and runtime startup budgets for pinned Python/TypeScript CDN assets.
 - Added Milestone A course catalog and enrollment models/API with publication status, ordered modules/lessons, unique enrollments, and admin/learner access boundaries.
+- Added Milestone B assessment engine with multiple-choice questions, retry-limited attempts, answer submission, scoring, pass/fail results, and learner-owned history.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.

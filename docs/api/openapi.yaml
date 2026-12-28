@@ -16,6 +16,7 @@ tags:
   - name: Submissions
   - name: Study Space
   - name: Leaderboard
+  - name: Assessments
 paths:
   /health:
     get:
@@ -144,6 +145,36 @@ paths:
       tags: [Leaderboard]
       summary: List approved challenge results
       responses: { '200': { description: Leaderboard returned } }
+  /assessments:
+    get:
+      tags: [Assessments]
+      summary: List multiple-choice assessments
+      responses: { '200': { description: Assessments returned } }
+    post:
+      tags: [Assessments]
+      summary: Create an assessment as an administrator
+      security: [{ bearerAuth: [] }]
+      responses: { '201': { description: Assessment created } }
+  /assessments/{id}/attempts:
+    post:
+      tags: [Assessments]
+      summary: Start an assessment attempt
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/UuidId' }]
+      responses: { '201': { description: Attempt started }, '409': { description: Retry limit reached } }
+    get:
+      tags: [Assessments]
+      summary: Read the learner's attempt history
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/UuidId' }]
+      responses: { '200': { description: Attempt history returned } }
+  /assessments/attempts/{attemptId}/submit:
+    post:
+      tags: [Assessments]
+      summary: Submit answers and calculate the result
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: attemptId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Score and pass/fail result returned } }
 components:
   parameters:
     UuidId:

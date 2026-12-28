@@ -151,6 +151,8 @@ All six migrations, including the Study Space snapshot migration, have been appl
 
 Migration `0010_courses_enrollments` adds published/draft/archived courses, ordered modules and lessons, and unique learner enrollments. Course publication is admin-controlled; learners can list published courses, enroll once, and list their own enrollments. Content payloads remain JSON at this boundary so the existing frontend curriculum can be migrated deliberately rather than duplicated implicitly.
 
+Migration `0011_assessment_engine` adds administrator-authored multiple-choice assessments, ordered questions, learner-owned attempts, answer records, score/pass results, retry limits, and indexes for learner history. Correct answers are not returned by learner-facing assessment responses.
+
 ---
 
 ## 6. Data Integrity & Security Notes

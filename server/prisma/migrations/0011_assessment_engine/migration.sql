@@ -1,0 +1,16 @@
+CREATE TYPE "assessment_attempt_status" AS ENUM ('in_progress', 'submitted', 'abandoned');
+CREATE TABLE "assessments" ("id" UUID NOT NULL DEFAULT gen_random_uuid(), "title" TEXT NOT NULL, "description" TEXT NOT NULL, "passing_score" INTEGER NOT NULL, "retry_limit" INTEGER NOT NULL DEFAULT 3, "created_by" UUID NOT NULL, "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updated_at" TIMESTAMPTZ(3) NOT NULL, CONSTRAINT "assessments_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "assessment_questions" ("id" UUID NOT NULL DEFAULT gen_random_uuid(), "assessment_id" UUID NOT NULL, "prompt" TEXT NOT NULL, "options" JSONB NOT NULL, "correct_index" INTEGER NOT NULL, "explanation" TEXT NOT NULL, "position" INTEGER NOT NULL, CONSTRAINT "assessment_questions_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "assessment_attempts" ("id" UUID NOT NULL DEFAULT gen_random_uuid(), "assessment_id" UUID NOT NULL, "user_id" UUID NOT NULL, "status" "assessment_attempt_status" NOT NULL DEFAULT 'in_progress', "score" INTEGER, "passed" BOOLEAN, "started_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "submitted_at" TIMESTAMPTZ(3), CONSTRAINT "assessment_attempts_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "assessment_answers" ("id" UUID NOT NULL DEFAULT gen_random_uuid(), "attempt_id" UUID NOT NULL, "question_id" UUID NOT NULL, "selected_index" INTEGER NOT NULL, "is_correct" BOOLEAN NOT NULL, CONSTRAINT "assessment_answers_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "assessment_questions_assessment_position_key" ON "assessment_questions"("assessment_id", "position");
+CREATE INDEX "assessment_questions_assessment_position_idx" ON "assessment_questions"("assessment_id", "position");
+CREATE INDEX "assessments_created_by_idx" ON "assessments"("created_by");
+CREATE INDEX "assessment_attempts_user_assessment_idx" ON "assessment_attempts"("user_id", "assessment_id", "started_at" DESC);
+CREATE UNIQUE INDEX "assessment_answers_attempt_question_key" ON "assessment_answers"("attempt_id", "question_id");
+ALTER TABLE "assessments" ADD CONSTRAINT "assessments_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "assessment_questions" ADD CONSTRAINT "assessment_questions_assessment_id_fkey" FOREIGN KEY ("assessment_id") REFERENCES "assessments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "assessment_attempts" ADD CONSTRAINT "assessment_attempts_assessment_id_fkey" FOREIGN KEY ("assessment_id") REFERENCES "assessments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "assessment_attempts" ADD CONSTRAINT "assessment_attempts_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "assessment_answers" ADD CONSTRAINT "assessment_answers_attempt_id_fkey" FOREIGN KEY ("attempt_id") REFERENCES "assessment_attempts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "assessment_answers" ADD CONSTRAINT "assessment_answers_question_id_fkey" FOREIGN KEY ("question_id") REFERENCES "assessment_questions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
