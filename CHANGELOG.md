@@ -40,6 +40,7 @@ All notable changes to **Code N Learn** will be documented in this file using [K
 - Added the fail-closed execution worker scaffold, fixed resource policy, worker image, and sandbox-policy regression tests.
 - Added connected Practice UI submission to `/api/v1/execution-jobs`, status polling, terminal output/error states, and database-backed portfolio workflow tests.
 - Fixed motion-component ESLint prop validation, made external Python/TypeScript CDN browser tests opt-in, and formally documented the Prisma 7 toolchain audit-risk acceptance.
+- Added CI verification for the worker image and production-shaped Compose services for API, worker, PostgreSQL, and Redis.
 
 ### Fixed (Prisma compatibility)
 - Standardized the backend on Prisma `7.10.1` for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`.

@@ -9,6 +9,7 @@ This runbook records the deployable artifacts and provider-dependent work for Co
 - Worker: `server/worker.Dockerfile`, deployed separately without public ingress, host mounts, Docker socket, inherited secrets, and as non-root. It remains fail-closed until a verified sandbox runtime is configured.
 - Database: managed PostgreSQL with encrypted connections, point-in-time backups, and a tested restore target.
 - Shared state: Redis via `REDIS_URL` for multi-instance cache and rate-limit state; local LRU fallback is development/single-instance only.
+- Local production-shaped Compose now includes PostgreSQL, Redis, API, and the isolated worker service with read-only worker root, dropped capabilities, and `no-new-privileges`.
 
 ## Release procedure
 

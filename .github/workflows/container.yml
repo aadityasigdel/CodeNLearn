@@ -25,3 +25,10 @@ jobs:
           file: ./server/Dockerfile
           push: false
           tags: codenlearn-api:ci
+      - name: Build worker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          file: ./server/worker.Dockerfile
+          push: false
+          tags: codenlearn-worker:ci
